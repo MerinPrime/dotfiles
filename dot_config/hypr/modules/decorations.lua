@@ -16,6 +16,7 @@ hl.config({
 
             xray = false,
             new_optimizations = true,
+            popups = false,
         },
 
         shadow = {

@@ -13,14 +13,10 @@ hl.on("hyprland.start", function()
     -- Core UI components
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
     hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("waybar")
-    hl.exec_cmd("mako")
+    hl.exec_cmd("ags run " .. os.getenv("HOME") .. "/.config/ags/app.ts")
 
     -- Utilities & Polkit
     hl.exec_cmd("/usr/lib/mate-polkit/polkit-mate-authentication-agent-1")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
-
-    -- Complex shell commands (WOB Overlay)
-    hl.exec_cmd('sh -c "rm -f /tmp/wob.sock && mkfifo /tmp/wob.sock && tail -f /tmp/wob.sock | wob"')
 end)

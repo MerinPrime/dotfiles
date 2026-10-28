@@ -26,9 +26,9 @@ k_color15 = { color = "#ECEFF4", blend = true }
 input_path = '~/.config/matugen/templates/kitty.conf'
 output_path = '~/.config/kitty/colors.conf'
 
-[templates.waybar]
-input_path = '~/.config/matugen/templates/waybar.css'
-output_path = '~/.config/waybar/colors.css'
+[templates.ags]
+input_path = '~/.config/matugen/templates/ags.scss'
+output_path = '~/.config/ags/scss/_colors.scss'
 
 [templates.hyprland]
 input_path = '~/.config/matugen/templates/hyprland.lua'

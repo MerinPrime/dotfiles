@@ -1,0 +1,336 @@
+import { execAsync } from "ags/process"
+import { createMemo, createState } from "gnim"
+import Playerctl from "gi://Playerctl?version=2.0"
+
+const DEFAULT_COLOR = "#ffa0a0"
+const DEFAULT_BG_COLOR = "#1a1a24"
+const [spotifyText, setSpotifyText] = createState("")
+const [trackTitle, setTrackTitle] = createState("")
+const [trackArtist, setTrackArtist] = createState("")
+const [trackAlbum, setTrackAlbum] = createState("")
+const [trackCover, setTrackCover] = createState("")
+const [trackColor, setTrackColor] = createState(DEFAULT_COLOR)
+const [trackBgColor, setTrackBgColor] = createState(DEFAULT_BG_COLOR)
+const [isPlaying, setIsPlaying] = createState(false)
+const [trackPositionSec, setTrackPositionSec] = createState(0)
+const [trackLengthSec, setTrackLengthSec] = createState(0)
+
+let spotifyPlayer: any = null
+let currentArtUrl = ""
+let colorReqId = 0
+let coverToggle = false
+
+function isAdvertisement(player: any): boolean {
+  try {
+    const trackId = (player?.print_metadata_prop("mpris:trackid") || "").toLowerCase()
+    if (trackId.includes("/ad/") || trackId.includes(":ad:")) return true
+
+    const title = (player?.get_title() || "").trim().toLowerCase()
+    if (title === "advertisement" || title === "spotify") return true
+
+    const url = (player?.print_metadata_prop("xesam:url") || "").toLowerCase()
+    if (url.includes("/ad/") || url.includes(":ad:")) return true
+
+    return false
+  } catch {
+    return false
+  }
+}
+
+function formatSpotifyText(player: any): string {
+  try {
+    const status = player.playback_status
+    if (status === Playerctl.PlaybackStatus.STOPPED) return ""
+
+    const playing = status === Playerctl.PlaybackStatus.PLAYING
+    const icon = playing ? "  " : "  "
+
+    if (isAdvertisement(player)) {
+      return `${icon}Spotify`
+    }
+
+    const artist = (player.get_artist() || "").trim()
+    const title = (player.get_title() || "").trim()
+
+    if (artist && title) return `${icon}${artist} - ${title}`
+    return title ? `${icon}${title}` : artist ? `${icon}${artist}` : `${icon}Spotify`
+  } catch {
+    return ""
+  }
+}
+
+async function updateTrackDetails(player: any): Promise<void> {
+  if (!player) return
+
+  try {
+    const status = player.playback_status
+    const playing = status === Playerctl.PlaybackStatus.PLAYING
+    setIsPlaying(playing)
+
+    if (isAdvertisement(player)) {
+      setTrackTitle("Spotify")
+      setTrackArtist("Advertisement")
+      setTrackAlbum("")
+      setTrackCover("")
+      setTrackColor(DEFAULT_COLOR)
+      setTrackBgColor(DEFAULT_BG_COLOR)
+      return
+    }
+
+    setTrackTitle(player.get_title() || "")
+    setTrackArtist(player.get_artist() || "")
+    setTrackAlbum(player.print_metadata_prop("xesam:album") || "")
+
+    const lenStr = player.print_metadata_prop("mpris:length") || "0"
+    const lenUsec = parseInt(lenStr, 10)
+    setTrackLengthSec(isNaN(lenUsec) || lenUsec <= 0 ? 0 : Math.floor(lenUsec / 1_000_000))
+
+    const artUrl = player.print_metadata_prop("mpris:artUrl") || ""
+    if (!artUrl) {
+      if (currentArtUrl) {
+        currentArtUrl = ""
+        setTrackCover("")
+        setTrackColor(DEFAULT_COLOR)
+        setTrackBgColor(DEFAULT_BG_COLOR)
+      }
+      return
+    }
+
+    if (artUrl === currentArtUrl) return
+    currentArtUrl = artUrl
+    const reqId = ++colorReqId
+
+    const rawFile = `/tmp/ags_spotify_cover_raw.jpg`
+    await execAsync(["curl", "-sLo", rawFile, artUrl])
+    if (reqId !== colorReqId) return
+
+    coverToggle = !coverToggle
+    const cacheFile = `/tmp/ags_spotify_cover_${coverToggle ? "1" : "2"}.png`
+    await execAsync([
+      "magick",
+      rawFile,
+      "(",
+      "-size",
+      "640x640",
+      "xc:black",
+      "-fill",
+      "white",
+      "-draw",
+      "roundrectangle 0,0,639,639,60,60",
+      ")",
+      "-alpha",
+      "off",
+      "-compose",
+      "CopyOpacity",
+      "-composite",
+      cacheFile,
+    ]).catch(() => {
+      execAsync(["cp", rawFile, cacheFile]).catch(() => {})
+    })
+    if (reqId !== colorReqId) return
+
+    setTrackCover(cacheFile)
+
+    const jsonStr = await execAsync([
+      "matugen",
+      "image",
+      rawFile,
+      "--dry-run",
+      "-j",
+      "hex",
+      "-t",
+      "scheme-vibrant",
+      "--source-color-index",
+      "0",
+    ])
+    if (reqId !== colorReqId) return
+
+    const data = JSON.parse(jsonStr)
+    const color =
+      data?.colors?.primary?.dark?.color ||
+      data?.colors?.primary?.default?.color ||
+      DEFAULT_COLOR
+
+    const bgColor =
+      data?.colors?.surface_container?.dark?.color ||
+      data?.colors?.surface?.dark?.color ||
+      data?.colors?.background?.dark?.color ||
+      DEFAULT_BG_COLOR
+
+    setTrackColor(color)
+    setTrackBgColor(bgColor)
+  } catch {
+    setTrackColor(DEFAULT_COLOR)
+    setTrackBgColor(DEFAULT_BG_COLOR)
+  }
+}
+
+function updatePlaybackPosition(player: any): void {
+  if (!player) return
+  try {
+    const posUsec = player.get_position()
+    if (typeof posUsec === "number" && posUsec >= 0) {
+      setTrackPositionSec(Math.floor(posUsec / 1_000_000))
+    }
+  } catch {}
+}
+
+function connectSpotify() {
+  try {
+    const p = new Playerctl.Player({ player_name: "spotify" })
+    const title = p.get_title()
+    const status = p.playback_status
+    if (!title && status === Playerctl.PlaybackStatus.STOPPED) return null
+
+    p.connect("playback-status", () => {
+      setSpotifyText(formatSpotifyText(p))
+      setIsPlaying(p.playback_status === Playerctl.PlaybackStatus.PLAYING)
+    })
+    p.connect("metadata", () => {
+      setSpotifyText(formatSpotifyText(p))
+      updateTrackDetails(p)
+    })
+    p.connect("exit", () => {
+      spotifyPlayer = null
+      currentArtUrl = ""
+      setSpotifyText("")
+      setTrackTitle("")
+      setTrackArtist("")
+      setTrackAlbum("")
+      setTrackCover("")
+      setTrackColor(DEFAULT_COLOR)
+      setTrackBgColor(DEFAULT_BG_COLOR)
+      setIsPlaying(false)
+      setTrackPositionSec(0)
+      setTrackLengthSec(0)
+    })
+
+    spotifyPlayer = p
+    setSpotifyText(formatSpotifyText(p))
+    updateTrackDetails(p)
+    return p
+  } catch {
+    return null
+  }
+}
+
+connectSpotify()
+
+setInterval(() => {
+  if (!spotifyPlayer) {
+    connectSpotify()
+  } else {
+    try {
+      const title = spotifyPlayer.get_title()
+      if (!title && spotifyPlayer.playback_status === Playerctl.PlaybackStatus.STOPPED) {
+        spotifyPlayer = null
+        currentArtUrl = ""
+        setSpotifyText("")
+        setTrackTitle("")
+        setTrackArtist("")
+        setTrackAlbum("")
+        setTrackCover("")
+        setTrackColor(DEFAULT_COLOR)
+        setIsPlaying(false)
+        setTrackPositionSec(0)
+        setTrackLengthSec(0)
+      } else {
+        updatePlaybackPosition(spotifyPlayer)
+      }
+    } catch {
+      spotifyPlayer = null
+      currentArtUrl = ""
+      setSpotifyText("")
+      setIsPlaying(false)
+    }
+  }
+}, 500)
+
+function formatTime(totalSec: number): string {
+  if (totalSec <= 0) return "0:00"
+  const m = Math.floor(totalSec / 60)
+  const s = totalSec % 60
+  return `${m}:${s < 10 ? "0" : ""}${s}`
+}
+
+export function toggleSpotify(): void {
+  const current = spotifyText()
+  if (current.startsWith("  ")) {
+    setSpotifyText("  " + current.slice(3))
+    setIsPlaying(false)
+  } else if (current.startsWith("  ")) {
+    setSpotifyText("  " + current.slice(3))
+    setIsPlaying(true)
+  }
+
+  if (spotifyPlayer) {
+    try {
+      spotifyPlayer.play_pause()
+    } catch {
+      execAsync("playerctl play-pause -p spotify").catch(() => {})
+    }
+  } else {
+    execAsync("playerctl play-pause -p spotify").catch(() => {})
+  }
+}
+
+export function spotifyNext(): void {
+  if (spotifyPlayer) {
+    try {
+      spotifyPlayer.next()
+    } catch {
+      execAsync("playerctl next -p spotify").catch(() => {})
+    }
+  } else {
+    execAsync("playerctl next -p spotify").catch(() => {})
+  }
+}
+
+export function spotifyPrevious(): void {
+  if (spotifyPlayer) {
+    try {
+      spotifyPlayer.previous()
+    } catch {
+      execAsync("playerctl previous -p spotify").catch(() => {})
+    }
+  } else {
+    execAsync("playerctl previous -p spotify").catch(() => {})
+  }
+}
+
+export function seekSpotify(fraction: number): void {
+  const len = trackLengthSec()
+  if (len <= 0) return
+  const targetSec = Math.floor(Math.max(0, Math.min(1, fraction)) * len)
+  setTrackPositionSec(targetSec)
+
+  if (spotifyPlayer) {
+    try {
+      spotifyPlayer.set_position(targetSec * 1_000_000)
+    } catch {
+      execAsync(["playerctl", "position", String(targetSec), "-p", "spotify"]).catch(() => {})
+    }
+  } else {
+    execAsync(["playerctl", "position", String(targetSec), "-p", "spotify"]).catch(() => {})
+  }
+}
+
+export const spotifyStatus = spotifyText
+export const isSpotifyVisible = createMemo(() => spotifyText().length > 0)
+
+export const spotifyTrackTitle = trackTitle
+export const spotifyTrackArtist = trackArtist
+export const spotifyTrackAlbum = trackAlbum
+export const spotifyTrackCover = trackCover
+export const spotifyTrackColor = trackColor
+export const spotifyTrackBgColor = trackBgColor
+export const spotifyIsPlaying = isPlaying
+export const spotifyPositionSec = trackPositionSec
+export const spotifyLengthSec = trackLengthSec
+export const spotifyPositionFormatted = createMemo(() => formatTime(trackPositionSec()))
+export const spotifyLengthFormatted = createMemo(() => formatTime(trackLengthSec()))
+export const spotifyProgress = createMemo(() => {
+  const len = trackLengthSec()
+  if (len <= 0) return 0
+  return Math.min(1, Math.max(0, trackPositionSec() / len))
+})

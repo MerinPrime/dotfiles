@@ -94,6 +94,17 @@ hl.window_rule({
     match = { class = "^(org.telegram.desktop)$" }
 })
 
+hl.window_rule({
+    name = "xwayland-popups-noblur",
+    no_blur = true,
+    match = {
+        class = "^$",    -- пустой класс
+        title = "^$",    -- пустой заголовок
+        xwayland = true, -- только для XWayland окон
+        float = true,    -- только плавающие
+    }
+})
+
 -- Specific Picture-in-Picture
 hl.window_rule({
     name = "pip-specific",
@@ -121,6 +132,7 @@ hl.window_rule({
 hl.window_rule({
     name = "vesktop-scratchpad",
     workspace = "special:messaging silent",
+    focus_on_activate = false,
     match = { class = "^(vesktop)$" }
 })
 
@@ -171,26 +183,48 @@ hl.window_rule({
 -- =========================================================================
 
 hl.layer_rule({
-    name = "wofi-rule",
+    name = "ags-launcher-rule",
     dim_around = true,
     blur = true,
-    ignore_alpha = 0.0,
-    match = { namespace = "wofi" }
+    ignore_alpha = 0.2,
+    match = { namespace = "ags-launcher" }
+})
+
+hl.layer_rule({
+    name = "ags-spotify-rule",
+    blur = true,
+    ignore_alpha = 0.2,
+    animation = "popin 85%",
+    match = { namespace = "ags-spotify" }
+})
+
+hl.layer_rule({
+    name = "ags-backdrop-rule",
+    no_anim = true,
+    match = { namespace = "ags-backdrop" }
+})
+
+hl.layer_rule({
+    name = "selection-rule",
+    no_anim = true,
+    match = { namespace = "selection" }
 })
 
 hl.layer_rule({
     name = "logout-dialog-rule",
-    animation = "slide top",
+    dim_around = true,
     blur = true,
+    ignore_alpha = 0.2,
+    animation = "slide top",
     match = { namespace = "logout_dialog" }
 })
 
 hl.layer_rule({
-    name = "waybar-rule",
-    animation = "no",
+    name = "ags-bar-rule",
+    no_anim = true,
     blur = true,
-    ignore_alpha = 0.0,
-    match = { namespace = "waybar" }
+    ignore_alpha = 0.2,
+    match = { namespace = "ags-bar" }
 })
 
 hl.layer_rule({
@@ -201,8 +235,16 @@ hl.layer_rule({
 
 hl.layer_rule({
     name = "notifications-rule",
-    animation = "fade",
+    animation = "slide right",
     blur = true,
-    ignore_alpha = 0.0,
+    ignore_alpha = 0.2,
     match = { namespace = "notifications" }
+})
+
+hl.layer_rule({
+    name = "ags-controlcenter-rule",
+    blur = true,
+    ignore_alpha = 0.2,
+    animation = "popin 85%",
+    match = { namespace = "ags-controlcenter" }
 })

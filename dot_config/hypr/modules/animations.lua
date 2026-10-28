@@ -23,6 +23,11 @@ hl.curve("linear", {
     points = { { 0, 0 }, { 1, 1 } }
 })
 
+hl.curve("macos", {
+    type = "bezier",
+    points = { { 0.16, 1 }, { 0.3, 1 } }
+})
+
 hl.curve("easy", { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 })
 
 -- hl.animation({

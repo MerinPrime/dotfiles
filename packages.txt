@@ -1,3 +1,19 @@
+# --- [BASE & SYSTEM] ---
+base
+base-devel
+linux-cachyos
+linux-cachyos-headers
+linux-cachyos-nvidia-open
+networkmanager
+pipewire
+pipewire-pulse
+wireplumber
+bluez
+bluez-utils
+zram-generator
+reflector
+pacman-contrib
+
 # --- [CORE] ---
 fish
 starship
@@ -17,28 +33,24 @@ github-cli
 ffmpegthumbnailer
 gst-libav
 libheif
-resvg
-libldac
-libfreeaptx
 snapper
 snap-pac
-grub-btrfs
+grub-btrfs-support
 tree-sitter
 neovim
 zoxide
 tokei
-qt5-quickcontrols
-qt5-quickcontrols2
-qt5-declarative
+paru
+brightnessctl
+gdu
+chezmoi
+resolvconf amneziawg-dkms amneziawg-tools
 
 # --- [ARCHIVATION] ---
 unzip
 zip
-p7zip
-tar
-gzip
-bzip2
-xz
+7zip
+unrar
 
 # --- [DEV] ---
 nodejs
@@ -51,18 +63,8 @@ ruff
 wget
 roslyn-ls
 netcoredbg-bin
-
-# --- [SYSTEM SERVICES] ---
-networkmanager
-linux-cachyos-nvidia-open
-pipewire
-pipewire-pulse
-wireplumber
-bluez
-bluez-utils
-zram-generator
-reflector
-pacman-contrib
+jdk25-openjdk
+rustup
 
 # --- [FONTS] ---
 ttf-jetbrains-mono-nerd
@@ -71,24 +73,22 @@ noto-fonts-emoji
 
 # --- [DESKTOP] ---
 hyprland
-waybar
+libastal-meta
+dart-sass
 awww
-mako
-wofi
 wlogout
 hyprlock
 wl-clipboard
 cliphist
 mate-polkit
 hyprpicker
-grimblast
+grimblast-git
 sddm
 playerctl
 xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland
-gsettings-desktop-schemas
 kvantum
-catppuccin-gtk-theme-mocha
+catppuccin-gtk-theme-git
 papirus-folders-catppuccin-git
 papirus-icon-theme
 bibata-cursor-theme-bin
@@ -103,15 +103,17 @@ loupe
 overskride-bin
 pwvucontrol
 showtime
-fragments
 zen-browser-bin
+chromium
+# chromium for graphdlc
 amneziavpn-bin
 spotify
 vesktop-bin
-telegram-desktop
+telegram-desktop-bin
 gdlauncher-carbon-bin
 steam
 proton-cachyos-slr
-ollama
+ollama-cuda
 openai-codex
-gemini-cli
+qbittorrent
+osu-lazer-bin

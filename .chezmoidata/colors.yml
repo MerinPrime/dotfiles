@@ -39,7 +39,7 @@ colors:
     progress: "#65659a19"
     high_text: "#ffb4abff"
 
-  waybar:
+  ags:
     bg_main: "#111826"
     border_main: "#65659a"
     text_main: "#ffffff"
@@ -49,12 +49,6 @@ colors:
     accent_active: "#e60000"
     accent_urgent: "#ff0000"
     spotify: "#ffa0a0"
-
-  wofi:
-    background: "#111826"
-    border: "#65659a"
-    accent: "#9b1b1b"
-    text: "#cdd6f4"
 
   starship:
     success: "#9b1b1b"

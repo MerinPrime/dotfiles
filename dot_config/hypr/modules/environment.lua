@@ -21,3 +21,4 @@ hl.env("QT_STYLE_OVERRIDE", "kvantum")
 
 -- Utility arguments
 hl.env("SLURP_ARGS", "-d -b 00000066 -B 00000066 -c 8B0000A6")
+hl.env("GDK_WAYLAND_DISABLE", "ext_background_effect_manager_v1")

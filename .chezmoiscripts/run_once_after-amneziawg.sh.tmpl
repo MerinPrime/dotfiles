@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_dir="$HOME/.config/amnezia"
+
+shopt -s nullglob
+configs=("$config_dir"/*.conf)
+shopt -u nullglob
+
+if (( ${#configs[@]} == 0 )); then
+    echo "AmneziaWG config not found in $config_dir" >&2
+    exit 1
+fi
+
+if (( ${#configs[@]} > 1 )); then
+    echo "Multiple AmneziaWG configs found; expected exactly one." >&2
+    exit 1
+fi
+
+config="${configs[0]}"
+target=/etc/amnezia/awg/awg0.conf
+service=/etc/systemd/system/amneziawg.service
+sudoers=/etc/sudoers.d/99-amneziawg
+
+tmp_config="$(mktemp)"
+tmp_service="$(mktemp --suffix=.service)"
+tmp_sudoers="$(mktemp)"
+
+trap 'rm -f "$tmp_config" "$tmp_service" "$tmp_sudoers"' EXIT
+
+install -m 600 "$config" "$tmp_config"
+
+cat >"$tmp_service" <<'UNIT'
+[Unit]
+Description=AmneziaWG VPN
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/awg-quick up /etc/amnezia/awg/awg0.conf
+ExecStop=/usr/bin/awg-quick down /etc/amnezia/awg/awg0.conf
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+cat >"$tmp_sudoers" <<'SUDOERS'
+%wheel ALL=(root) NOPASSWD: /usr/bin/systemctl start amneziawg.service, /usr/bin/systemctl stop amneziawg.service, /usr/bin/systemctl restart amneziawg.service
+SUDOERS
+
+sudo visudo -cf "$tmp_sudoers"
+systemd-analyze verify "$tmp_service"
+
+sudo install -d -m 0755 /etc/amnezia/awg
+
+config_changed=0
+service_changed=0
+sudoers_changed=0
+
+if ! sudo cmp -s "$tmp_config" "$target"; then
+    sudo install -o root -g root -m 0600 "$tmp_config" "$target"
+    config_changed=1
+fi
+
+if ! sudo cmp -s "$tmp_service" "$service"; then
+    sudo install -o root -g root -m 0644 "$tmp_service" "$service"
+    service_changed=1
+fi
+
+if ! sudo cmp -s "$tmp_sudoers" "$sudoers"; then
+    sudo install -o root -g root -m 0440 "$tmp_sudoers" "$sudoers"
+    sudo visudo -cf "$sudoers"
+    sudoers_changed=1
+fi
+
+if (( service_changed )); then
+    sudo systemctl daemon-reload
+fi
+
+if (( config_changed || service_changed )); then
+    if sudo systemctl is-active --quiet amneziawg.service; then
+        sudo systemctl restart amneziawg.service
+    fi
+fi
+
+sudo systemctl enable --now amneziawg.service
+
+echo "AmneziaWG systemd service is enabled."

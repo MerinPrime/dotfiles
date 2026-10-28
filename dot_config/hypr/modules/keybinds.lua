@@ -7,15 +7,15 @@ local home             = os.getenv("HOME")
 -- Variables
 local terminal         = "kitty"
 local filemanager      = "nautilus --new-window"
-local applauncher      = home .. "/.config/hypr/scripts/wofi-launch.sh"
-local wallpaperchanger = home .. "/.config/hypr/scripts/wofi-wallpaper.sh"
-local clipbuffer       = home .. "/.config/hypr/scripts/wofi-cliphist.sh"
+local applauncher      = home .. "/.config/hypr/scripts/ags-launch.sh"
+local wallpaperchanger = home .. "/.config/hypr/scripts/ags-wallpaper.sh"
+local clipbuffer       = home .. "/.config/hypr/scripts/ags-cliphist.sh"
+local powermenu        = home .. "/.config/hypr/scripts/ags-powermenu.sh"
 local volume           = home .. "/.config/hypr/scripts/volume.sh"
 
 -- Screenshots
-local shot_region      = "grimblast --freeze copy area"
-local shot_window      = "grimblast --freeze copy active"
-local shot_screen      = "grimblast --freeze copy output"
+local shot_region      = "hyprsnip -c -o ~/Pictures/Screenshots -n"
+local shot_screen      = "hyprsnip -c -o ~/Pictures/Screenshots -f -n"
 
 local mainMod          = "SUPER"
 
@@ -28,7 +28,7 @@ hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(applauncher))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(wallpaperchanger))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(clipbuffer))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
-hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd("wlogout"))
+hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd(powermenu))
 
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(shot_region))
 hl.bind("Print", hl.dsp.exec_cmd(shot_screen))
@@ -43,7 +43,7 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"))
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"))
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"))
 
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("killall -SIGUSR2 waybar"))
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/ags-reload.sh"))
 
 -- ======= Window Actions =======
 

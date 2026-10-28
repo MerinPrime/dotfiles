@@ -1,0 +1,225 @@
+import { Astal, Gtk, Gdk } from "ags/gtk4"
+import app from "ags/gtk4/app"
+import { createMemo, createState } from "gnim"
+import { execAsync } from "ags/process"
+import { toggleModal } from "../../services/modal"
+
+interface PowerAction {
+  id: string
+  label: string
+  keyHint: string
+  icon: string
+  action: () => void
+}
+
+export default function PowerMenu() {
+  const pointerCursor = Gdk.Cursor.new_from_name("pointer", null)
+
+  // -1 means no keyboard selection (mouse mode by default)
+  const [selectedIndex, setSelectedIndex] = createState(-1)
+
+  const actions: PowerAction[] = [
+    {
+      id: "lock",
+      label: "Lock",
+      keyHint: "l",
+      icon: "system-lock-screen-symbolic",
+      action: () => {
+        toggleModal("powermenu")
+        execAsync("hyprlock").catch(() => {})
+      },
+    },
+    {
+      id: "logout",
+      label: "Logout",
+      keyHint: "e",
+      icon: "system-log-out-symbolic",
+      action: () => {
+        toggleModal("powermenu")
+        execAsync('loginctl terminate-user ""').catch(() => {})
+      },
+    },
+    {
+      id: "suspend",
+      label: "Suspend",
+      keyHint: "u",
+      icon: "system-suspend-symbolic",
+      action: () => {
+        toggleModal("powermenu")
+        execAsync("systemctl suspend").catch(() => {})
+      },
+    },
+    {
+      id: "hibernate",
+      label: "Hibernate",
+      keyHint: "h",
+      icon: "drive-harddisk-symbolic",
+      action: () => {
+        toggleModal("powermenu")
+        execAsync("systemctl hibernate").catch(() => {})
+      },
+    },
+    {
+      id: "reboot",
+      label: "Reboot",
+      keyHint: "r",
+      icon: "system-reboot-symbolic",
+      action: () => {
+        toggleModal("powermenu")
+        execAsync("systemctl reboot").catch(() => {})
+      },
+    },
+    {
+      id: "shutdown",
+      label: "Shutdown",
+      keyHint: "s",
+      icon: "system-shutdown-symbolic",
+      action: () => {
+        toggleModal("powermenu")
+        execAsync("systemctl poweroff").catch(() => {})
+      },
+    },
+  ]
+
+  const keyController = new Gtk.EventControllerKey()
+  keyController.connect("key-pressed", (_, keyval) => {
+    if (keyval === Gdk.KEY_Escape) {
+      setSelectedIndex(-1)
+      toggleModal("powermenu")
+      return true
+    }
+
+    // Arrow Left / Up
+    if (keyval === Gdk.KEY_Left || keyval === Gdk.KEY_Up) {
+      const cur = selectedIndex()
+      if (cur === -1) {
+        setSelectedIndex(0)
+      } else {
+        setSelectedIndex((cur - 1 + actions.length) % actions.length)
+      }
+      return true
+    }
+
+    // Arrow Right / Down
+    if (keyval === Gdk.KEY_Right || keyval === Gdk.KEY_Down) {
+      const cur = selectedIndex()
+      if (cur === -1) {
+        setSelectedIndex(0)
+      } else {
+        setSelectedIndex((cur + 1) % actions.length)
+      }
+      return true
+    }
+
+    // Enter / Space confirms current selection
+    if (
+      keyval === Gdk.KEY_Return ||
+      keyval === Gdk.KEY_KP_Enter ||
+      keyval === Gdk.KEY_space
+    ) {
+      const idx = selectedIndex()
+      if (idx >= 0 && idx < actions.length) {
+        setSelectedIndex(-1)
+        actions[idx].action()
+        return true
+      }
+    }
+
+    // Direct hotkeys (l, e, u, h, r, s) - only printable ascii letters
+    if (keyval >= 32 && keyval <= 126) {
+      const keyChar = String.fromCharCode(keyval).toLowerCase()
+      const match = actions.find((a) => a.keyHint === keyChar)
+      if (match) {
+        setSelectedIndex(-1)
+        match.action()
+        return true
+      }
+    }
+
+    return false
+  })
+
+  return (
+    <window
+      name="powermenu"
+      namespace="logout_dialog"
+      class="PowerMenuWindow"
+      layer={Astal.Layer.OVERLAY}
+      visible={false}
+      exclusivity={Astal.Exclusivity.IGNORE}
+      keymode={Astal.Keymode.EXCLUSIVE}
+      anchor={
+        Astal.WindowAnchor.TOP |
+        Astal.WindowAnchor.BOTTOM |
+        Astal.WindowAnchor.LEFT |
+        Astal.WindowAnchor.RIGHT
+      }
+      application={app}
+      onRealize={(self: any) => {
+        if (self?.add_controller) {
+          self.add_controller(keyController)
+        }
+      }}
+    >
+      <box
+        class="powermenu-backdrop"
+        hexpand={true}
+        vexpand={true}
+        can_target={true}
+        onRealize={(self: Gtk.Box) => {
+          const bgClick = new Gtk.GestureClick()
+          bgClick.connect("pressed", () => {
+            setSelectedIndex(-1)
+            toggleModal("powermenu")
+          })
+          self.add_controller(bgClick)
+        }}
+      >
+        <box
+          name="powermenu-card"
+          orientation={Gtk.Orientation.HORIZONTAL}
+          spacing={16}
+          hexpand={true}
+          vexpand={true}
+          halign={Gtk.Align.CENTER}
+          valign={Gtk.Align.CENTER}
+          can_target={true}
+          onRealize={(self: Gtk.Box) => {
+            const stopClick = new Gtk.GestureClick()
+            stopClick.connect("pressed", (_gesture: any) => {
+              if (_gesture?.set_state) {
+                _gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+              }
+            })
+            self.add_controller(stopClick)
+          }}
+        >
+          {actions.map((act, index) => {
+            const isSelected = createMemo(() => selectedIndex() === index)
+
+            return (
+              <button
+                class={createMemo(() =>
+                  `powermenu-btn powermenu-btn-${act.id} ${isSelected() ? "selected" : ""}`
+                )}
+                cursor={pointerCursor}
+                focusable={false}
+                can_focus={false}
+                focus_on_click={false}
+                onClicked={() => {
+                  setSelectedIndex(-1)
+                  act.action()
+                }}
+              >
+                <box orientation={Gtk.Orientation.VERTICAL} spacing={12} halign={Gtk.Align.CENTER}>
+                  <image icon_name={act.icon} pixel_size={36} class="powermenu-icon" />
+                  <label label={act.label} class="powermenu-label" />
+                </box>
+              </button>
+            )
+          })}
+        </box>
+      </box>
+    </window>
+  )
+}

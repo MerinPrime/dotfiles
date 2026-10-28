@@ -34,7 +34,19 @@ NEW_VOL=$(get_vol)
 IS_MUTE=$(get_mute)
 
 if [ "$IS_MUTE" = "yes" ]; then
-  notify-send -e -h string:x-canonical-private-synchronous:volume "Volume: Muted"
+  notify-send -a "Volume" -i "audio-volume-muted-symbolic" -e -t 1500 \
+    -h string:x-canonical-private-synchronous:volume \
+    -h int:value:0 \
+    "Volume" "Muted"
 else
-  notify-send -e -h int:value:"$NEW_VOL" -h string:x-canonical-private-synchronous:volume "Volume: $NEW_VOL%"
+  ICON="audio-volume-high-symbolic"
+  if [ "$NEW_VOL" -le 30 ]; then
+    ICON="audio-volume-low-symbolic"
+  elif [ "$NEW_VOL" -le 70 ]; then
+    ICON="audio-volume-medium-symbolic"
+  fi
+  notify-send -a "Volume" -i "$ICON" -e -t 1500 \
+    -h string:x-canonical-private-synchronous:volume \
+    -h int:value:"$NEW_VOL" \
+    "Volume" "$NEW_VOL%"
 fi

@@ -1,0 +1,119 @@
+@use "variables" as *;
+
+#bar,
+window.Bar {
+  background-color: transparent;
+  background: transparent;
+  color: $text-main;
+}
+
+centerbox {
+  margin-top: 14px;
+  margin-left: 32px;
+  margin-right: 32px;
+  min-height: 40px;
+}
+
+#left,
+#center,
+#right {
+  background-color: rgba($bg-main, 0.45);
+  border: 2px solid rgba($border-main, 0.2);
+  border-radius: 16px;
+  min-height: 36px;
+}
+
+#custom-spotify {
+  all: unset;
+  font-family: $font-family;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 4px 16px;
+  color: $spotify-color;
+  transition: color 0.4s cubic-bezier(0.2, 0, 0, 1);
+}
+
+#temperature {
+  color: rgba($text-main, 0.45);
+  font-family: $font-family;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 0 8px;
+}
+
+#workspaces {
+  padding: 0 6px;
+
+  button {
+    all: unset;
+    font-family: $font-family;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 4px 2px;
+    padding: 0;
+    min-width: 28px;
+    min-height: 28px;
+    color: rgba($text-main, 0.6);
+    background-color: transparent;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+
+    label {
+      font-family: $font-family;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba($text-main, 0.6);
+    }
+
+    &.active {
+      color: $accent-active;
+      background-color: rgba($accent-active, 0.1);
+
+      label {
+        color: $accent-active;
+      }
+    }
+
+    &.urgent {
+      color: $accent-urgent;
+      background-color: rgba($accent-urgent, 0.2);
+
+      label {
+        color: $accent-urgent;
+      }
+    }
+  }
+}
+
+#right .clock-btn {
+  all: unset;
+  border-radius: 14px;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+#right #clock {
+  font-family: $font-family;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 16px;
+  color: $text-main;
+}
+
+tooltip {
+  background-color: rgba($bg-main, 0.8);
+  color: $text-main;
+  border: 2px solid rgba($border-main, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba($shadow-color, 0.6);
+
+  label {
+    color: $text-muted;
+    font-family: $font-family;
+    font-size: 13px;
+    padding: 4px;
+  }
+}
