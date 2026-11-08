@@ -1,4 +1,6 @@
 import Gio from "gi://Gio?version=2.0";
+import GLib from "gi://GLib?version=2.0";
+import { createState } from "gnim";
 
 export interface AppItem {
 	id: string;
@@ -85,5 +87,51 @@ export function loadDesktopApps(): AppItem[] {
 	} catch (e) {
 		console.error("Failed to load apps:", e);
 		return [];
+	}
+}
+
+const [apps, setApps] = createState<AppItem[]>(loadDesktopApps());
+export const desktopApps = apps;
+
+export function refreshDesktopApps(): void {
+	setApps(loadDesktopApps());
+}
+
+const APP_DIRS = [
+	"/usr/share/applications",
+	"/usr/local/share/applications",
+	`${GLib.get_user_data_dir()}/applications`,
+	"/var/lib/flatpak/exports/share/applications",
+	`${GLib.get_home_dir()}/.local/share/flatpak/exports/share/applications`,
+];
+
+const monitors: Gio.FileMonitor[] = [];
+let reloadTimeoutId: any = null;
+
+function scheduleReload(): void {
+	if (reloadTimeoutId) return;
+	reloadTimeoutId = setTimeout(() => {
+		reloadTimeoutId = null;
+		refreshDesktopApps();
+	}, 300);
+}
+
+try {
+	const appInfoMonitor = Gio.AppInfoMonitor.get();
+	appInfoMonitor.connect("changed", scheduleReload);
+} catch (e) {
+	console.error("Failed to setup AppInfoMonitor:", e);
+}
+
+for (const dir of APP_DIRS) {
+	try {
+		const file = Gio.File.new_for_path(dir);
+		if (file.query_exists(null)) {
+			const monitor = file.monitor_directory(Gio.FileMonitorFlags.NONE, null);
+			monitor.connect("changed", scheduleReload);
+			monitors.push(monitor);
+		}
+	} catch (e) {
+		console.error(`Failed to setup monitor for ${dir}:`, e);
 	}
 }

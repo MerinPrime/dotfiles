@@ -12,11 +12,29 @@ interface PowerAction {
   action: () => void
 }
 
+const HOTKEY_MAP: Record<string, string> = {
+  // English layout
+  l: "lock",
+  e: "logout",
+  u: "suspend",
+  h: "hibernate",
+  r: "reboot",
+  s: "shutdown",
+  // Russian layout (same physical keys)
+  д: "lock",
+  у: "logout",
+  г: "suspend",
+  р: "hibernate",
+  к: "reboot",
+  ы: "shutdown",
+}
+
 export default function PowerMenu() {
   const pointerCursor = Gdk.Cursor.new_from_name("pointer", null)
 
   // -1 means no keyboard selection (mouse mode by default)
   const [selectedIndex, setSelectedIndex] = createState(-1)
+  let cardRef: Gtk.Box | null = null
 
   const actions: PowerAction[] = [
     {
@@ -26,7 +44,7 @@ export default function PowerMenu() {
       icon: "system-lock-screen-symbolic",
       action: () => {
         toggleModal("powermenu")
-        execAsync("hyprlock").catch(() => {})
+        execAsync(["hyprlock"]).catch((err) => console.error("lock error:", err))
       },
     },
     {
@@ -36,7 +54,9 @@ export default function PowerMenu() {
       icon: "system-log-out-symbolic",
       action: () => {
         toggleModal("powermenu")
-        execAsync('loginctl terminate-user ""').catch(() => {})
+        execAsync(["loginctl", "terminate-user", ""]).catch((err) =>
+          console.error("logout error:", err)
+        )
       },
     },
     {
@@ -46,7 +66,9 @@ export default function PowerMenu() {
       icon: "system-suspend-symbolic",
       action: () => {
         toggleModal("powermenu")
-        execAsync("systemctl suspend").catch(() => {})
+        execAsync(["systemctl", "suspend"]).catch((err) =>
+          console.error("suspend error:", err)
+        )
       },
     },
     {
@@ -56,7 +78,9 @@ export default function PowerMenu() {
       icon: "drive-harddisk-symbolic",
       action: () => {
         toggleModal("powermenu")
-        execAsync("systemctl hibernate").catch(() => {})
+        execAsync(["systemctl", "hibernate"]).catch((err) =>
+          console.error("hibernate error:", err)
+        )
       },
     },
     {
@@ -66,7 +90,9 @@ export default function PowerMenu() {
       icon: "system-reboot-symbolic",
       action: () => {
         toggleModal("powermenu")
-        execAsync("systemctl reboot").catch(() => {})
+        execAsync(["systemctl", "reboot"]).catch((err) =>
+          console.error("reboot error:", err)
+        )
       },
     },
     {
@@ -76,12 +102,16 @@ export default function PowerMenu() {
       icon: "system-shutdown-symbolic",
       action: () => {
         toggleModal("powermenu")
-        execAsync("systemctl poweroff").catch(() => {})
+        execAsync(["systemctl", "poweroff"]).catch((err) =>
+          console.error("shutdown error:", err)
+        )
       },
     },
   ]
 
   const keyController = new Gtk.EventControllerKey()
+  keyController.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+
   keyController.connect("key-pressed", (_, keyval) => {
     if (keyval === Gdk.KEY_Escape) {
       setSelectedIndex(-1)
@@ -125,14 +155,18 @@ export default function PowerMenu() {
       }
     }
 
-    // Direct hotkeys (l, e, u, h, r, s) - only printable ascii letters
-    if (keyval >= 32 && keyval <= 126) {
-      const keyChar = String.fromCharCode(keyval).toLowerCase()
-      const match = actions.find((a) => a.keyHint === keyChar)
-      if (match) {
-        setSelectedIndex(-1)
-        match.action()
-        return true
+    // Direct hotkeys (l, e, u, h, r, s) in EN or RU layout
+    const unicode = Gdk.keyval_to_unicode(keyval)
+    if (unicode > 0) {
+      const keyChar = String.fromCharCode(unicode).toLowerCase()
+      const actionId = HOTKEY_MAP[keyChar]
+      if (actionId) {
+        const match = actions.find((a) => a.id === actionId)
+        if (match) {
+          setSelectedIndex(-1)
+          match.action()
+          return true
+        }
       }
     }
 
@@ -159,6 +193,11 @@ export default function PowerMenu() {
         if (self?.add_controller) {
           self.add_controller(keyController)
         }
+        self.connect("notify::visible", () => {
+          if (!self.visible) {
+            setSelectedIndex(-1)
+          }
+        })
       }}
     >
       <box
@@ -168,7 +207,23 @@ export default function PowerMenu() {
         can_target={true}
         onRealize={(self: Gtk.Box) => {
           const bgClick = new Gtk.GestureClick()
-          bgClick.connect("pressed", () => {
+          bgClick.connect("pressed", (_gesture, _n, x, y) => {
+            try {
+              const picked = self.pick(x, y, 0)
+              if (picked) {
+                // If clicked on any button or inside cardRef, let button onClicked handle it
+                if (
+                  picked === cardRef ||
+                  (picked.get_ancestor && picked.get_ancestor(Gtk.Button) !== null) ||
+                  (picked.is_ancestor && cardRef && picked.is_ancestor(cardRef))
+                ) {
+                  return
+                }
+              }
+            } catch (err) {
+              console.error("PowerMenu click check error:", err)
+              return
+            }
             setSelectedIndex(-1)
             toggleModal("powermenu")
           })
@@ -185,13 +240,7 @@ export default function PowerMenu() {
           valign={Gtk.Align.CENTER}
           can_target={true}
           onRealize={(self: Gtk.Box) => {
-            const stopClick = new Gtk.GestureClick()
-            stopClick.connect("pressed", (_gesture: any) => {
-              if (_gesture?.set_state) {
-                _gesture.set_state(Gtk.EventSequenceState.CLAIMED)
-              }
-            })
-            self.add_controller(stopClick)
+            cardRef = self
           }}
         >
           {actions.map((act, index) => {
@@ -203,17 +252,31 @@ export default function PowerMenu() {
                   `powermenu-btn powermenu-btn-${act.id} ${isSelected() ? "selected" : ""}`
                 )}
                 cursor={pointerCursor}
-                focusable={false}
                 can_focus={false}
+                focusable={false}
                 focus_on_click={false}
                 onClicked={() => {
                   setSelectedIndex(-1)
                   act.action()
                 }}
               >
-                <box orientation={Gtk.Orientation.VERTICAL} spacing={12} halign={Gtk.Align.CENTER}>
-                  <image icon_name={act.icon} pixel_size={36} class="powermenu-icon" />
-                  <label label={act.label} class="powermenu-label" />
+                <box
+                  orientation={Gtk.Orientation.VERTICAL}
+                  spacing={12}
+                  halign={Gtk.Align.CENTER}
+                  can_target={false}
+                >
+                  <image
+                    icon_name={act.icon}
+                    pixel_size={36}
+                    class="powermenu-icon"
+                    can_target={false}
+                  />
+                  <label
+                    label={act.label}
+                    class="powermenu-label"
+                    can_target={false}
+                  />
                 </box>
               </button>
             )

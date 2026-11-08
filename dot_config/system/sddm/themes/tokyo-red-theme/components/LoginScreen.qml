@@ -99,7 +99,7 @@ Item {
 
     Item {
         id: loginContainer
-        width: Config.loginAreaPosition === "left" || Config.loginAreaPosition === "right" ? (Config.avatarActiveSize + Config.usernameMargin + loginArea.width) : userSelector.width
+        width: Config.loginAreaPosition === "left" || Config.loginAreaPosition === "right" ? ((Config.avatarDisplay ? Config.avatarActiveSize + Config.usernameMargin : 0) + loginArea.width) : (Config.avatarDisplay ? userSelector.width : loginLayout.width)
         height: childrenRect.height
         scale: 0.5 // Initial animation
 
@@ -206,11 +206,11 @@ Item {
             id: userSelector
             listUsers: loginScreen.state === "selectingUser" || Config.avatarAlwaysActive
             enabled: loginScreen.state !== "authenticating"
-            visible: true
-            activeFocusOnTab: true
+            visible: Config.avatarDisplay
+            activeFocusOnTab: Config.avatarDisplay
             orientation: Config.loginAreaPosition === "left" || Config.loginAreaPosition === "right" ? "vertical" : "horizontal"
-            width: orientation === "horizontal" ? loginScreen.width - Config.loginAreaMargin * 2 : (Config.avatarActiveSize * Config.generalScale)
-            height: orientation === "horizontal" ? (Config.avatarActiveSize * Config.generalScale) : loginScreen.height - Config.loginAreaMargin * 2
+            width: !Config.avatarDisplay ? 0 : (orientation === "horizontal" ? loginScreen.width - Config.loginAreaMargin * 2 : (Config.avatarActiveSize * Config.generalScale))
+            height: !Config.avatarDisplay ? 0 : (orientation === "horizontal" ? (Config.avatarActiveSize * Config.generalScale) : loginScreen.height - Config.loginAreaMargin * 2)
             onOpenUserList: {
                 safeStateChange("selectingUser");
             }
@@ -262,8 +262,8 @@ Item {
                         anchors.right = parent.right;
                     }
                 } else {
-                    anchors.top = userSelector.bottom;
-                    anchors.topMargin = Config.usernameMargin;
+                    anchors.top = (userSelector.visible && Config.avatarDisplay) ? userSelector.bottom : parent.top;
+                    anchors.topMargin = (userSelector.visible && Config.avatarDisplay) ? Config.usernameMargin : 0;
                     anchors.horizontalCenter = parent.horizontalCenter;
                 }
             }

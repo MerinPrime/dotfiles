@@ -84,6 +84,9 @@ mate-polkit
 hyprpicker
 grimblast-git
 sddm
+qt6-multimedia
+qt6-5compat
+qt6-virtualkeyboard
 playerctl
 xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland

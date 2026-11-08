@@ -35,7 +35,7 @@ alias v="nvim"
 alias vd="nvim ."
 
 alias cr="cargo run --release"
-alias crd="cargo build"
+alias cb="cargo build"
 alias cbr="cargo build --release"
 
 alias yay="paru"

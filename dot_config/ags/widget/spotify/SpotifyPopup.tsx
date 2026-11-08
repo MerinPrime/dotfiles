@@ -2,9 +2,8 @@ import GLib from "gi://GLib";
 import Pango from "gi://Pango";
 import { Astal, Gdk, Gtk } from "ags/gtk4";
 import app from "ags/gtk4/app";
-import Cairo from "cairo";
 import { createEffect, createMemo } from "gnim";
-import { toggleModal } from "../../services/modal";
+import Backdrop from "../common/Backdrop";
 import {
 	seekSpotify,
 	spotifyIsPlaying,
@@ -16,6 +15,7 @@ import {
 	spotifyTrackAlbum,
 	spotifyTrackArtist,
 	spotifyTrackBgColor,
+	spotifyTrackBgCover,
 	spotifyTrackColor,
 	spotifyTrackCover,
 	spotifyTrackTitle,
@@ -25,35 +25,12 @@ import {
 const ICONS_DIR = `${GLib.get_home_dir()}/.config/ags/assets/icons`;
 
 export function SpotifyBackdrop() {
-	const click = new Gtk.GestureClick({ button: 0 });
-	click.connect("pressed", () => {
-		toggleModal("spotify");
-	});
-
 	return (
-		<window
+		<Backdrop
 			name="spotify-backdrop"
-			namespace="ags-backdrop"
-			class="SpotifyBackdrop"
-			layer={Astal.Layer.OVERLAY}
-			visible={false}
-			exclusivity={Astal.Exclusivity.IGNORE}
-			anchor={
-				Astal.WindowAnchor.TOP |
-				Astal.WindowAnchor.BOTTOM |
-				Astal.WindowAnchor.LEFT |
-				Astal.WindowAnchor.RIGHT
-			}
-			application={app}
-			can_target={true}
-			onRealize={(self: any) => {
-				if (self?.add_controller) {
-					self.add_controller(click);
-				}
-			}}
-		>
-			<box hexpand={true} vexpand={true} can_target={true} />
-		</window>
+			targetModal="spotify"
+			className="SpotifyBackdrop"
+		/>
 	);
 }
 
@@ -73,7 +50,6 @@ export default function SpotifyPopup() {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
 	const cardProvider = new Gtk.CssProvider();
 	let windowRef: any = null;
-	let wasActive = false;
 	let progressBarRef: Gtk.ProgressBar | null = null;
 
 	const display = Gdk.Display.get_default();
@@ -81,16 +57,30 @@ export default function SpotifyPopup() {
 		Gtk.StyleContext.add_provider_for_display(
 			display,
 			cardProvider,
-			800
+			800,
 		);
 	}
 
 	createEffect(() => {
 		const color = spotifyTrackColor();
-		const bgColor = hexToRgba(spotifyTrackBgColor(), 0.65);
+		const bgColor = hexToRgba(spotifyTrackBgColor(), 0.80);
+		const bgCover = spotifyTrackBgCover();
+		const bgCss = bgCover
+			? `
+        background-color: transparent;
+        background-image: url('file://${bgCover}');
+        background-size: 100% 100%;
+        background-position: center;
+        background-repeat: no-repeat;
+      `
+			: `
+        background-color: ${bgColor};
+        background-image: none;
+      `;
+
 		cardProvider.load_from_string(`
       #spotify-card {
-        background-color: ${bgColor};
+        ${bgCss}
       }
       progressbar.spotify-progress progress,
       .spotify-progress progress,
@@ -103,19 +93,6 @@ export default function SpotifyPopup() {
         min-height: 5px;
       }
     `);
-	});
-
-	const keyController = new Gtk.EventControllerKey();
-	keyController.connect("key-pressed", (_, keyval) => {
-		if (keyval === Gdk.KEY_Escape) {
-			toggleModal("spotify");
-			return true;
-		}
-		if (keyval === Gdk.KEY_space) {
-			toggleSpotify();
-			return true;
-		}
-		return false;
 	});
 
 	const playIconFile = createMemo(() =>
@@ -151,7 +128,7 @@ export default function SpotifyPopup() {
 			layer={Astal.Layer.OVERLAY}
 			visible={false}
 			exclusivity={Astal.Exclusivity.IGNORE}
-			keymode={Astal.Keymode.ON_DEMAND}
+			keymode={Astal.Keymode.NONE}
 			anchor={Astal.WindowAnchor.TOP}
 			margin_top={68}
 			application={app}
@@ -162,21 +139,7 @@ export default function SpotifyPopup() {
 					cardProvider,
 					Gtk.STYLE_PROVIDER_PRIORITY_USER + 10,
 				);
-				if (self?.add_controller) {
-					self.add_controller(keyController);
-				}
-				self.connect("notify::is-active", () => {
-					if (self.is_active) {
-						wasActive = true;
-					} else if (wasActive && self.visible) {
-						wasActive = false;
-						toggleModal("spotify");
-					}
-				});
 				self.connect("notify::visible", () => {
-					if (!self.visible) {
-						wasActive = false;
-					}
 					const backdrop = app.get_window("spotify-backdrop");
 					if (backdrop && backdrop.visible !== self.visible) {
 						backdrop.set_visible(self.visible);

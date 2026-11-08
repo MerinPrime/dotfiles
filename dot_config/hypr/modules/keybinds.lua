@@ -14,7 +14,7 @@ local powermenu        = home .. "/.config/hypr/scripts/ags-powermenu.sh"
 local volume           = home .. "/.config/hypr/scripts/volume.sh"
 
 -- Screenshots
-local shot_region      = "hyprsnip -c -o ~/Pictures/Screenshots -n"
+local shot_region      = "hyprsnip -c -o ~/Pictures/Screenshots -n --animated"
 local shot_screen      = "hyprsnip -c -o ~/Pictures/Screenshots -f -n"
 
 local mainMod          = "SUPER"

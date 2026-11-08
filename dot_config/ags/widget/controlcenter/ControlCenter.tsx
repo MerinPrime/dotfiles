@@ -3,6 +3,7 @@ import { Astal, Gdk, Gtk } from "ags/gtk4";
 import app from "ags/gtk4/app";
 import { createPoll } from "ags/time";
 import { createMemo, createState, For } from "gnim";
+import Backdrop from "../common/Backdrop";
 import { toggleVpn, vpnStatus } from "../../services/amneziawg";
 import {
 	btConnectedName,
@@ -21,35 +22,12 @@ export function toggleControlCenter() {
 }
 
 export function ControlCenterBackdrop() {
-	const click = new Gtk.GestureClick({ button: 0 });
-	click.connect("pressed", () => {
-		toggleModal("controlcenter");
-	});
-
 	return (
-		<window
+		<Backdrop
 			name="controlcenter-backdrop"
-			namespace="ags-backdrop"
-			class="ControlCenterBackdrop"
-			layer={Astal.Layer.OVERLAY}
-			visible={false}
-			exclusivity={Astal.Exclusivity.IGNORE}
-			anchor={
-				Astal.WindowAnchor.TOP |
-				Astal.WindowAnchor.BOTTOM |
-				Astal.WindowAnchor.LEFT |
-				Astal.WindowAnchor.RIGHT
-			}
-			application={app}
-			can_target={true}
-			onRealize={(self: any) => {
-				if (self?.add_controller) {
-					self.add_controller(click);
-				}
-			}}
-		>
-			<box hexpand={true} vexpand={true} can_target={true} />
-		</window>
+			targetModal="controlcenter"
+			className="ControlCenterBackdrop"
+		/>
 	);
 }
 
@@ -58,17 +36,7 @@ export default function ControlCenter() {
 	const dateStr = createPoll("", 60000, "date '+%A, %d %B'");
 
 	const [showBtList, setShowBtList] = createState(false);
-	let wasActive = false;
 	let cardRef: any = null;
-
-	const keyController = new Gtk.EventControllerKey();
-	keyController.connect("key-pressed", (_ctrl, keyval) => {
-		if (keyval === Gdk.KEY_Escape) {
-			toggleModal("controlcenter");
-			return true;
-		}
-		return false;
-	});
 
 	return (
 		<window
@@ -77,27 +45,15 @@ export default function ControlCenter() {
 			class="ControlCenterWindow"
 			layer={Astal.Layer.OVERLAY}
 			visible={false}
-			keymode={Astal.Keymode.ON_DEMAND}
+			keymode={Astal.Keymode.NONE}
 			exclusivity={Astal.Exclusivity.IGNORE}
 			anchor={Astal.WindowAnchor.TOP | Astal.WindowAnchor.RIGHT}
 			margin_top={60}
 			margin_right={16}
 			application={app}
 			onRealize={(self: any) => {
-				if (self?.add_controller) {
-					self.add_controller(keyController);
-				}
-				self.connect("notify::is-active", () => {
-					if (self.is_active) {
-						wasActive = true;
-					} else if (wasActive && self.visible) {
-						wasActive = false;
-						toggleModal("controlcenter");
-					}
-				});
 				self.connect("notify::visible", () => {
 					if (!self.visible) {
-						wasActive = false;
 						setShowBtList(false);
 						if (cardRef) cardRef.remove_css_class("open");
 					} else {
