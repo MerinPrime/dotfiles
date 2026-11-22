@@ -1,42 +1,32 @@
 colors:
   kitty:
-    # Идеальный баланс контраста и мягкости:
     foreground: "#CFD3DD"
     background: "#1B1C21"
 
-    # Выделение текста:
     selection_foreground: "#EAECEF"
     selection_background: "#353842"
 
-    # Черный / Серый:
     color0: "#262830"
     color8: "#5B606E"
 
-    # Красный (Blood-Crimson под обои):
     color1: "#C73B4F"
     color9: "#DC4E62"
 
-    # Зеленый (Muted Sage):
     color2: "#83AB8A"
     color10: "#96BE9D"
 
-    # Желтый / Песочный:
     color3: "#D4A564"
     color11: "#E2B677"
 
-    # Синий (Slate Blue):
     color4: "#7090B2"
     color12: "#84A4C7"
 
-    # Пурпурный (Dusky Plum):
     color5: "#A47192"
     color13: "#BA85A7"
 
-    # Циан (Glacial Mist):
     color6: "#6E9FA9"
     color14: "#82B3BE"
 
-    # Белый (Основной и яркий):
     color7: "#CFD3DD"
     color15: "#E8EBF2"
 
