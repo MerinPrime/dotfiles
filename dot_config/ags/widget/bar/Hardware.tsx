@@ -28,14 +28,10 @@ function HardwarePill({
 	let leaveTimer: any = null;
 	let animSourceId: any = null;
 
-	// Smoothly animate load changes over 600ms with cubic ease-out
+	// Continuous linear animation over 1500ms matching the poll interval
 	createEffect(() => {
 		const target = Math.max(0, Math.min(1, load() || 0));
 		const start = displayLoad();
-		if (Math.abs(target - start) < 0.003) {
-			setDisplayLoad(target);
-			return;
-		}
 
 		if (animSourceId) {
 			GLib.source_remove(animSourceId);
@@ -43,13 +39,12 @@ function HardwarePill({
 		}
 
 		const startTime = Date.now();
-		const duration = 600; // 600ms fluid transition
+		const duration = 1500; // 1.5 seconds linear continuous motion
 
 		animSourceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
 			const elapsed = Date.now() - startTime;
 			const t = Math.min(1, elapsed / duration);
-			const ease = 1 - Math.pow(1 - t, 3);
-			const current = start + (target - start) * ease;
+			const current = start + (target - start) * t;
 			setDisplayLoad(current);
 
 			if (t >= 1) {
