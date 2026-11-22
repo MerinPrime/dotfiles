@@ -22,8 +22,8 @@ def generate_wallpapers(
     out_dir="/home/merin/.config/ags/assets",
     width=3440,
     height=1440,
-    top_border=58,
-    gaps_out=14,
+    top_border=52,
+    gaps_out=12,
     radius=24,
     blur_radius=10,
     saturation_boost=1.14,
@@ -107,7 +107,7 @@ if __name__ == "__main__":
     generate_wallpapers(
         src, out,
         width=3440, height=1440,
-        top_border=58, gaps_out=14, radius=24,
+        top_border=52, gaps_out=12, radius=24,
         blur_radius=10, saturation_boost=1.14,
         dim_rgba=(8, 8, 12, 0.22), feather_radius=0.9,
         prefix=""
@@ -116,7 +116,7 @@ if __name__ == "__main__":
     generate_wallpapers(
         src, out,
         width=1920, height=1080,
-        top_border=58, gaps_out=14, radius=24,
+        top_border=52, gaps_out=12, radius=24,
         blur_radius=10, saturation_boost=1.14,
         dim_rgba=(8, 8, 12, 0.22), feather_radius=0.9,
         prefix="1080_"
