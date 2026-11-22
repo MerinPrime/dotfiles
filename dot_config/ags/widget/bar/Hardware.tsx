@@ -1,4 +1,5 @@
 import { Gtk } from "ags/gtk4";
+import GLib from "gi://GLib";
 import { createEffect, createMemo, createState } from "gnim";
 import { cpuInfo, gpuInfo, hardwarePoll } from "../../services/hardware";
 import ProgressCircle from "./ProgressCircle";
@@ -21,9 +22,43 @@ function HardwarePill({
 	className,
 }: HardwarePillProps) {
 	const [hovered, setHovered] = createState(false);
+	const [displayLoad, setDisplayLoad] = createState(load() || 0);
 
 	let enterTimer: any = null;
 	let leaveTimer: any = null;
+	let animSourceId: any = null;
+
+	// Smoothly animate load changes over 600ms with cubic ease-out
+	createEffect(() => {
+		const target = Math.max(0, Math.min(1, load() || 0));
+		const start = displayLoad();
+		if (Math.abs(target - start) < 0.003) {
+			setDisplayLoad(target);
+			return;
+		}
+
+		if (animSourceId) {
+			GLib.source_remove(animSourceId);
+			animSourceId = null;
+		}
+
+		const startTime = Date.now();
+		const duration = 600; // 600ms fluid transition
+
+		animSourceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+			const elapsed = Date.now() - startTime;
+			const t = Math.min(1, elapsed / duration);
+			const ease = 1 - Math.pow(1 - t, 3);
+			const current = start + (target - start) * ease;
+			setDisplayLoad(current);
+
+			if (t >= 1) {
+				animSourceId = null;
+				return GLib.SOURCE_REMOVE;
+			}
+			return GLib.SOURCE_CONTINUE;
+		});
+	});
 
 	const motion = new Gtk.EventControllerMotion();
 	motion.connect("enter", () => {
@@ -53,7 +88,7 @@ function HardwarePill({
 	});
 
 	const statsText = createMemo(() => {
-		const pct = Math.round(load() * 100);
+		const pct = Math.round(displayLoad() * 100);
 		const t = temp();
 		return `${pct}% ${t}°C`;
 	});
@@ -78,7 +113,7 @@ function HardwarePill({
 			}}
 		>
 			<ProgressCircle
-				progress={load}
+				progress={displayLoad}
 				icon={icon}
 				size={30}
 				strokeWidth={2}
