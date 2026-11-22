@@ -72,6 +72,7 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 
 			const visibleClients = clients.filter((c: any) => {
 				if (!c.mapped || c.hidden) return false;
+				if (c.floating && !c.fullscreen) return false;
 				if (c.pinned && c.monitor === mon.id) return true;
 				if (specialWsName && specialWsName !== "" && c.workspace?.name === specialWsName) return true;
 				if (activeWsName && c.workspace?.name === activeWsName) return true;
