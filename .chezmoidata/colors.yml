@@ -38,7 +38,7 @@ colors:
     footer: "#ff8fa3"
 
   hypr:
-    active_border: "#4c1623aa"
+    active_border: "#5c0f1caa"
     inactive_border: "#1e1e2eaa"
 
   mako:

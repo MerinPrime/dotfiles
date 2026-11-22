@@ -11,14 +11,14 @@ export default function Hardware() {
 	const cpuTooltip = createMemo(() => {
 		const info = cpuInfo();
 		const pct = Math.round(info.usage * 100);
-		return `${info.name}\nНагрузка: ${pct}%\nТемпература: ${info.temp}°C`;
+		return `${info.name}\nLoad: ${pct}%\nTemp: ${info.temp}°C`;
 	});
 
 	const gpuLoad = createMemo(() => gpuInfo().usage);
 	const gpuTooltip = createMemo(() => {
 		const info = gpuInfo();
 		const pct = Math.round(info.usage * 100);
-		return `${info.name}\nНагрузка: ${pct}%\nТемпература: ${info.temp}°C`;
+		return `${info.name}\nLoad: ${pct}%\nTemp: ${info.temp}°C`;
 	});
 
 	return (
