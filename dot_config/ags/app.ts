@@ -11,7 +11,9 @@ import NotificationPopups from "./widget/notifications/NotificationPopups";
 import PowerMenu from "./widget/powermenu/PowerMenu";
 import SpotifyPopup, { SpotifyBackdrop } from "./widget/spotify/SpotifyPopup";
 import Wallpaper from "./widget/wallpaper/Wallpaper";
-import WallpaperBackground from "./widget/wallpaper/WallpaperBackground";
+import WallpaperBackground, {
+	applyWallpaper,
+} from "./widget/wallpaper/WallpaperBackground";
 
 app.start({
 	instanceName: "ags",
@@ -58,6 +60,18 @@ app.start({
 			try {
 				toggleModal("wallpaper");
 				res("ok");
+			} catch (err: any) {
+				res(err?.message ?? "error");
+			}
+		} else if (cmd === "set-wallpaper" || cmd === "wallpaper-update") {
+			try {
+				const wallPath = args[1];
+				if (wallPath) {
+					applyWallpaper(wallPath);
+					res("ok");
+				} else {
+					res("missing wallpaper path");
+				}
 			} catch (err: any) {
 				res(err?.message ?? "error");
 			}

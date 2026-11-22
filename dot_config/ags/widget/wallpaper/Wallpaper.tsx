@@ -2,6 +2,7 @@ import GLib from "gi://GLib?version=2.0";
 import { execAsync } from "ags/process";
 import { createState } from "gnim";
 import BaseLauncher from "../launcher/BaseLauncher";
+import { applyWallpaper } from "./WallpaperBackground";
 
 interface WallpaperItem {
 	name: string;
@@ -40,15 +41,7 @@ export default function Wallpaper() {
 	loadWallpapers();
 
 	function handleSelect(item: WallpaperItem) {
-		const script = `
-FULL_PATH="$1"
-matugen image "$FULL_PATH" --type scheme-tonal-spot --prefer lightness -m dark --lightness-dark 0.075
-mkdir -p "$HOME/.config/active-theme"
-ln -sfn "$FULL_PATH" "$HOME/.config/active-theme/wallpaper"
-notify-send "Wallpaper changed" -i "$FULL_PATH"
-~/.config/hypr/scripts/ags-reload.sh
-`;
-		execAsync(["bash", "-c", script, "--", item.path]).catch(() => {});
+		applyWallpaper(item.path);
 	}
 
 	return (

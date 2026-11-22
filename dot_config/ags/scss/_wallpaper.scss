@@ -1,44 +1,13 @@
 window.WallpaperBackground {
 	background-color: transparent;
 	background: transparent;
-}
 
-.wallpaper-edge-dp {
-	background-image: url("file:///home/merin/.config/ags/assets/wallpaper_edge_blur.png");
-	background-size: cover;
-	background-position: center;
-	background-repeat: no-repeat;
-}
+	.wallpaper-full-layer {
+		opacity: 0;
+		transition: opacity 250ms ease;
 
-.wallpaper-full-dp {
-	background-image: url("file:///home/merin/.config/ags/assets/wallpaper_full_blur.png");
-	background-size: cover;
-	background-position: center;
-	background-repeat: no-repeat;
-	opacity: 0;
-	transition: opacity 250ms ease;
-
-	&.visible {
-		opacity: 1;
-	}
-}
-
-.wallpaper-edge-hdmi {
-	background-image: url("file:///home/merin/.config/ags/assets/1080_wallpaper_edge_blur.png");
-	background-size: cover;
-	background-position: center;
-	background-repeat: no-repeat;
-}
-
-.wallpaper-full-hdmi {
-	background-image: url("file:///home/merin/.config/ags/assets/1080_wallpaper_full_blur.png");
-	background-size: cover;
-	background-position: center;
-	background-repeat: no-repeat;
-	opacity: 0;
-	transition: opacity 250ms ease;
-
-	&.visible {
-		opacity: 1;
+		&.visible {
+			opacity: 1;
+		}
 	}
 }

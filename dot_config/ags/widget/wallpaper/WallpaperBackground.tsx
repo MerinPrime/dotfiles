@@ -4,15 +4,88 @@ import Gtk4LayerShell from "gi://Gtk4LayerShell?version=1.0";
 import AstalHyprland from "gi://AstalHyprland";
 import GLib from "gi://GLib?version=2.0";
 import cairo from "cairo";
+import { execAsync } from "ags/process";
 
 const hypr = AstalHyprland.get_default();
-const bgWindows: Gtk.Window[] = [];
+
+interface MonitorBackground {
+	connector: string;
+	stack: Gtk.Stack;
+	edgePics: { a: Gtk.Picture; b: Gtk.Picture };
+	fullPics: { a: Gtk.Picture; b: Gtk.Picture };
+	fullBoxes: { a: Gtk.Box; b: Gtk.Box };
+	updateVisibility: () => void;
+}
+
+const monitorBackgrounds: MonitorBackground[] = [];
+let currentSlot: "a" | "b" = "a";
+let isSwitching = false;
+
+export async function applyWallpaper(fullPath: string) {
+	if (isSwitching) return;
+	isSwitching = true;
+
+	const nextSlot = currentSlot === "a" ? "b" : "a";
+	const home = GLib.get_home_dir();
+	const scriptPath = `${home}/.config/ags/scripts/generate_wallpapers.py`;
+
+	try {
+		// 1. Set awww transition smoothly (no matugen)
+		execAsync([
+			"awww",
+			"img",
+			"--transition-type",
+			"wipe",
+			"--transition-angle",
+			"30",
+			"--transition-duration",
+			"1.5",
+			"--transition-fps",
+			"144",
+			fullPath,
+		]).catch(() => {});
+
+		// 2. Update symlink for active-theme
+		execAsync([
+			"bash",
+			"-c",
+			`mkdir -p "$HOME/.config/active-theme" && ln -sfn "$1" "$HOME/.config/active-theme/wallpaper"`,
+			"--",
+			fullPath,
+		]).catch(() => {});
+
+		// 3. Generate blur images for nextSlot
+		await execAsync(["python3", scriptPath, fullPath, nextSlot]);
+
+		// 4. Update pictures on all monitors and crossfade
+		for (const mb of monitorBackgrounds) {
+			const is1080 = mb.connector === "HDMI-A-1";
+			const prefix = is1080 ? "1080_" : "";
+			const edgeFile = `${home}/.config/ags/assets/${prefix}wallpaper_edge_blur_${nextSlot}.png`;
+			const fullFile = `${home}/.config/ags/assets/${prefix}wallpaper_full_blur_${nextSlot}.png`;
+
+			mb.edgePics[nextSlot].set_filename(edgeFile);
+			mb.fullPics[nextSlot].set_filename(fullFile);
+			mb.updateVisibility();
+			mb.stack.set_visible_child_name(nextSlot);
+		}
+
+		currentSlot = nextSlot;
+
+		// 5. Notify user
+		execAsync(["notify-send", "Wallpaper changed", "-i", fullPath]).catch(() => {});
+	} catch (err) {
+		console.error("Failed to apply wallpaper:", err);
+	} finally {
+		isSwitching = false;
+	}
+}
 
 export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 	const connector = gdkmonitor.get_connector() ?? gdkmonitor.connector;
 	const is1080 = connector === "HDMI-A-1";
-	const edgeClass = is1080 ? "wallpaper-edge-hdmi" : "wallpaper-edge-dp";
-	const fullClass = is1080 ? "wallpaper-full-hdmi" : "wallpaper-full-dp";
+	const prefix = is1080 ? "1080_" : "";
+	const home = GLib.get_home_dir();
 
 	const win = new Gtk.Window({ application: app });
 	Gtk4LayerShell.init_for_window(win);
@@ -39,16 +112,46 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 		}
 	});
 
-	const overlay = new Gtk.Overlay({ hexpand: true, vexpand: true });
-	const edgeBox = new Gtk.Box({ hexpand: true, vexpand: true });
-	edgeBox.add_css_class(edgeClass);
+	const stack = new Gtk.Stack({
+		transitionType: Gtk.StackTransitionType.CROSSFADE,
+		transitionDuration: 800,
+		hexpand: true,
+		vexpand: true,
+	});
 
-	const fullBox = new Gtk.Box({ hexpand: true, vexpand: true });
-	fullBox.add_css_class(fullClass);
+	function createPage(slot: "a" | "b") {
+		const edgeFile = `${home}/.config/ags/assets/${prefix}wallpaper_edge_blur_${slot}.png`;
+		const fullFile = `${home}/.config/ags/assets/${prefix}wallpaper_full_blur_${slot}.png`;
 
-	overlay.set_child(edgeBox);
-	overlay.add_overlay(fullBox);
-	win.set_child(overlay);
+		const edgePic = Gtk.Picture.new_for_filename(edgeFile);
+		edgePic.set_content_fit(Gtk.ContentFit.COVER);
+		edgePic.set_hexpand(true);
+		edgePic.set_vexpand(true);
+
+		const fullPic = Gtk.Picture.new_for_filename(fullFile);
+		fullPic.set_content_fit(Gtk.ContentFit.COVER);
+		fullPic.set_hexpand(true);
+		fullPic.set_vexpand(true);
+
+		const fullBox = new Gtk.Box({ hexpand: true, vexpand: true });
+		fullBox.add_css_class("wallpaper-full-layer");
+		fullBox.set_child(fullPic);
+
+		const overlay = new Gtk.Overlay({ hexpand: true, vexpand: true });
+		overlay.set_child(edgePic);
+		overlay.add_overlay(fullBox);
+
+		return { overlay, edgePic, fullPic, fullBox };
+	}
+
+	const pageA = createPage("a");
+	const pageB = createPage("b");
+
+	stack.add_named(pageA.overlay, "a");
+	stack.add_named(pageB.overlay, "b");
+	stack.set_visible_child_name(currentSlot);
+
+	win.set_child(stack);
 
 	function checkVisibleWindows(): boolean {
 		try {
@@ -94,9 +197,11 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 			if (has !== isVisible) {
 				isVisible = has;
 				if (has) {
-					fullBox.add_css_class("visible");
+					pageA.fullBox.add_css_class("visible");
+					pageB.fullBox.add_css_class("visible");
 				} else {
-					fullBox.remove_css_class("visible");
+					pageA.fullBox.remove_css_class("visible");
+					pageB.fullBox.remove_css_class("visible");
 				}
 			}
 		} catch (e) {
@@ -128,16 +233,23 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 		});
 	}
 
-	hypr.connect("event", () => {
-		scheduleUpdate();
-	});
+	hypr.connect("event", scheduleUpdate);
 	hypr.connect("client-added", scheduleUpdate);
 	hypr.connect("client-removed", scheduleUpdate);
 	hypr.connect("client-moved", scheduleUpdate);
 	hypr.connect("notify::focused-workspace", scheduleUpdate);
 	hypr.connect("notify::focused-client", scheduleUpdate);
 
+	const mbRecord: MonitorBackground = {
+		connector,
+		stack,
+		edgePics: { a: pageA.edgePic, b: pageB.edgePic },
+		fullPics: { a: pageA.fullPic, b: pageB.fullPic },
+		fullBoxes: { a: pageA.fullBox, b: pageB.fullBox },
+		updateVisibility: update,
+	};
+	monitorBackgrounds.push(mbRecord);
+
 	win.present();
-	bgWindows.push(win);
 	return win;
 }
