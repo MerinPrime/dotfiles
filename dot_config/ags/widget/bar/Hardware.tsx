@@ -32,8 +32,8 @@ export default function Hardware() {
 				<ProgressCircle
 					progress={cpuLoad}
 					icon="󰍛"
-					size={24}
-					strokeWidth={2.5}
+					size={30}
+					strokeWidth={2.8}
 					color="#ff3c5c"
 					bgColor="rgba(255, 255, 255, 0.14)"
 					className="cpu-circle"
@@ -49,8 +49,8 @@ export default function Hardware() {
 				<ProgressCircle
 					progress={gpuLoad}
 					icon="󱤓"
-					size={24}
-					strokeWidth={2.5}
+					size={30}
+					strokeWidth={2.8}
 					color="#4cc38a"
 					bgColor="rgba(255, 255, 255, 0.14)"
 					className="gpu-circle"

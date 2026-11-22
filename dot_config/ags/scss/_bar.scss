@@ -72,14 +72,8 @@ centerbox {
     }
   }
 
-  .progress-circle-overlay {
-    margin: 0;
-
-    .progress-circle-icon {
-      font-size: 11px;
-      color: $text-main;
-      margin-top: 1px;
-    }
+  .progress-circle-canvas {
+    background: transparent;
   }
 }
 

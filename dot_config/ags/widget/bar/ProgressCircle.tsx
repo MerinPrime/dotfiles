@@ -16,12 +16,11 @@ export default function ProgressCircle({
 	progress,
 	icon,
 	className = "progress-circle",
-	size = 22,
-	strokeWidth = 2.2,
+	size = 30,
+	strokeWidth = 2.8,
 	color = "#ff3c5c",
 	bgColor = "rgba(255, 255, 255, 0.12)",
 }: ProgressCircleProps) {
-	let drawingArea: Gtk.DrawingArea | null = null;
 	let currentVal = progress() || 0;
 
 	// Parse RGBA colors for Cairo
@@ -51,14 +50,14 @@ export default function ProgressCircle({
 	const [fgR, fgG, fgB, fgA] = parseRgba(color);
 	const [bgR, bgG, bgB, bgA] = parseRgba(bgColor);
 
-	const area = (
+	return (
 		<drawingarea
+			class={`progress-circle-canvas ${className}`}
 			contentWidth={size}
 			contentHeight={size}
 			valign={Gtk.Align.CENTER}
 			halign={Gtk.Align.CENTER}
 			onRealize={(self: Gtk.DrawingArea) => {
-				drawingArea = self;
 				self.set_draw_func((_area, cr: any, w, h) => {
 					const cx = w / 2;
 					const cy = h / 2;
@@ -71,7 +70,7 @@ export default function ProgressCircle({
 					cr.stroke();
 
 					// 2. Draw progress arc
-					if (currentVal > 0.01) {
+					if (currentVal > 0.005) {
 						cr.setLineWidth(strokeWidth);
 						cr.setSourceRGBA(fgR, fgG, fgB, fgA);
 						try {
@@ -82,6 +81,23 @@ export default function ProgressCircle({
 						cr.arc(cx, cy, radius, startAngle, endAngle);
 						cr.stroke();
 					}
+
+					// 3. Draw perfectly centered icon glyph via Cairo textExtents
+					try {
+						cr.selectFontFace("JetBrainsMono Nerd Font", 0, 1);
+						const fontSize = size * 0.44;
+						cr.setFontSize(fontSize);
+						cr.setSourceRGBA(0.95, 0.96, 0.98, 0.95);
+
+						const ext = cr.textExtents(icon);
+						const x = cx - ext.width / 2 - ext.xBearing;
+						const y = cy - ext.height / 2 - ext.yBearing;
+
+						cr.moveTo(x, y);
+						cr.showText(icon);
+					} catch (e) {
+						console.error("Error drawing icon text in circle:", e);
+					}
 				});
 
 				createEffect(() => {
@@ -90,18 +106,5 @@ export default function ProgressCircle({
 				});
 			}}
 		/>
-	);
-
-	return (
-		<overlay class={`progress-circle-overlay ${className}`} valign={Gtk.Align.CENTER} halign={Gtk.Align.CENTER}>
-			{area}
-			<label
-				$type="overlay"
-				label={icon}
-				class="progress-circle-icon"
-				valign={Gtk.Align.CENTER}
-				halign={Gtk.Align.CENTER}
-			/>
-		</overlay>
 	);
 }
