@@ -135,7 +135,7 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 
 		const fullBox = new Gtk.Box({ hexpand: true, vexpand: true });
 		fullBox.add_css_class("wallpaper-full-layer");
-		fullBox.set_child(fullPic);
+		fullBox.append(fullPic);
 
 		const overlay = new Gtk.Overlay({ hexpand: true, vexpand: true });
 		overlay.set_child(edgePic);
