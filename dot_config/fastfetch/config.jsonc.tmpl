@@ -20,7 +20,6 @@
     "modules": [
         "break",
         "break",
-        "break",
         {
             "type": "command",
             "key": "  ",
@@ -42,6 +41,16 @@
             "text": "printf \"%-8s  %s\\n\" \"pkgs\" \"$(ls -1 /var/lib/pacman/local 2>/dev/null | grep -v ALPM_DB_VERSION | wc -l)\""
         },
         "break",
+        {
+            "type": "command",
+            "key": "  󰓇",
+            "text": "a=$(playerctl -p spotify metadata xesam:artist 2>/dev/null); t=$(playerctl -p spotify metadata xesam:title 2>/dev/null); [ -z \"$t\" ] && a=$(playerctl metadata xesam:artist 2>/dev/null) && t=$(playerctl metadata xesam:title 2>/dev/null); if [ -n \"$t\" ]; then if [ -n \"$a\" ]; then song=\"$a - $t\"; else song=\"$t\"; fi; else song=\".mxxr1n priime\"; fi; [ ${#song} -gt 32 ] && song=\"$(echo \"$song\" | cut -c 1-29)...\"; printf \"%-8s  %s\\n\" \"music\" \"$song\""
+        },
+        {
+            "type": "command",
+            "key": "  󰅐",
+            "text": "up=$(awk '{d=int($1/86400); h=int(($1%86400)/3600); m=int(($1%3600)/60); if(d>0) printf \"%dd \", d; if(h>0) printf \"%dh \", h; printf \"%dm\\n\", m}' /proc/uptime); printf \"%-8s  %s\\n\" \"uptime\" \"$up\""
+        },
         {
             "type": "command",
             "key": "  ",
