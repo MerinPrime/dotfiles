@@ -60,7 +60,7 @@ colors:
     spotify: "#ffa0a0"
 
   starship:
-    success: "#ff5d62"
+    success: "#9b1b1b"
     error: "#ff3c5c"
     directory: "#ff3c5c"
     git: "#45475a"
