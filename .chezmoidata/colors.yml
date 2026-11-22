@@ -60,10 +60,13 @@ colors:
     spotify: "#ffa0a0"
 
   starship:
-    success: "#9b1b1b"
-    error: "#ff3c5c"
-    directory: "#ff3c5c"
-    git: "#45475a"
+    success: "#ff5d62"
+    error: "#e82424"
+    directory: "#dcd7ba"
+    bracket: "#ff5d62"
+    git: "#938aa9"
+    git_status: "#e46876"
+    cmd_duration: "#727169"
 
   wlogout:
     background: "#111826"
