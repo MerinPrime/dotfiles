@@ -1,10 +1,9 @@
 import app from "ags/gtk4/app"
 import { Astal, Gtk, Gdk } from "ags/gtk4"
 import Workspaces from "./Workspaces"
-import Temperature from "./Temperature"
+import Hardware from "./Hardware"
 import Spotify from "./Spotify"
 import Clock from "./Clock"
-import { closeActiveModals } from "../../services/modal"
 
 export default function Bar(gdkmonitor: Gdk.Monitor) {
   const { TOP, LEFT, RIGHT } = Astal.WindowAnchor
@@ -27,7 +26,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
           valign={Gtk.Align.CENTER}
         >
           <Workspaces />
-          <Temperature />
+          <Hardware />
         </box>
 
         <Spotify />

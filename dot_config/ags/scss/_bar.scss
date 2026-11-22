@@ -46,6 +46,39 @@ centerbox {
   padding: 0 8px;
 }
 
+.hardware-container {
+  margin-left: 6px;
+  margin-right: 8px;
+
+  .hw-item {
+    margin: 0 4px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  .progress-circle-overlay {
+    margin-right: 5px;
+
+    .progress-circle-icon {
+      font-size: 10px;
+      color: $text-main;
+      margin-top: 1px;
+    }
+  }
+
+  .hw-temp-label {
+    font-family: $font-family;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba($text-main, 0.85);
+  }
+}
+
 #workspaces {
   padding: 0 4px;
 
