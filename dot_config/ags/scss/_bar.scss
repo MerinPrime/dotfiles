@@ -59,14 +59,21 @@ centerbox {
     padding: 0;
     min-height: 34px;
     min-width: 34px;
-    border-radius: 17px;
+    border-radius: 9999px;
     background-color: rgba($bg-main, 0.45);
     border: 2px solid rgba(255, 255, 255, 0.05);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
 
-    .progress-circle-canvas {
-      background: transparent;
+    .progress-circle-overlay {
+      min-width: 30px;
+      min-height: 30px;
+    }
+
+    .progress-circle-icon {
+      font-family: $font-family;
+      font-size: 13px;
+      color: $text-main;
     }
 
     &.hovered {

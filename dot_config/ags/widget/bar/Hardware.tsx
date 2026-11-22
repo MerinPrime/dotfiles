@@ -35,7 +35,7 @@ function HardwarePill({
 			enterTimer = setTimeout(() => {
 				setHovered(true);
 				enterTimer = null;
-			}, 500);
+			}, 180);
 		}
 	});
 
@@ -48,7 +48,7 @@ function HardwarePill({
 			leaveTimer = setTimeout(() => {
 				setHovered(false);
 				leaveTimer = null;
-			}, 500);
+			}, 180);
 		}
 	});
 
