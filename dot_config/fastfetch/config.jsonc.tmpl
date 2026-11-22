@@ -23,23 +23,23 @@
         "break",
         {
             "type": "command",
-            "key": "  ",
-            "text": "printf \"%-8s  %s\\n\" \"kernel\" \"$(uname -s | tr '[:upper:]' '[:lower:]') $(uname -r)\""
+            "key": "  ",
+            "text": "cpu=$(awk -F: '/model name/ {gsub(/AMD Ryzen /, \"R\"); gsub(/ Processor/, \"\"); gsub(/ [0-9]+-Core/, \"\"); print $2; exit}' /proc/cpuinfo | xargs); printf \"%-8s  %s\\n\" \"cpu\" \"${cpu:-AMD}\""
         },
         {
             "type": "command",
             "key": "  󱤓",
-            "text": "cpu=$(awk -F: '/model name/ {gsub(/AMD Ryzen /, \"R\"); gsub(/ Processor/, \"\"); gsub(/ [0-9]+-Core/, \"\"); print $2; exit}' /proc/cpuinfo | xargs); gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | sed -E 's/NVIDIA GeForce //; s/SUPER/Super/' | head -n1); printf \"%-8s  %s | %s\\n\" \"specs\" \"${cpu:-AMD}\" \"${gpu:-GPU}\""
-        },
-        {
-            "type": "command",
-            "key": "  󰮯",
-            "text": "printf \"%-8s  %s\\n\" \"pkgs\" \"$(ls -1 /var/lib/pacman/local 2>/dev/null | grep -v ALPM_DB_VERSION | wc -l)\""
+            "text": "gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | sed -E 's/NVIDIA GeForce //; s/SUPER/Super/' | head -n1); printf \"%-8s  %s\\n\" \"gpu\" \"${gpu:-GPU}\""
         },
         {
             "type": "command",
             "key": "  󰍛",
             "text": "free -b | awk '/Mem:/ {printf \"%-8s  %.1f / %.1f GiB\\n\", \"mem\", $3/1024/1024/1024, $2/1024/1024/1024}'"
+        },
+        {
+            "type": "command",
+            "key": "  󰮯",
+            "text": "printf \"%-8s  %s\\n\" \"pkgs\" \"$(ls -1 /var/lib/pacman/local 2>/dev/null | grep -v ALPM_DB_VERSION | wc -l)\""
         },
         "break",
         {
