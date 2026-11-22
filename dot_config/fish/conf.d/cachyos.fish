@@ -2,7 +2,7 @@
 ## Run fastfetch as welcome message
 function fish_greeting
     if set -q NVIM; or not set -q KITTY_WINDOW_ID
-        fastfetch --logo ~/.config/fastfetch/cachyos_mini.txt --logo-type file-raw
+        fastfetch --logo ~/.config/fastfetch/avatar_chafa.txt --logo-type file-raw
     else
         fastfetch
     end
