@@ -4,7 +4,7 @@ import { cpuInfo, gpuInfo, hardwarePoll } from "../../services/hardware";
 import ProgressCircle from "./ProgressCircle";
 
 export default function Hardware() {
-	// Initialize polling
+	// Initialize hardware metrics polling
 	hardwarePoll();
 
 	const cpuLoad = createMemo(() => cpuInfo().usage);
@@ -14,8 +14,6 @@ export default function Hardware() {
 		return `${info.name}\nНагрузка: ${pct}%\nТемпература: ${info.temp}°C`;
 	});
 
-	const cpuTempLabel = createMemo(() => `${cpuInfo().temp}°C`);
-
 	const gpuLoad = createMemo(() => gpuInfo().usage);
 	const gpuTooltip = createMemo(() => {
 		const info = gpuInfo();
@@ -23,10 +21,8 @@ export default function Hardware() {
 		return `${info.name}\nНагрузка: ${pct}%\nТемпература: ${info.temp}°C`;
 	});
 
-	const gpuTempLabel = createMemo(() => `${gpuInfo().temp}°C`);
-
 	return (
-		<box class="hardware-container" valign={Gtk.Align.CENTER}>
+		<box class="hardware-standalone" valign={Gtk.Align.CENTER}>
 			{/* CPU Item */}
 			<box
 				class="hw-item cpu-item"
@@ -36,17 +32,11 @@ export default function Hardware() {
 				<ProgressCircle
 					progress={cpuLoad}
 					icon="󰍛"
-					size={22}
-					strokeWidth={2.4}
+					size={24}
+					strokeWidth={2.5}
 					color="#ff3c5c"
-					bgColor="rgba(255, 255, 255, 0.12)"
+					bgColor="rgba(255, 255, 255, 0.14)"
 					className="cpu-circle"
-				/>
-				<label
-					name="cpu-temp"
-					class="hw-temp-label"
-					label={cpuTempLabel}
-					valign={Gtk.Align.CENTER}
 				/>
 			</box>
 
@@ -59,17 +49,11 @@ export default function Hardware() {
 				<ProgressCircle
 					progress={gpuLoad}
 					icon="󱤓"
-					size={22}
-					strokeWidth={2.4}
+					size={24}
+					strokeWidth={2.5}
 					color="#4cc38a"
-					bgColor="rgba(255, 255, 255, 0.12)"
+					bgColor="rgba(255, 255, 255, 0.14)"
 					className="gpu-circle"
-				/>
-				<label
-					name="gpu-temp"
-					class="hw-temp-label"
-					label={gpuTempLabel}
-					valign={Gtk.Align.CENTER}
 				/>
 			</box>
 		</box>

@@ -46,36 +46,38 @@ centerbox {
   padding: 0 8px;
 }
 
-.hardware-container {
-  margin-left: 6px;
-  margin-right: 8px;
+.start-container {
+  margin: 0;
+  padding: 0;
+}
+
+.hardware-standalone {
+  margin-left: 8px;
 
   .hw-item {
     margin: 0 4px;
-    padding: 2px 6px;
-    border-radius: 10px;
-    transition: background-color 0.2s ease;
+    padding: 3px;
+    border-radius: 50%;
+    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+    background-color: rgba($bg-main, 0.45);
+    border: 1.5px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 
     &:hover {
-      background-color: rgba(255, 255, 255, 0.08);
+      background-color: rgba($bg-main, 0.75);
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: scale(1.08);
     }
   }
 
   .progress-circle-overlay {
-    margin-right: 5px;
+    margin: 0;
 
     .progress-circle-icon {
-      font-size: 10px;
+      font-size: 11px;
       color: $text-main;
       margin-top: 1px;
     }
-  }
-
-  .hw-temp-label {
-    font-family: $font-family;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: rgba($text-main, 0.85);
   }
 }
 

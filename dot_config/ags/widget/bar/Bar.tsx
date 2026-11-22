@@ -21,11 +21,18 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
       <centerbox cssName="centerbox" can_target={true}>
         <box
           $type="start"
-          name="left"
+          class="start-container"
           halign={Gtk.Align.START}
           valign={Gtk.Align.CENTER}
         >
-          <Workspaces />
+          <box
+            name="left"
+            class="workspaces-island"
+            halign={Gtk.Align.START}
+            valign={Gtk.Align.CENTER}
+          >
+            <Workspaces />
+          </box>
           <Hardware />
         </box>
 
