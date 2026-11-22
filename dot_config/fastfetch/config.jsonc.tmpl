@@ -24,7 +24,7 @@
         {
             "type": "command",
             "key": "  ",
-            "text": "cpu=$(awk -F: '/model name/ {gsub(/AMD Ryzen /, \"R\"); gsub(/ Processor/, \"\"); gsub(/ [0-9]+-Core/, \"\"); print $2; exit}' /proc/cpuinfo | xargs); printf \"%-8s  %s\\n\" \"cpu\" \"${cpu:-AMD}\""
+            "text": "cpu=$(awk -F: '/model name/ {gsub(/AMD /, \"\"); gsub(/ Processor/, \"\"); gsub(/ [0-9]+-Core/, \"\"); print $2; exit}' /proc/cpuinfo | xargs); printf \"%-8s  %s\\n\" \"cpu\" \"${cpu:-AMD}\""
         },
         {
             "type": "command",
