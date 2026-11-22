@@ -5,7 +5,7 @@
 hl.config({
     general = {
         gaps_in = 8,
-        gaps_out = { top = 6, right = 12, bottom = 12, left = 12 },
+        gaps_out = { top = 8, right = 12, bottom = 12, left = 12 },
         border_size = 3,
         ["col.active_border"] = ACTIVE_BORDER,
         ["col.inactive_border"] = INACTIVE_BORDER,

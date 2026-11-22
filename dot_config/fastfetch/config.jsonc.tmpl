@@ -3,8 +3,8 @@
     "logo": {
         "source": "/home/{{ .chezmoi.username }}/.local/share/avatar_pingpong.gif",
         "type": "kitty",
-        "height": 13,              // Высота анимации в строках (ширину подгонит сам)
-        "animationFrame": 0,       // 0 = воспроизводить анимацию без остановки
+        "height": 13,
+        "animationFrame": 0,
         "padding": {
             "top": 1,
             "left": 2,
@@ -12,54 +12,41 @@
         }
     },
     "display": {
-        "separator": "  "
+        "separator": "  ",
+        "key": {
+            "color": "red"
+        }
     },
     "modules": [
         "break",
         "break",
-        "break",
-        "break",
-        {
-            "type": "os",
-            "key": "  ",
-            "keyColor": "blue"
-        },
         {
             "type": "kernel",
             "key": "  ",
-            "keyColor": "white"
+            "keyColor": "red"
         },
         {
             "type": "packages",
             "key": "  󰮯",
-            "keyColor": "yellow"
+            "keyColor": "red"
         },
         {
-            "type": "wm",
-            "key": "  󰨇",
-            "keyColor": "blue"
+            "type": "command",
+            "key": "  ",
+            "keyColor": "red",
+            "text": "echo \"Projects: $(find /data/projects -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)\""
         },
         {
-            "type": "terminal",
-            "key": "  ",
-            "keyColor": "magenta"
-        },
-        {
-            "type": "shell",
-            "key": "  ",
-            "keyColor": "yellow"
+            "type": "command",
+            "key": "  ",
+            "keyColor": "red",
+            "text": "last=$(strings ~/.local/state/nvim/shada/main.shada 2>/dev/null | grep -E '^/data/projects/[^/]+' | sed -E 's|^/data/projects/([^/]+).*|\\1|' | head -n 1); [ -z \"$last\" ] && last=$(ls -t ~/.local/state/nvim/sessions 2>/dev/null | grep '%data%projects%' | head -n 1 | sed -E 's|^%data%projects%([^%]+).*|\\1|'); echo \"Last: ${last:-none}\""
         },
         "break",
-        "break",
-        {
-            "type": "host",
-            "key": "  ",
-            "keyColor": "bright_blue"
-        },
         {
             "type": "cpu",
             "key": "  ",
-            "keyColor": "bright_green"
+            "keyColor": "red"
         },
         {
             "type": "gpu",
@@ -69,12 +56,12 @@
         {
             "type": "memory",
             "key": "  󰍛",
-            "keyColor": "bright_yellow"
+            "keyColor": "red"
         },
         {
             "type": "disk",
             "key": "  ",
-            "keyColor": "bright_cyan"
+            "keyColor": "red"
         },
         "break"
     ]
