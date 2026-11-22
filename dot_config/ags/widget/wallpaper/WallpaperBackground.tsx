@@ -25,27 +25,12 @@ export async function applyWallpaper(fullPath: string) {
 	if (isSwitching) return;
 	isSwitching = true;
 
-	const nextSlot = currentSlot === "a" ? "b" : "a";
+	const targetSlot = currentSlot === "a" ? "b" : "a";
 	const home = GLib.get_home_dir();
 	const scriptPath = `${home}/.config/ags/scripts/generate_wallpapers.py`;
 
 	try {
-		// 1. Set awww transition smoothly (no matugen)
-		execAsync([
-			"awww",
-			"img",
-			"--transition-type",
-			"wipe",
-			"--transition-angle",
-			"30",
-			"--transition-duration",
-			"1.5",
-			"--transition-fps",
-			"144",
-			fullPath,
-		]).catch(() => {});
-
-		// 2. Update symlink for active-theme
+		// 1. Update symlink for active-theme immediately
 		execAsync([
 			"bash",
 			"-c",
@@ -54,25 +39,32 @@ export async function applyWallpaper(fullPath: string) {
 			fullPath,
 		]).catch(() => {});
 
-		// 3. Generate blur images for nextSlot
-		await execAsync(["python3", scriptPath, fullPath, nextSlot]);
+		// 2. Generate blur images
+		await execAsync(["python3", scriptPath, fullPath]);
 
-		// 4. Update pictures on all monitors and crossfade
+		// 3. For each monitor, load fresh textures into targetSlot
 		for (const mb of monitorBackgrounds) {
 			const is1080 = mb.connector === "HDMI-A-1";
 			const prefix = is1080 ? "1080_" : "";
-			const edgeFile = `${home}/.config/ags/assets/${prefix}wallpaper_edge_blur_${nextSlot}.png`;
-			const fullFile = `${home}/.config/ags/assets/${prefix}wallpaper_full_blur_${nextSlot}.png`;
+			const edgeFile = `${home}/.config/ags/assets/${prefix}wallpaper_edge_blur_next.png`;
+			const fullFile = `${home}/.config/ags/assets/${prefix}wallpaper_full_blur_next.png`;
 
-			mb.edgePics[nextSlot].set_filename(edgeFile);
-			mb.fullPics[nextSlot].set_filename(fullFile);
+			try {
+				const edgeTex = Gdk.Texture.new_from_filename(edgeFile);
+				const fullTex = Gdk.Texture.new_from_filename(fullFile);
+				mb.edgePics[targetSlot].set_paintable(edgeTex);
+				mb.fullPics[targetSlot].set_paintable(fullTex);
+			} catch (texErr) {
+				console.error("Failed to load textures for slot:", targetSlot, texErr);
+			}
+
 			mb.updateVisibility();
-			mb.stack.set_visible_child_name(nextSlot);
+			mb.stack.set_visible_child_name(targetSlot);
 		}
 
-		currentSlot = nextSlot;
+		currentSlot = targetSlot;
 
-		// 5. Notify user
+		// 4. Notify user
 		execAsync(["notify-send", "Wallpaper changed", "-i", fullPath]).catch(() => {});
 	} catch (err) {
 		console.error("Failed to apply wallpaper:", err);
@@ -120,18 +112,30 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 	});
 
 	function createPage(slot: "a" | "b") {
-		const edgeFile = `${home}/.config/ags/assets/${prefix}wallpaper_edge_blur_${slot}.png`;
-		const fullFile = `${home}/.config/ags/assets/${prefix}wallpaper_full_blur_${slot}.png`;
+		const edgeFile = `${home}/.config/ags/assets/${prefix}wallpaper_edge_blur.png`;
+		const fullFile = `${home}/.config/ags/assets/${prefix}wallpaper_full_blur.png`;
 
-		const edgePic = Gtk.Picture.new_for_filename(edgeFile);
-		edgePic.set_content_fit(Gtk.ContentFit.COVER);
-		edgePic.set_hexpand(true);
-		edgePic.set_vexpand(true);
+		const edgePic = new Gtk.Picture({
+			contentFit: Gtk.ContentFit.COVER,
+			hexpand: true,
+			vexpand: true,
+		});
+		const fullPic = new Gtk.Picture({
+			contentFit: Gtk.ContentFit.COVER,
+			hexpand: true,
+			vexpand: true,
+		});
 
-		const fullPic = Gtk.Picture.new_for_filename(fullFile);
-		fullPic.set_content_fit(Gtk.ContentFit.COVER);
-		fullPic.set_hexpand(true);
-		fullPic.set_vexpand(true);
+		try {
+			if (GLib.file_test(edgeFile, GLib.FileTest.EXISTS)) {
+				edgePic.set_paintable(Gdk.Texture.new_from_filename(edgeFile));
+			}
+			if (GLib.file_test(fullFile, GLib.FileTest.EXISTS)) {
+				fullPic.set_paintable(Gdk.Texture.new_from_filename(fullFile));
+			}
+		} catch (e) {
+			console.error("Initial wallpaper texture load error:", e);
+		}
 
 		const fullBox = new Gtk.Box({ hexpand: true, vexpand: true });
 		fullBox.add_css_class("wallpaper-full-layer");
@@ -149,7 +153,7 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 
 	stack.add_named(pageA.overlay, "a");
 	stack.add_named(pageB.overlay, "b");
-	stack.set_visible_child_name(currentSlot);
+	stack.set_visible_child_name("a");
 
 	win.set_child(stack);
 

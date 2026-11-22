@@ -34,8 +34,7 @@ def generate_wallpapers(
     blur_radius=5,
     saturation_boost=1.14,
     dim_rgba=(8, 8, 12, 0.22),
-    prefix="",
-    suffix=""
+    prefix=""
 ):
     os.makedirs(out_dir, exist_ok=True)
     if not os.path.exists(src_path):
@@ -72,15 +71,14 @@ def generate_wallpapers(
     noise_rgb = generate_frosted_noise(width, height, factor=0.12)
     full_blur = ImageChops.soft_light(tinted.convert("RGB"), noise_rgb).convert("RGBA")
 
-    # Save full blur
-    full_path = os.path.join(out_dir, f"{prefix}wallpaper_full_blur{suffix}.png")
-    full_blur.convert("RGB").save(full_path, format="PNG", compress_level=1)
-    if suffix:
-        def_full_path = os.path.join(out_dir, f"{prefix}wallpaper_full_blur.png")
-        try:
-            shutil.copyfile(full_path, def_full_path)
-        except Exception:
-            pass
+    # Save full blur (both next and active)
+    next_full = os.path.join(out_dir, f"{prefix}wallpaper_full_blur_next.png")
+    def_full = os.path.join(out_dir, f"{prefix}wallpaper_full_blur.png")
+    full_blur.convert("RGB").save(next_full, format="PNG", compress_level=1)
+    try:
+        shutil.copyfile(next_full, def_full)
+    except Exception:
+        pass
 
     # 5. Mask with ss=2
     ss = 2
@@ -96,14 +94,13 @@ def generate_wallpapers(
     edge_blur = full_blur.copy()
     edge_blur.paste(cropped, (0, 0), mask)
 
-    edge_path = os.path.join(out_dir, f"{prefix}wallpaper_edge_blur{suffix}.png")
-    edge_blur.convert("RGB").save(edge_path, format="PNG", compress_level=1)
-    if suffix:
-        def_edge_path = os.path.join(out_dir, f"{prefix}wallpaper_edge_blur.png")
-        try:
-            shutil.copyfile(edge_path, def_edge_path)
-        except Exception:
-            pass
+    next_edge = os.path.join(out_dir, f"{prefix}wallpaper_edge_blur_next.png")
+    def_edge = os.path.join(out_dir, f"{prefix}wallpaper_edge_blur.png")
+    edge_blur.convert("RGB").save(next_edge, format="PNG", compress_level=1)
+    try:
+        shutil.copyfile(next_edge, def_edge)
+    except Exception:
+        pass
 
     return True
 
@@ -114,11 +111,10 @@ if __name__ == "__main__":
     if not os.path.exists(src):
         src = "/home/merin/Downloads/1d9e944cffa74efd8ac530539fd7130d.png"
 
-    suffix = f"_{sys.argv[2]}" if len(sys.argv) > 2 else ""
     out = "/home/merin/.config/ags/assets"
 
     # Primary DP-1: 3440x1440
-    generate_wallpapers(src, out, width=3440, height=1440, top_border=52, gaps_out=12, radius=24, prefix="", suffix=suffix)
+    generate_wallpapers(src, out, width=3440, height=1440, top_border=52, gaps_out=12, radius=24, prefix="")
     # Secondary HDMI-A-1: 1920x1080
-    generate_wallpapers(src, out, width=1920, height=1080, top_border=52, gaps_out=12, radius=24, prefix="1080_", suffix=suffix)
+    generate_wallpapers(src, out, width=1920, height=1080, top_border=52, gaps_out=12, radius=24, prefix="1080_")
     print("Wallpapers generated successfully.")
