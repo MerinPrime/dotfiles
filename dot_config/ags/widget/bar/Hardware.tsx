@@ -114,7 +114,6 @@ function HardwarePill({
 				strokeWidth={2}
 				color={color}
 				bgColor="transparent"
-				showArc={() => !hovered()}
 				className={`${className}-circle`}
 			/>
 			<revealer
