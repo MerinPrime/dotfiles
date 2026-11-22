@@ -14,54 +14,43 @@
     "display": {
         "separator": "  ",
         "key": {
-            "color": "red"
+            "color": "bright_black"
         }
     },
     "modules": [
         "break",
         "break",
+        "break",
         {
-            "type": "kernel",
+            "type": "command",
             "key": "  ",
-            "keyColor": "red"
-        },
-        {
-            "type": "packages",
-            "key": "  󰮯",
-            "keyColor": "red"
+            "text": "printf \"%-8s  %s\\n\" \"kernel\" \"$(uname -s | tr '[:upper:]' '[:lower:]') $(uname -r)\""
         },
         {
             "type": "command",
+            "key": "  󱤓",
+            "text": "cpu=$(awk -F: '/model name/ {gsub(/AMD Ryzen /, \"R\"); gsub(/ Processor/, \"\"); gsub(/ [0-9]+-Core/, \"\"); print $2; exit}' /proc/cpuinfo | xargs); gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | sed -E 's/NVIDIA GeForce //; s/SUPER/Super/' | head -n1); printf \"%-8s  %s | %s\\n\" \"specs\" \"${cpu:-AMD}\" \"${gpu:-GPU}\""
+        },
+        {
+            "type": "command",
+            "key": "  󰮯",
+            "text": "printf \"%-8s  %s\\n\" \"pkgs\" \"$(ls -1 /var/lib/pacman/local 2>/dev/null | grep -v ALPM_DB_VERSION | wc -l)\""
+        },
+        {
+            "type": "command",
+            "key": "  󰍛",
+            "text": "free -b | awk '/Mem:/ {printf \"%-8s  %.1f / %.1f GiB\\n\", \"mem\", $3/1024/1024/1024, $2/1024/1024/1024}'"
+        },
+        "break",
+        {
+            "type": "command",
             "key": "  ",
-            "keyColor": "red",
-            "text": "echo \"Projects: $(find /data/projects -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)\""
+            "text": "printf \"%-8s  %s\\n\" \"projects\" \"$(find /data/projects -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)\""
         },
         {
             "type": "command",
             "key": "  ",
-            "keyColor": "red",
-            "text": "last=$(strings ~/.local/state/nvim/shada/main.shada 2>/dev/null | grep -E '^/data/projects/[^/]+' | sed -E 's|^/data/projects/([^/]+).*|\\1|' | head -n 1); [ -z \"$last\" ] && last=$(ls -t ~/.local/state/nvim/sessions 2>/dev/null | grep '%data%projects%' | head -n 1 | sed -E 's|^%data%projects%([^%]+).*|\\1|'); echo \"Last: ${last:-none}\""
-        },
-        "break",
-        {
-            "type": "cpu",
-            "key": "  ",
-            "keyColor": "red"
-        },
-        {
-            "type": "gpu",
-            "key": "  󱤓",
-            "keyColor": "red"
-        },
-        {
-            "type": "memory",
-            "key": "  󰍛",
-            "keyColor": "red"
-        },
-        {
-            "type": "disk",
-            "key": "  ",
-            "keyColor": "red"
+            "text": "last=$(strings ~/.local/state/nvim/shada/main.shada 2>/dev/null | grep -E '^/data/projects/[^/]+' | sed -E 's|^/data/projects/([^/]+).*|\\1|' | head -n 1); [ -z \"$last\" ] && last=$(ls -t ~/.local/state/nvim/sessions 2>/dev/null | grep '%data%projects%' | head -n 1 | sed -E 's|^%data%projects%([^%]+).*|\\1|'); printf \"%-8s  %s\\n\" \"last\" \"${last:-none}\""
         },
         "break"
     ]
