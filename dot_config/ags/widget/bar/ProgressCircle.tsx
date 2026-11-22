@@ -38,6 +38,13 @@ export default function ProgressCircle({
 				const b = parseInt(hex.slice(4, 6), 16) / 255;
 				return [r, g, b, 1.0];
 			}
+			if (hex.length === 8) {
+				const r = parseInt(hex.slice(0, 2), 16) / 255;
+				const g = parseInt(hex.slice(2, 4), 16) / 255;
+				const b = parseInt(hex.slice(4, 6), 16) / 255;
+				const a = parseInt(hex.slice(6, 8), 16) / 255;
+				return [r, g, b, a];
+			}
 		} else if (col.startsWith("rgba")) {
 			const m = col.match(/rgba\s*\(\s*([\d\.]+)\s*,\s*([\d\.]+)\s*,\s*([\d\.]+)\s*,\s*([\d\.]+)\s*\)/);
 			if (m) {
