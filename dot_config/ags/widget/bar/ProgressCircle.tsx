@@ -16,8 +16,8 @@ export default function ProgressCircle({
 	progress,
 	icon,
 	className = "progress-circle",
-	size = 30,
-	strokeWidth = 2.8,
+	size = 34,
+	strokeWidth = 2,
 	color = "#ff3c5c",
 	bgColor = "rgba(255, 255, 255, 0.12)",
 }: ProgressCircleProps) {

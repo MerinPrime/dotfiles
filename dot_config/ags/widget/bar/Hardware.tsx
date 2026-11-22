@@ -1,61 +1,116 @@
 import { Gtk } from "ags/gtk4";
-import { createMemo } from "gnim";
+import { createEffect, createMemo, createState } from "gnim";
 import { cpuInfo, gpuInfo, hardwarePoll } from "../../services/hardware";
 import ProgressCircle from "./ProgressCircle";
 
+interface HardwarePillProps {
+	load: () => number; // 0 to 1
+	temp: () => number;
+	name: () => string;
+	icon: string;
+	color: string;
+	className: string;
+}
+
+function HardwarePill({
+	load,
+	temp,
+	name,
+	icon,
+	color,
+	className,
+}: HardwarePillProps) {
+	const [hovered, setHovered] = createState(false);
+
+	const motion = new Gtk.EventControllerMotion();
+	motion.connect("enter", () => setHovered(true));
+	motion.connect("leave", () => setHovered(false));
+
+	const statsText = createMemo(() => {
+		const pct = Math.round(load() * 100);
+		const t = temp();
+		return `${pct}% ${t}°C`;
+	});
+
+	let revealerWidget: Gtk.Revealer | null = null;
+	let boxWidget: Gtk.Box | null = null;
+
+	return (
+		<box
+			class={`hw-pill-box ${className}`}
+			valign={Gtk.Align.CENTER}
+			onRealize={(self: Gtk.Box) => {
+				boxWidget = self;
+				self.add_controller(motion);
+				createEffect(() => {
+					if (hovered()) {
+						self.add_css_class("hovered");
+					} else {
+						self.remove_css_class("hovered");
+					}
+				});
+			}}
+		>
+			<ProgressCircle
+				progress={load}
+				icon={icon}
+				size={34}
+				strokeWidth={2}
+				color={color}
+				bgColor="rgba(255, 255, 255, 0.12)"
+				className={`${className}-circle`}
+			/>
+			<revealer
+				transitionType={Gtk.RevealerTransitionType.SLIDE_RIGHT}
+				transitionDuration={250}
+				revealChild={false}
+				onRealize={(self: Gtk.Revealer) => {
+					revealerWidget = self;
+					createEffect(() => {
+						self.set_reveal_child(hovered());
+					});
+				}}
+			>
+				<label
+					class="hw-pill-label"
+					label={statsText}
+					valign={Gtk.Align.CENTER}
+				/>
+			</revealer>
+		</box>
+	);
+}
+
 export default function Hardware() {
-	// Initialize hardware metrics polling
+	// Initialize polling
 	hardwarePoll();
 
 	const cpuLoad = createMemo(() => cpuInfo().usage);
-	const cpuTooltip = createMemo(() => {
-		const info = cpuInfo();
-		const pct = Math.round(info.usage * 100);
-		return `${info.name}\nLoad: ${pct}%\nTemp: ${info.temp}°C`;
-	});
+	const cpuTemp = createMemo(() => cpuInfo().temp);
+	const cpuName = createMemo(() => cpuInfo().name);
 
 	const gpuLoad = createMemo(() => gpuInfo().usage);
-	const gpuTooltip = createMemo(() => {
-		const info = gpuInfo();
-		const pct = Math.round(info.usage * 100);
-		return `${info.name}\nLoad: ${pct}%\nTemp: ${info.temp}°C`;
-	});
+	const gpuTemp = createMemo(() => gpuInfo().temp);
+	const gpuName = createMemo(() => gpuInfo().name);
 
 	return (
 		<box class="hardware-standalone" valign={Gtk.Align.CENTER}>
-			{/* CPU Item */}
-			<box
-				class="hw-item cpu-item"
-				valign={Gtk.Align.CENTER}
-				tooltipText={cpuTooltip}
-			>
-				<ProgressCircle
-					progress={cpuLoad}
-					icon="󰍛"
-					size={34}
-					strokeWidth={3}
-					color="#ff3c5c"
-					bgColor="rgba(255, 255, 255, 0.14)"
-					className="cpu-circle"
-				/>
-			</box>
-
-			{/* GPU Item */}
-			<box
-				class="hw-item gpu-item"
-				valign={Gtk.Align.CENTER}
-				tooltipText={gpuTooltip}
-			>
-				<ProgressCircle
-					progress={gpuLoad}
-					icon="󱤓"
-					size={34}
-					strokeWidth={3}
-					color="#4cc38a"
-					bgColor="rgba(255, 255, 255, 0.14)"
-					className="gpu-circle"
-				/>
-			</box>
+			<HardwarePill
+				load={cpuLoad}
+				temp={cpuTemp}
+				name={cpuName}
+				icon="󰍛"
+				color="#ff3c5c"
+				className="cpu"
+			/>
+			<HardwarePill
+				load={gpuLoad}
+				temp={gpuTemp}
+				name={gpuName}
+				icon="󱤓"
+				color="#4cc38a"
+				className="gpu"
+			/>
 		</box>
 	);
 }
