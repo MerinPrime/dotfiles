@@ -374,8 +374,28 @@ export function seekSpotify(fraction: number): void {
   }
 }
 
-export const spotifyStatus = spotifyText
-export const isSpotifyVisible = createMemo(() => spotifyText().length > 0)
+const PLACEHOLDERS = [
+  "ymeret' v odinochestve",
+  ".mxxr1n priime",
+]
+const [placeholderIdx, setPlaceholderIdx] = createState(0)
+
+setInterval(() => {
+  setPlaceholderIdx((prev) => (prev + 1) % PLACEHOLDERS.length)
+}, 20000)
+
+export const hasSpotifyTrack = createMemo(() => spotifyText().trim().length > 0)
+
+export const spotifyDisplayText = createMemo(() => {
+  const text = spotifyText()
+  if (text && text.trim().length > 0) {
+    return text
+  }
+  return PLACEHOLDERS[placeholderIdx()]
+})
+
+export const spotifyStatus = spotifyDisplayText
+export const isSpotifyVisible = createMemo(() => true)
 
 export const spotifyTrackTitle = trackTitle
 export const spotifyTrackArtist = trackArtist

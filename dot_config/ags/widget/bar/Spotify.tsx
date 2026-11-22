@@ -1,6 +1,8 @@
 import { Gdk, Gtk } from "ags/gtk4";
+import { createEffect } from "gnim";
 import { toggleModal } from "../../services/modal";
 import {
+	hasSpotifyTrack,
 	isSpotifyVisible,
 	spotifyStatus,
 	toggleSpotify,
@@ -13,7 +15,9 @@ export default function Spotify() {
 	clickController.connect("pressed", (_gesture, _n) => {
 		const btn = clickController.get_current_button();
 		if (btn === Gdk.BUTTON_SECONDARY) {
-			toggleModal("spotify");
+			if (hasSpotifyTrack()) {
+				toggleModal("spotify");
+			}
 		} else {
 			toggleSpotify();
 		}
@@ -32,6 +36,13 @@ export default function Spotify() {
 				cursor={pointerCursor}
 				onRealize={(self) => {
 					self.add_controller(clickController);
+					createEffect(() => {
+						if (hasSpotifyTrack()) {
+							self.remove_css_class("placeholder");
+						} else {
+							self.add_css_class("placeholder");
+						}
+					});
 				}}
 			>
 				<label label={spotifyStatus} />

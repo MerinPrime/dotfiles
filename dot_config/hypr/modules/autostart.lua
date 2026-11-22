@@ -12,7 +12,8 @@ hl.on("hyprland.start", function()
 
     -- Core UI components
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
-    hl.exec_cmd("awww-daemon")
+    -- Wallpapers are rendered directly by AGS WallpaperBackground widget
+    -- hl.exec_cmd("awww-daemon")
     hl.exec_cmd("ags run " .. os.getenv("HOME") .. "/.config/ags/app.ts")
 
     -- Utilities & Polkit

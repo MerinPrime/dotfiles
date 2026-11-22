@@ -11,11 +11,13 @@ import NotificationPopups from "./widget/notifications/NotificationPopups";
 import PowerMenu from "./widget/powermenu/PowerMenu";
 import SpotifyPopup, { SpotifyBackdrop } from "./widget/spotify/SpotifyPopup";
 import Wallpaper from "./widget/wallpaper/Wallpaper";
+import WallpaperBackground from "./widget/wallpaper/WallpaperBackground";
 
 app.start({
 	instanceName: "ags",
 	css: style,
 	main() {
+		app.get_monitors().map(WallpaperBackground);
 		app.get_monitors().map(Bar);
 		Launcher();
 		Clipboard();

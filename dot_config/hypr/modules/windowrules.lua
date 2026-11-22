@@ -242,9 +242,24 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
+    name = "ags-wallpaper-bg-rule",
+    no_anim = true,
+    match = { namespace = "ags-wallpaper-bg" }
+})
+
+hl.layer_rule({
     name = "ags-controlcenter-rule",
     blur = true,
     ignore_alpha = 0.2,
     animation = "popin 85%",
     match = { namespace = "ags-controlcenter" }
+})
+
+-- Disable blur on tiled windows (prevent double blur with wallpaper full blur)
+hl.window_rule({
+    name = "tiled-noblur",
+    no_blur = true,
+    match = {
+        float = false,
+    }
 })

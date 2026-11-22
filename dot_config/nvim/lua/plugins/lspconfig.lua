@@ -5,12 +5,13 @@ return {
         "williamboman/mason-lspconfig.nvim",
         "saghen/blink.cmp",
     },
-    ft = { "lua", "python", "rust", "html", "css", "javascript", "typescript", "prisma" },
+    ft = { "lua", "python", "rust", "html", "css", "javascript", "typescript", "prisma", "casm" },
     event = 'BufReadPre',
     config = function()
         local servers = {
             "basedpyright",
             "bashls",
+            "chubrik_lsp",
             "cssls",
             "dockerls",
             "html",

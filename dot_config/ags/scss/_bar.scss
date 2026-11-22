@@ -31,6 +31,10 @@ centerbox {
   padding: 4px 16px;
   color: $spotify-color;
   transition: color 0.4s cubic-bezier(0.2, 0, 0, 1);
+
+  &.placeholder {
+    color: rgba($spotify-color, 0.65);
+  }
 }
 
 #temperature {
