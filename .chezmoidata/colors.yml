@@ -1,7 +1,7 @@
 colors:
   kitty:
     foreground: "#CDD6F4"
-    background: "#0f1118"
+    background: "#11131b"
 
     selection_foreground: "#111217"
     selection_background: "#F5E0DC"
