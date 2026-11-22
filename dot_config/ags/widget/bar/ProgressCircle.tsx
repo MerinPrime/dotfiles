@@ -10,6 +10,7 @@ export interface ProgressCircleProps {
 	strokeWidth?: number;
 	color?: string; // hex or rgb
 	bgColor?: string;
+	showArc?: () => boolean;
 }
 
 export default function ProgressCircle({
@@ -20,11 +21,15 @@ export default function ProgressCircle({
 	strokeWidth = 2,
 	color = "#ff3c5c",
 	bgColor = "rgba(255, 255, 255, 0.12)",
+	showArc = () => true,
 }: ProgressCircleProps) {
 	let currentVal = progress() || 0;
 
 	// Parse RGBA colors for Cairo
 	function parseRgba(col: string): [number, number, number, number] {
+		if (!col || col === "transparent") {
+			return [0, 0, 0, 0];
+		}
 		if (col.startsWith("#")) {
 			const hex = col.slice(1);
 			if (hex.length === 6) {
@@ -64,13 +69,15 @@ export default function ProgressCircle({
 					const radius = Math.max(1, Math.min(w, h) / 2 - strokeWidth);
 
 					// 1. Draw background track circle
-					cr.setLineWidth(strokeWidth);
-					cr.setSourceRGBA(bgR, bgG, bgB, bgA);
-					cr.arc(cx, cy, radius, 0, 2 * Math.PI);
-					cr.stroke();
+					if (bgA > 0.01) {
+						cr.setLineWidth(strokeWidth);
+						cr.setSourceRGBA(bgR, bgG, bgB, bgA);
+						cr.arc(cx, cy, radius, 0, 2 * Math.PI);
+						cr.stroke();
+					}
 
 					// 2. Draw progress arc
-					if (currentVal > 0.005) {
+					if (showArc() && currentVal > 0.005) {
 						cr.setLineWidth(strokeWidth);
 						cr.setSourceRGBA(fgR, fgG, fgB, fgA);
 						try {
@@ -102,6 +109,7 @@ export default function ProgressCircle({
 
 				createEffect(() => {
 					currentVal = Math.max(0, Math.min(1, progress() || 0));
+					showArc();
 					self.queue_draw();
 				});
 			}}

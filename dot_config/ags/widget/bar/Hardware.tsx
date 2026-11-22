@@ -22,9 +22,35 @@ function HardwarePill({
 }: HardwarePillProps) {
 	const [hovered, setHovered] = createState(false);
 
+	let enterTimer: any = null;
+	let leaveTimer: any = null;
+
 	const motion = new Gtk.EventControllerMotion();
-	motion.connect("enter", () => setHovered(true));
-	motion.connect("leave", () => setHovered(false));
+	motion.connect("enter", () => {
+		if (leaveTimer) {
+			clearTimeout(leaveTimer);
+			leaveTimer = null;
+		}
+		if (!hovered() && !enterTimer) {
+			enterTimer = setTimeout(() => {
+				setHovered(true);
+				enterTimer = null;
+			}, 500);
+		}
+	});
+
+	motion.connect("leave", () => {
+		if (enterTimer) {
+			clearTimeout(enterTimer);
+			enterTimer = null;
+		}
+		if (hovered() && !leaveTimer) {
+			leaveTimer = setTimeout(() => {
+				setHovered(false);
+				leaveTimer = null;
+			}, 500);
+		}
+	});
 
 	const statsText = createMemo(() => {
 		const pct = Math.round(load() * 100);
@@ -54,10 +80,11 @@ function HardwarePill({
 			<ProgressCircle
 				progress={load}
 				icon={icon}
-				size={34}
+				size={30}
 				strokeWidth={2}
 				color={color}
-				bgColor="rgba(255, 255, 255, 0.12)"
+				bgColor="transparent"
+				showArc={() => !hovered()}
 				className={`${className}-circle`}
 			/>
 			<revealer
