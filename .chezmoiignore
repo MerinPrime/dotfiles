@@ -1,1 +1,4 @@
 .config/nvim/lazy-lock.json
+.ssh/id_*
+.ssh/known_hosts*
+.ssh/agent

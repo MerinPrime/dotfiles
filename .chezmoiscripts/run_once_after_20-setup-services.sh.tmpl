@@ -5,7 +5,7 @@ echo "--- Enabling System Services ---"
 
 sudo systemctl enable --now NetworkManager
 sudo systemctl enable --now bluetooth
-systemctl --user enable --now pipewire pipewire-pulse wireplumber
+systemctl --user enable --now pipewire pipewire-pulse wireplumber ssh-agent.socket
 sudo systemctl enable --now ollama
 
 if [ -f /etc/systemd/zram-generator.conf ]; then
