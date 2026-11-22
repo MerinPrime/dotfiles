@@ -255,11 +255,3 @@ hl.layer_rule({
     match = { namespace = "ags-controlcenter" }
 })
 
--- Disable blur on tiled windows (prevent double blur with wallpaper full blur)
-hl.window_rule({
-    name = "tiled-noblur",
-    no_blur = true,
-    match = {
-        float = false,
-    }
-})
