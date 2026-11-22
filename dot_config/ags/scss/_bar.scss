@@ -62,14 +62,6 @@ centerbox {
     border: none;
     box-shadow: none;
     border-radius: 0;
-    transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
-
-    &:hover {
-      background: transparent;
-      background-color: transparent;
-      border: none;
-      transform: scale(1.1);
-    }
   }
 
   .progress-circle-canvas {
