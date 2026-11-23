@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Zen Browser — Obsidian Glass & Crimson Accent (#C44356)
+   Cohesive theme matching Hyprland & AGS bar design system
+   ========================================================================== */
+
+:root {
+  /* Primary & Zen Accent Colors */
+  --zen-primary-color: #C44356 !important;
+  --zen-colors-primary: #C44356 !important;
+  --zen-colors-primary-foreground: #ffffff !important;
+  --zen-colors-secondary: #0e0e11 !important;
+  --zen-colors-tertiary: rgba(14, 14, 17, 0.75) !important;
+  --zen-colors-border: rgba(196, 67, 86, 0.25) !important;
+
+  /* Toolbar & Field Colors */
+  --toolbar-bgcolor: rgba(14, 14, 17, 0.85) !important;
+  --toolbar-field-background-color: rgba(18, 18, 24, 0.85) !important;
+  --toolbar-field-color: #ffffff !important;
+  --toolbar-field-focus-background-color: rgba(22, 22, 30, 0.95) !important;
+  --toolbar-field-focus-border-color: rgba(196, 67, 86, 0.60) !important;
+
+  /* Tabs & Window */
+  --lwt-accent-color: #0e0e11 !important;
+  --lwt-tab-text: #e8eaef !important;
+  --lwt-selected-tab-background-color: rgba(196, 67, 86, 0.16) !important;
+
+  /* Popups, Menus & Autocomplete */
+  --arrowpanel-background: rgba(14, 14, 17, 0.95) !important;
+  --arrowpanel-border-color: rgba(196, 67, 86, 0.35) !important;
+  --autocomplete-popup-background: rgba(14, 14, 17, 0.95) !important;
+
+  /* Selection highlight */
+  --zen-selection-color: rgba(196, 67, 86, 0.35) !important;
+  --ui-selection-background-color: rgba(196, 67, 86, 0.35) !important;
+}
+
+/* Text Selection across UI */
+::selection {
+  background-color: rgba(196, 67, 86, 0.35) !important;
+  color: #ffffff !important;
+}
+
+/* Zen Sidebar & Tabs Panel Background */
+#zen-sidebar-web-panel,
+#sidebar-box,
+#zen-sidebar-box,
+#zen-tabbox-wrapper,
+#navigator-toolbox {
+  background-color: rgba(14, 14, 17, 0.85) !important;
+}
+
+/* Active & Multiselected Tab Pill */
+.tabbrowser-tab[selected="true"] .tab-background,
+.tabbrowser-tab[multiselected="true"] .tab-background {
+  background: rgba(196, 67, 86, 0.16) !important;
+  border: 1px solid rgba(196, 67, 86, 0.40) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+}
+
+.tabbrowser-tab[selected="true"] .tab-label {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+/* Inactive Tab Hover */
+.tabbrowser-tab:not([selected="true"]):hover .tab-background {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: 12px !important;
+}
+
+/* URL Bar / Omnibar Capsule */
+#urlbar-background {
+  background-color: rgba(18, 18, 24, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 16px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+#urlbar[focused="true"] #urlbar-background {
+  border-color: rgba(196, 67, 86, 0.65) !important;
+  box-shadow: 0 0 14px rgba(196, 67, 86, 0.25) !important;
+}
+
+/* Audio Playing Indicator on Tabs (Matches Spotify visualizer accent) */
+.tab-icon-sound,
+.tab-icon-overlay[soundplaying] {
+  fill: #C44356 !important;
+  color: #C44356 !important;
+}
+
+/* Tab Loading Animation */
+.tab-loading-burst,
+.tab-throbber::before {
+  fill: #C44356 !important;
+}
+
+/* Modern discreet scrollbar */
+* {
+  scrollbar-color: rgba(196, 67, 86, 0.35) transparent !important;
+  scrollbar-width: thin !important;
+}
