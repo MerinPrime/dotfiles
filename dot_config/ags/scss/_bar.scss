@@ -94,6 +94,11 @@ centerbox {
 #workspaces {
   padding: 0 4px;
 
+  .regular-workspaces {
+    margin: 0;
+    padding: 0;
+  }
+
   button {
     all: unset;
     font-family: $font-family;
@@ -117,7 +122,7 @@ centerbox {
 
     &.active {
       color: $accent-active;
-      background-color: rgba($accent-active, 0.12);
+      background-color: transparent;
 
       label {
         color: $accent-active;
@@ -134,7 +139,17 @@ centerbox {
     }
 
     &.special-ws {
-      margin-right: 3px;
+      margin-left: 3px;
+      margin-right: 2px;
+
+      &.active {
+        color: $accent-active;
+        background-color: rgba($accent-active, 0.12);
+
+        label {
+          color: $accent-active;
+        }
+      }
 
       label {
         font-size: 12px;

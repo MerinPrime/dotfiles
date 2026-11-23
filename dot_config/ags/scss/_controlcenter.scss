@@ -25,10 +25,12 @@ window.SpotifyBackdrop {
   min-width: 330px;
   max-width: 360px;
   background-color: rgba($bg-main, 0.75);
-  border: 2px solid rgba($border-main, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.05);
   border-radius: 18px;
   padding: 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 .cc-header {
@@ -49,23 +51,23 @@ window.SpotifyBackdrop {
 
 .cc-tile {
   all: unset;
-  background-color: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 14px;
   padding: 10px 12px;
   transition: all 0.18s ease;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.13);
-    border-color: rgba(255, 255, 255, 0.18);
+    background-color: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.12);
   }
 
   &.active {
-    background-color: rgba($text-main, 0.22);
-    border-color: rgba($text-main, 0.50);
+    background-color: rgba($accent-active, 0.14);
+    border-color: rgba($accent-active, 0.35);
 
     .cc-tile-icon {
-      color: $text-main;
+      color: $accent-active;
     }
 
     .cc-tile-title {
@@ -135,7 +137,7 @@ window.SpotifyBackdrop {
 
 .cc-bt-list {
   background-color: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 12px;
   padding: 6px;
 }
@@ -152,14 +154,14 @@ window.SpotifyBackdrop {
   }
 
   &.connected {
-    background-color: rgba($text-main, 0.14);
+    background-color: rgba($accent-active, 0.14);
 
     .cc-bt-item-name {
       color: $text-main;
     }
 
     .cc-bt-item-icon {
-      color: $text-main;
+      color: $accent-active;
     }
   }
 }
@@ -191,10 +193,11 @@ window.SpotifyBackdrop {
 }
 
 .cc-slider-card {
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 14px;
   padding: 12px 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .cc-slider-icon {
@@ -212,7 +215,7 @@ window.SpotifyBackdrop {
   font-family: $font-family;
   font-size: 11.5px;
   font-weight: 700;
-  color: $text-main;
+  color: $accent-active;
 }
 
 .cc-volume-scale {
@@ -227,7 +230,7 @@ window.SpotifyBackdrop {
   highlight {
     min-height: 8px;
     border-radius: 4px;
-    background-color: $text-main;
+    background-color: $accent-active;
   }
 
   slider {
