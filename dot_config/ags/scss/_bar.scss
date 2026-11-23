@@ -29,29 +29,34 @@ centerbox {
   font-family: $font-family;
   font-size: 13px;
   font-weight: 500;
-  padding: 3px 14px 3px 14px;
+  padding: 4px 15px;
   color: $spotify-color;
   transition: color 0.4s cubic-bezier(0.2, 0, 0, 1);
 
   &.placeholder {
     color: rgba($spotify-color, 0.65);
   }
+
+  label {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  }
 }
 
 .spotify-bars-container {
-  min-height: 9px;
-  margin-top: 1px;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
 
   .spotify-bar-pip {
     min-width: 2px;
     min-height: 2px;
     border-radius: 99px;
     background-color: #C44356;
-    opacity: 0.35;
+    opacity: 0.25;
     transition: min-height 70ms linear, opacity 180ms ease;
 
     &.playing {
-      opacity: 0.95;
+      opacity: 0.65;
     }
   }
 }

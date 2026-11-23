@@ -28,6 +28,8 @@ export default function Spotify() {
 		}
 	});
 
+	let labelWidget: Gtk.Label;
+
 	return (
 		<box
 			$type="center"
@@ -50,11 +52,20 @@ export default function Spotify() {
 					});
 				}}
 			>
-				<box orientation={Gtk.Orientation.VERTICAL} valign={Gtk.Align.CENTER}>
-					<label label={spotifyStatus} halign={Gtk.Align.CENTER} />
+				<overlay
+					valign={Gtk.Align.CENTER}
+					halign={Gtk.Align.CENTER}
+					onRealize={(self: Gtk.Overlay) => {
+						if (labelWidget) {
+							try {
+								self.set_measure_overlay(labelWidget, true);
+							} catch {}
+						}
+					}}
+				>
 					<box
 						class="spotify-bars-container"
-						valign={Gtk.Align.CENTER}
+						valign={Gtk.Align.END}
 						halign={Gtk.Align.FILL}
 						hexpand={true}
 						homogeneous={true}
@@ -64,7 +75,7 @@ export default function Spotify() {
 							<box
 								name={`cava-bar-${i}`}
 								class="spotify-bar-pip"
-								valign={Gtk.Align.CENTER}
+								valign={Gtk.Align.END}
 								halign={Gtk.Align.CENTER}
 								onRealize={(self: Gtk.Box) => {
 									createEffect(() => {
@@ -78,7 +89,22 @@ export default function Spotify() {
 							/>
 						))}
 					</box>
-				</box>
+					<label
+						$type="overlay"
+						label={spotifyStatus}
+						valign={Gtk.Align.CENTER}
+						halign={Gtk.Align.CENTER}
+						onRealize={(self: Gtk.Label) => {
+							labelWidget = self;
+							try {
+								const parent = self.get_parent() as Gtk.Overlay;
+								if (parent && parent.set_measure_overlay) {
+									parent.set_measure_overlay(self, true);
+								}
+							} catch {}
+						}}
+					/>
+				</overlay>
 			</button>
 		</box>
 	);
