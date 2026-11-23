@@ -157,9 +157,19 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 
 	const daFrame = new Gtk.DrawingArea({ hexpand: true, vexpand: true });
 	daFrame.set_draw_func((_area, cr, width, height) => {
+		const topBorder = 56;
+		const gap = 12;
+		const radius = 24;
 		cr.setFillRule(cairo.FillRule.EVEN_ODD);
 		cr.rectangle(0, 0, width, height);
-		drawRoundedRect(cr, 12, 52, width - 24, height - 64, 24);
+		drawRoundedRect(
+			cr,
+			gap,
+			topBorder,
+			width - gap * 2,
+			height - topBorder - gap,
+			radius,
+		);
 		cr.setSourceRGBA(14 / 255, 14 / 255, 17 / 255, 0.32);
 		cr.fill();
 	});
