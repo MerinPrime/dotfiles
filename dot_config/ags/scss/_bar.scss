@@ -44,7 +44,7 @@ centerbox {
 }
 
 .spotify-bars-container {
-  min-height: 24px;
+  min-height: 20px;
   margin: 0;
   padding: 0;
 
@@ -53,11 +53,11 @@ centerbox {
     min-height: 2px;
     border-radius: 99px;
     background-color: #C44356;
-    opacity: 0.25;
+    opacity: 0.12;
     transition: min-height 70ms linear, opacity 180ms ease;
 
     &.playing {
-      opacity: 0.65;
+      opacity: 0.32;
     }
   }
 }
