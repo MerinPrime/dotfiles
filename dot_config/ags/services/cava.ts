@@ -19,7 +19,7 @@ channels = mono
 method = raw
 raw_target = /dev/stdout
 data_format = ascii
-ascii_max_range = 14
+ascii_max_range = 16
 bar_delimiter = 32
 `;
 
@@ -97,7 +97,7 @@ export function startCava(): void {
 							if (parts.length >= NUM_BARS && !parts.some(isNaN)) {
 								const heights = parts
 									.slice(0, NUM_BARS)
-									.map((v) => Math.max(2, Math.min(18, 2 + Math.round(v * 1.1))));
+									.map((v) => Math.max(2, Math.min(22, 2 + Math.round(v * 1.25))));
 								setCavaBars(heights);
 							}
 							readNext();

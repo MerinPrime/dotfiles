@@ -29,7 +29,8 @@ centerbox {
   font-family: $font-family;
   font-size: 13px;
   font-weight: 500;
-  padding: 4px 15px;
+  padding: 0 15px;
+  min-height: 34px;
   color: $spotify-color;
   transition: color 0.4s cubic-bezier(0.2, 0, 0, 1);
 
@@ -43,7 +44,7 @@ centerbox {
 }
 
 .spotify-bars-container {
-  min-height: 20px;
+  min-height: 24px;
   margin: 0;
   padding: 0;
 

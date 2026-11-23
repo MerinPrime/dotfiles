@@ -41,6 +41,8 @@ export default function Spotify() {
 			<button
 				name="custom-spotify"
 				cursor={pointerCursor}
+				valign={Gtk.Align.FILL}
+				vexpand={true}
 				onRealize={(self) => {
 					self.add_controller(clickController);
 					createEffect(() => {
@@ -53,7 +55,8 @@ export default function Spotify() {
 				}}
 			>
 				<overlay
-					valign={Gtk.Align.CENTER}
+					valign={Gtk.Align.FILL}
+					vexpand={true}
 					halign={Gtk.Align.CENTER}
 					onRealize={(self: Gtk.Overlay) => {
 						if (labelWidget) {
