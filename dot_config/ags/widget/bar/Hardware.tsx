@@ -24,62 +24,86 @@ function HardwarePill({
 	const [hovered, setHovered] = createState(false);
 	const [displayLoad, setDisplayLoad] = createState(load() || 0);
 
+	let enterTimer: any = null;
+	let leaveTimer: any = null;
 	let animSourceId: any = null;
 
-	// Snappy cubic ease-out animation (450ms): glides smoothly to new value and settles
+	let currentVal = load() || 0;
+	let lastTime = Date.now();
+
+	// Smooth, organic framerate-independent physics smoothing
 	createEffect(() => {
-		const target = Math.max(0, Math.min(1, load() || 0));
-		const start = displayLoad();
+		load(); // Track reactive dependency
 
-		if (animSourceId) {
-			GLib.source_remove(animSourceId);
-			animSourceId = null;
-		}
+		if (animSourceId) return; // Already running smooth loop
 
-		if (Math.abs(target - start) < 0.003) {
-			setDisplayLoad(target);
-			return;
-		}
-
-		const startTime = Date.now();
-		const duration = 450; // 450ms smooth ease-out
-
+		lastTime = Date.now();
 		animSourceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
-			const elapsed = Date.now() - startTime;
-			const t = Math.min(1, elapsed / duration);
-			// Cubic ease-out: starts fast, settles gently
-			const ease = 1 - Math.pow(1 - t, 3);
-			const current = start + (target - start) * ease;
-			setDisplayLoad(current);
+			const now = Date.now();
+			const dt = Math.min(0.1, (now - lastTime) / 1000);
+			lastTime = now;
 
-			if (t >= 1) {
+			const target = Math.max(0, Math.min(1, load() || 0));
+			const diff = target - currentVal;
+
+			// If difference is tiny, snap to target and sleep
+			if (Math.abs(diff) < 0.001) {
+				currentVal = target;
+				setDisplayLoad(currentVal);
 				animSourceId = null;
 				return GLib.SOURCE_REMOVE;
 			}
+
+			// Fluid exponential easing: speed 5.0 gives a natural, responsive glide
+			currentVal += diff * (1 - Math.exp(-dt * 5.0));
+			setDisplayLoad(currentVal);
 			return GLib.SOURCE_CONTINUE;
 		});
 	});
 
 	const motion = new Gtk.EventControllerMotion();
 	motion.connect("enter", () => {
-		setHovered(true);
-	});
-	motion.connect("leave", () => {
-		setHovered(false);
+		if (leaveTimer) {
+			clearTimeout(leaveTimer);
+			leaveTimer = null;
+		}
+		if (!hovered() && !enterTimer) {
+			enterTimer = setTimeout(() => {
+				setHovered(true);
+				enterTimer = null;
+			}, 180);
+		}
 	});
 
-	// Use real target values for instant, stable text display without number-spinning
+	motion.connect("leave", () => {
+		if (enterTimer) {
+			clearTimeout(enterTimer);
+			enterTimer = null;
+		}
+		if (hovered() && !leaveTimer) {
+			leaveTimer = setTimeout(() => {
+				setHovered(false);
+				leaveTimer = null;
+			}, 180);
+		}
+	});
+
+	// Static target numbers: percentages do NOT animate / spin when displayed
 	const statsText = createMemo(() => {
 		const pct = Math.round((load() || 0) * 100);
 		const t = temp();
 		return `${pct}% ${t}°C`;
 	});
 
+	let revealerWidget: Gtk.Revealer | null = null;
+	let boxWidget: Gtk.Box | null = null;
+
 	return (
 		<box
 			class={`hw-pill-box ${className}`}
 			valign={Gtk.Align.CENTER}
 			onRealize={(self: Gtk.Box) => {
+				boxWidget = self;
 				self.add_controller(motion);
 				createEffect(() => {
 					if (hovered()) {
@@ -100,10 +124,11 @@ function HardwarePill({
 				className={`${className}-circle`}
 			/>
 			<revealer
-				transitionType={Gtk.RevealerTransitionType.NONE}
-				transitionDuration={0}
+				transitionType={Gtk.RevealerTransitionType.SLIDE_RIGHT}
+				transitionDuration={250}
 				revealChild={false}
 				onRealize={(self: Gtk.Revealer) => {
+					revealerWidget = self;
 					createEffect(() => {
 						self.set_reveal_child(hovered());
 					});
