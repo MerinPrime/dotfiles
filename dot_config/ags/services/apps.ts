@@ -15,7 +15,6 @@ const POPULAR_APPS = [
 	"telegram",
 	"vesktop",
 	"spotify",
-	"amnezia",
 	"steam",
 	"files",
 ];

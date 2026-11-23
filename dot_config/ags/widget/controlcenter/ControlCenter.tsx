@@ -4,7 +4,7 @@ import app from "ags/gtk4/app";
 import { createPoll } from "ags/time";
 import { createMemo, createState, For } from "gnim";
 import Backdrop from "../common/Backdrop";
-import { toggleVpn, vpnStatus } from "../../services/amneziawg";
+import { toggleVpn, vpnStatus } from "../../services/vpn";
 import {
 	btConnectedName,
 	btDevices,
@@ -124,7 +124,7 @@ export default function ControlCenter() {
 								halign={Gtk.Align.START}
 							>
 								<label
-									label="Amnezia"
+									label="VPN"
 									class="cc-tile-title"
 									halign={Gtk.Align.START}
 								/>

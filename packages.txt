@@ -44,7 +44,7 @@ paru
 brightnessctl
 gdu
 chezmoi
-resolvconf amneziawg-dkms amneziawg-tools
+resolvconf
 
 # --- [ARCHIVATION] ---
 unzip
@@ -109,7 +109,6 @@ showtime
 zen-browser-bin
 chromium
 # chromium for graphdlc
-amneziavpn-bin
 spotify
 vesktop-bin
 telegram-desktop-bin

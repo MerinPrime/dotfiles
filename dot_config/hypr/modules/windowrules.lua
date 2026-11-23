@@ -30,13 +30,6 @@ hl.window_rule({
     match = { class = "^(com.saivert.pwvucontrol)$" }
 })
 
--- VPN
-hl.window_rule({
-    name = "amnezia-vpn",
-    float = true,
-    workspace = "special:essential",
-    match = { title = "^(AmneziaVPN)$" }
-})
 
 -- Bluetooth Manager (Overskride)
 hl.window_rule({

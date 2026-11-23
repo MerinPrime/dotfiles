@@ -24,11 +24,9 @@ function HardwarePill({
 	const [hovered, setHovered] = createState(false);
 	const [displayLoad, setDisplayLoad] = createState(load() || 0);
 
-	let enterTimer: any = null;
-	let leaveTimer: any = null;
 	let animSourceId: any = null;
 
-	// Continuous linear animation over 1500ms matching the poll interval
+	// Snappy cubic ease-out animation (450ms): glides smoothly to new value and settles
 	createEffect(() => {
 		const target = Math.max(0, Math.min(1, load() || 0));
 		const start = displayLoad();
@@ -38,13 +36,20 @@ function HardwarePill({
 			animSourceId = null;
 		}
 
+		if (Math.abs(target - start) < 0.003) {
+			setDisplayLoad(target);
+			return;
+		}
+
 		const startTime = Date.now();
-		const duration = 1500; // 1.5 seconds linear continuous motion
+		const duration = 450; // 450ms smooth ease-out
 
 		animSourceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
 			const elapsed = Date.now() - startTime;
 			const t = Math.min(1, elapsed / duration);
-			const current = start + (target - start) * t;
+			// Cubic ease-out: starts fast, settles gently
+			const ease = 1 - Math.pow(1 - t, 3);
+			const current = start + (target - start) * ease;
 			setDisplayLoad(current);
 
 			if (t >= 1) {
@@ -57,46 +62,24 @@ function HardwarePill({
 
 	const motion = new Gtk.EventControllerMotion();
 	motion.connect("enter", () => {
-		if (leaveTimer) {
-			clearTimeout(leaveTimer);
-			leaveTimer = null;
-		}
-		if (!hovered() && !enterTimer) {
-			enterTimer = setTimeout(() => {
-				setHovered(true);
-				enterTimer = null;
-			}, 180);
-		}
+		setHovered(true);
 	});
-
 	motion.connect("leave", () => {
-		if (enterTimer) {
-			clearTimeout(enterTimer);
-			enterTimer = null;
-		}
-		if (hovered() && !leaveTimer) {
-			leaveTimer = setTimeout(() => {
-				setHovered(false);
-				leaveTimer = null;
-			}, 180);
-		}
+		setHovered(false);
 	});
 
+	// Use real target values for instant, stable text display without number-spinning
 	const statsText = createMemo(() => {
-		const pct = Math.round(displayLoad() * 100);
+		const pct = Math.round((load() || 0) * 100);
 		const t = temp();
 		return `${pct}% ${t}°C`;
 	});
-
-	let revealerWidget: Gtk.Revealer | null = null;
-	let boxWidget: Gtk.Box | null = null;
 
 	return (
 		<box
 			class={`hw-pill-box ${className}`}
 			valign={Gtk.Align.CENTER}
 			onRealize={(self: Gtk.Box) => {
-				boxWidget = self;
 				self.add_controller(motion);
 				createEffect(() => {
 					if (hovered()) {
@@ -117,11 +100,10 @@ function HardwarePill({
 				className={`${className}-circle`}
 			/>
 			<revealer
-				transitionType={Gtk.RevealerTransitionType.SLIDE_RIGHT}
-				transitionDuration={250}
+				transitionType={Gtk.RevealerTransitionType.NONE}
+				transitionDuration={0}
 				revealChild={false}
 				onRealize={(self: Gtk.Revealer) => {
-					revealerWidget = self;
 					createEffect(() => {
 						self.set_reveal_child(hovered());
 					});
