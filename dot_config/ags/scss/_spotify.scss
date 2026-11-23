@@ -5,7 +5,6 @@ window.SpotifyPopup {
   background-color: transparent;
 }
 
-/* Сбрасываем стандартную системную обертку Popover от GTK */
 popover.SpotifyPopover {
   background: transparent;
   background-color: transparent;
@@ -27,147 +26,177 @@ popover.SpotifyPopover {
   }
 }
 
-/* Dynamic Island стиль карточки */
+/* Spotify Dynamic Island Card */
 #spotify-card {
   margin: 0;
-  background-color: rgba($bg-main, 0.75);
-  border: 2px solid rgba(255, 255, 255, 0.08);
-  border-radius: 18px;
-  padding: 6px 14px;
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  min-width: 240px;
-  transition: min-width 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-              border-radius 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-              padding 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 0.3s ease;
-
-  &.expanded {
-    min-width: 380px;
-    border-radius: 22px;
-    padding: 12px 18px 18px 18px;
-  }
-}
-
-#island-header {
-  min-height: 28px;
-}
-
-.island-header-cover,
-.island-header-fallback-cover {
-  border-radius: 6px;
-}
-
-.island-header-fallback-cover {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: rgba(#ffffff, 0.5);
-}
-
-.island-header-title {
-  font-family: $font-family;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: $spotify-color;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-}
-
-.island-wave-box {
-  margin-right: 4px;
-
-  .wave-pip {
-    min-width: 3px;
-    background-color: $spotify-color;
-    border-radius: 2px;
-    opacity: 0.5;
-    transition: all 0.25s ease;
-
-    &.pip-1 { min-height: 7px; }
-    &.pip-2 { min-height: 13px; }
-    &.pip-3 { min-height: 9px; }
-
-    &.playing {
-      opacity: 1;
-      background-color: #ff5d62;
-    }
-  }
+  background-color: rgba(14, 14, 19, 0.92);
+  border: 1px solid rgba(140, 70, 86, 0.35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  border-radius: 20px;
+  padding: 14px;
+  min-width: 340px;
+  transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .spotify-popup-cover {
-  border-radius: 14px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 #spotify-fallback-cover {
-  border-radius: 14px;
-  background-color: rgba(255, 255, 255, 0.08);
-  color: rgba(#ffffff, 0.5);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.4);
 }
 
 .spotify-popup-title {
-  font-family: $font-family;
+  font-family: "IBM Plex Sans", "Noto Sans", sans-serif;
   font-size: 15px;
-  font-weight: 700;
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-}
-
-.spotify-popup-artist {
-  font-family: $font-family;
-  font-size: 12.5px;
   font-weight: 600;
-  color: rgba(#ffffff, 0.75);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-}
-
-.spotify-popup-album {
-  font-family: $font-family;
-  font-size: 11px;
-  font-weight: 400;
-  color: rgba(#ffffff, 0.45);
+  color: #E8EAEF;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
+.spotify-popup-artist {
+  font-family: "IBM Plex Sans", "Noto Sans", sans-serif;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #9296A1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.island-eq-box {
+  margin-left: 6px;
+
+  .eq-pip {
+    min-width: 3px;
+    background-color: #C44356;
+    border-radius: 99px;
+    opacity: 0.85;
+
+    &.pip-1 { min-height: 6px; }
+    &.pip-2 { min-height: 12px; }
+    &.pip-3 { min-height: 8px; }
+    &.pip-4 { min-height: 10px; }
+  }
+}
+
 .spotify-progress {
-  min-height: 5px;
+  min-height: 3px;
+  transition: min-height 0.16s ease;
 
   trough {
-    min-height: 5px;
-    border-radius: 3px;
-    background-color: rgba(255, 255, 255, 0.14);
+    min-height: 3px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.10);
+    transition: min-height 0.16s ease;
   }
 
   progress {
+    min-height: 3px;
+    border-radius: 99px;
+    background-color: #C44356;
+    background: #C44356;
+    transition: min-height 0.16s ease;
+  }
+
+  &:hover {
     min-height: 5px;
-    border-radius: 3px;
+    trough { min-height: 5px; }
+    progress { min-height: 5px; }
   }
 }
 
 .spotify-popup-time {
-  font-family: $font-family;
+  font-family: "JetBrainsMono Nerd Font", monospace;
   font-size: 11px;
-  font-weight: 500;
-  color: rgba(#ffffff, 0.45);
+  font-weight: 400;
+  color: #6E7280;
   padding: 1px 0;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .spotify-btn {
   all: unset;
-  padding: 4px 8px;
+  padding: 6px;
   background: transparent;
   border: none;
   box-shadow: none;
-  opacity: 0.9;
-  transition:
-    transform 0.16s cubic-bezier(0.2, 0, 0, 1),
-    opacity 0.16s ease;
+  opacity: 0.85;
+  transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1), opacity 0.16s ease;
 
   &:hover {
     opacity: 1;
-    transform: scale(1.12);
+    transform: scale(1.1);
   }
 
   &:active {
-    opacity: 0.7;
+    opacity: 0.65;
     transform: scale(0.92);
+  }
+}
+
+.spotify-play-btn {
+  all: unset;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 9999px;
+  background-color: rgba(196, 67, 86, 0.18);
+  border: none;
+  box-shadow: none;
+  transition: all 0.16s cubic-bezier(0.2, 0, 0, 1);
+
+  &:hover {
+    background-color: rgba(196, 67, 86, 0.35);
+    transform: scale(1.06);
+  }
+
+  &:active {
+    background-color: rgba(196, 67, 86, 0.25);
+    transform: scale(0.94);
+  }
+}
+
+/* Стили компактной капсулы в баре */
+.bar-spotify-box {
+  padding: 0 4px;
+}
+
+.bar-spotify-cover {
+  border-radius: 4px;
+  margin-right: 7px;
+}
+
+.bar-spotify-fallback {
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.5);
+  margin-right: 7px;
+}
+
+.bar-spotify-label {
+  font-family: "IBM Plex Sans", "Noto Sans", sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: $spotify-color;
+  transition: color 0.3s ease;
+
+  &.placeholder {
+    color: rgba($spotify-color, 0.65);
+  }
+}
+
+.bar-spotify-indicator {
+  margin-left: 8px;
+
+  .bar-pip {
+    min-width: 2.5px;
+    background-color: #C44356;
+    border-radius: 99px;
+    opacity: 0.7;
+
+    &.pip-1 { min-height: 5px; }
+    &.pip-2 { min-height: 9px; }
+    &.pip-3 { min-height: 6px; }
   }
 }

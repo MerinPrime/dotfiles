@@ -1,13 +1,18 @@
 import { Gdk, Gtk } from "ags/gtk4";
-import { createEffect } from "gnim";
+import Pango from "gi://Pango";
+import { createEffect, createMemo } from "gnim";
 import {
 	hasSpotifyTrack,
 	isSpotifyVisible,
 	spotifyStatus,
+	spotifyTrackArtist,
+	spotifyTrackCover,
+	spotifyTrackTitle,
 	toggleSpotify,
 } from "../../services/spotify";
 import {
 	cancelOpenSpotifyIsland,
+	isSpotifyIslandActive,
 	requestCloseSpotifyIsland,
 	requestOpenSpotifyIsland,
 	toggleSpotifyPin,
@@ -33,8 +38,24 @@ export default function Spotify() {
 	});
 	motion.connect("leave", () => {
 		cancelOpenSpotifyIsland();
-		requestCloseSpotifyIsland(300);
+		requestCloseSpotifyIsland(180);
 	});
+
+	const hasCover = createMemo(() => spotifyTrackCover().length > 0);
+	const hasNoCover = createMemo(() => spotifyTrackCover().length === 0);
+
+	const barText = createMemo(() => {
+		const title = spotifyTrackTitle().trim();
+		const artist = spotifyTrackArtist().trim();
+		if (title && artist) {
+			return `${title} — ${artist}`;
+		}
+		if (title) return title;
+		if (artist) return artist;
+		return spotifyStatus();
+	});
+
+	let boxRef: Gtk.Box | null = null;
 
 	return (
 		<box
@@ -45,7 +66,15 @@ export default function Spotify() {
 			visible={isSpotifyVisible}
 			can_target={true}
 			onRealize={(self: Gtk.Box) => {
+				boxRef = self;
 				self.add_controller(motion);
+				createEffect(() => {
+					if (isSpotifyIslandActive()) {
+						self.add_css_class("island-open");
+					} else {
+						self.remove_css_class("island-open");
+					}
+				});
 			}}
 		>
 			<button
@@ -62,7 +91,7 @@ export default function Spotify() {
 					});
 					btnMotion.connect("leave", () => {
 						cancelOpenSpotifyIsland();
-						requestCloseSpotifyIsland(300);
+						requestCloseSpotifyIsland(180);
 					});
 					self.add_controller(btnMotion);
 
@@ -75,7 +104,37 @@ export default function Spotify() {
 					});
 				}}
 			>
-				<label label={spotifyStatus} />
+				<box orientation={Gtk.Orientation.HORIZONTAL} valign={Gtk.Align.CENTER} class="bar-spotify-box">
+					<image
+						file={spotifyTrackCover}
+						pixel_size={18}
+						class="bar-spotify-cover"
+						visible={hasCover}
+					/>
+					<box
+						class="bar-spotify-fallback"
+						width_request={18}
+						height_request={18}
+						valign={Gtk.Align.CENTER}
+						halign={Gtk.Align.CENTER}
+						visible={hasNoCover}
+					>
+						<image icon_name="media-optical-audio-symbolic" pixel_size={12} />
+					</box>
+
+					<label
+						label={barText}
+						class="bar-spotify-label"
+						ellipsize={Pango.EllipsizeMode.END}
+						max_width_chars={26}
+					/>
+
+					<box class="bar-spotify-indicator" valign={Gtk.Align.CENTER} spacing={2}>
+						<box class="bar-pip pip-1" />
+						<box class="bar-pip pip-2" />
+						<box class="bar-pip pip-3" />
+					</box>
+				</box>
 			</button>
 		</box>
 	);
