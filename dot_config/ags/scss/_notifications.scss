@@ -32,6 +32,7 @@ window.NotificationsWindow {
 }
 
 .notification-icon {
+  font-family: $font-mono;
   margin-right: 2px;
   color: $text-main;
 }
@@ -42,8 +43,8 @@ window.NotificationsWindow {
 }
 
 .notification-app {
-  font-family: $font-family;
-  font-size: 10.5px;
+  font-family: $font-ui;
+  font-size: 11px;
   font-weight: 600;
   color: rgba(#ffffff, 0.45);
   text-transform: uppercase;
@@ -51,15 +52,15 @@ window.NotificationsWindow {
 }
 
 .notification-summary {
-  font-family: $font-family;
+  font-family: $font-ui;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
 }
 
 .notification-body {
-  font-family: $font-family;
-  font-size: 12px;
+  font-family: $font-ui;
+  font-size: 12.5px;
   font-weight: 400;
   color: rgba(#ffffff, 0.80);
 }
@@ -87,9 +88,9 @@ window.NotificationsWindow {
   background-color: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #ffffff;
-  font-family: $font-family;
-  font-size: 11px;
-  font-weight: 600;
+  font-family: $font-ui;
+  font-size: 12.5px;
+  font-weight: 500;
   transition: all 0.15s ease;
 
   &:hover {

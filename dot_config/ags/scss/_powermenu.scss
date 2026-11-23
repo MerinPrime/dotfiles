@@ -32,14 +32,15 @@ window.PowerMenuWindow {
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   .powermenu-icon {
+    font-family: $font-mono;
     color: #ffffff;
     transition: all 0.2s ease;
   }
 
   .powermenu-label {
-    font-family: $font-family;
+    font-family: $font-ui;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
     color: #ffffff;
     transition: all 0.2s ease;
   }

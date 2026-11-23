@@ -36,9 +36,9 @@ window.SpotifyBackdrop {
 }
 
 .cc-date {
-  font-family: $font-family;
+  font-family: $font-ui;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
   letter-spacing: 0.3px;
 }
@@ -102,26 +102,28 @@ window.SpotifyBackdrop {
 }
 
 .cc-tile-icon {
+  font-family: $font-mono;
   color: rgba(#ffffff, 0.60);
   transition: color 0.15s ease;
 }
 
 .cc-tile-title {
-  font-family: $font-family;
-  font-size: 12px;
-  font-weight: 700;
+  font-family: $font-ui;
+  font-size: 13px;
+  font-weight: 600;
   color: rgba(#ffffff, 0.95);
 }
 
 .cc-tile-subtitle {
-  font-family: $font-family;
-  font-size: 10px;
-  font-weight: 500;
+  font-family: $font-ui;
+  font-size: 11.5px;
+  font-weight: 400;
   color: rgba(#ffffff, 0.50);
 }
 
 .cc-tile-arrow {
   all: unset;
+  font-family: $font-mono;
   padding: 4px 6px;
   border-radius: 6px;
   color: rgba(#ffffff, 0.60);
@@ -165,28 +167,29 @@ window.SpotifyBackdrop {
 }
 
 .cc-bt-item-icon {
+  font-family: $font-mono;
   color: rgba(#ffffff, 0.60);
 }
 
 .cc-bt-item-name {
-  font-family: $font-family;
-  font-size: 11px;
-  font-weight: 600;
+  font-family: $font-ui;
+  font-size: 12.5px;
+  font-weight: 500;
   color: #ffffff;
 }
 
 .cc-bt-item-battery {
-  font-family: $font-family;
-  font-size: 10.5px;
+  font-family: $font-mono;
+  font-size: 11.5px;
   font-weight: 600;
   color: rgba(#ffffff, 0.50);
   margin-right: 4px;
 }
 
 .cc-bt-item-status {
-  font-family: $font-family;
-  font-size: 10.5px;
-  font-weight: 600;
+  font-family: $font-ui;
+  font-size: 11px;
+  font-weight: 400;
   color: rgba(#ffffff, 0.40);
 }
 
@@ -198,19 +201,20 @@ window.SpotifyBackdrop {
 }
 
 .cc-slider-icon {
+  font-family: $font-mono;
   color: rgba(#ffffff, 0.70);
 }
 
 .cc-slider-name {
-  font-family: $font-family;
-  font-size: 11.5px;
-  font-weight: 600;
+  font-family: $font-ui;
+  font-size: 12.5px;
+  font-weight: 500;
   color: rgba(#ffffff, 0.85);
 }
 
 .cc-slider-val {
-  font-family: $font-family;
-  font-size: 11.5px;
+  font-family: $font-mono;
+  font-size: 12px;
   font-weight: 700;
   color: $accent-active;
 }

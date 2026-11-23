@@ -45,6 +45,7 @@ window.Wallpaper {
   }
 
   .search-icon {
+    font-family: $font-mono;
     margin-right: 2px;
     color: rgba($text-main, 0.5);
     transition: color 0.2s ease;
@@ -54,8 +55,8 @@ window.Wallpaper {
     background: transparent;
     border: none;
     box-shadow: none;
-    font-family: $font-family-fallback;
-    font-size: 14px;
+    font-family: $font-ui;
+    font-size: 14.5px;
     font-weight: 500;
     color: $text-main;
   }
@@ -117,16 +118,16 @@ overshoot.bottom {
 }
 
 .app-title {
-  font-family: $font-family-fallback;
-  font-size: 14px;
+  font-family: $font-ui;
+  font-size: 13.5px;
   font-weight: 600;
   color: rgba($text-main, 0.8);
   transition: color 0.15s ease;
 }
 
 .app-desc {
-  font-family: $font-family-fallback;
-  font-size: 11.5px;
+  font-family: $font-ui;
+  font-size: 12px;
   font-weight: 400;
   color: rgba($text-muted, 0.55);
 }
@@ -142,16 +143,16 @@ overshoot.bottom {
 }
 
 .empty-title {
-  font-family: $font-family-fallback;
+  font-family: $font-ui;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: $text-main;
 }
 
 .empty-subtitle {
-  font-family: $font-family-fallback;
-  font-size: 11.5px;
-  font-weight: 500;
+  font-family: $font-ui;
+  font-size: 12px;
+  font-weight: 400;
   color: rgba($text-muted, 0.65);
 }
 

@@ -26,7 +26,7 @@ centerbox {
 
 #custom-spotify {
   all: unset;
-  font-family: $font-family;
+  font-family: $font-ui;
   font-size: 13px;
   font-weight: 500;
   padding: 0 15px;
@@ -64,7 +64,7 @@ centerbox {
 
 #temperature {
   color: rgba($text-main, 0.45);
-  font-family: $font-family;
+  font-family: $font-mono;
   font-weight: 500;
   font-size: 12px;
   padding: 0 8px;
@@ -95,7 +95,7 @@ centerbox {
     }
 
     .progress-circle-icon {
-      font-family: $font-family;
+      font-family: $font-mono;
       font-size: 13px;
       color: $text-main;
       margin: 0;
@@ -107,8 +107,8 @@ centerbox {
     }
 
     .hw-pill-label {
-      font-family: $font-family;
-      font-size: 11.5px;
+      font-family: $font-mono;
+      font-size: 12px;
       font-weight: 600;
       color: $text-main;
       margin-left: 4px;
@@ -127,7 +127,7 @@ centerbox {
 
   button {
     all: unset;
-    font-family: $font-family;
+    font-family: $font-mono;
     font-size: 12px;
     font-weight: 700;
     margin: 4px 2px;
@@ -140,7 +140,7 @@ centerbox {
     transition: all 0.25s ease;
 
     label {
-      font-family: $font-family;
+      font-family: $font-mono;
       font-size: 12px;
       font-weight: 700;
       color: rgba($text-main, 0.6);
@@ -178,6 +178,7 @@ centerbox {
       }
 
       label {
+        font-family: $font-mono;
         font-size: 12px;
       }
     }
@@ -195,9 +196,9 @@ centerbox {
 }
 
 #right #clock {
-  font-family: $font-family;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-family: $font-mono;
+  font-size: 12px;
+  font-weight: 600;
   padding: 4px 15px;
   color: $text-main;
 }
@@ -211,7 +212,7 @@ tooltip {
 
   label {
     color: $text-muted;
-    font-family: $font-family;
+    font-family: $font-ui;
     font-size: 12px;
     padding: 4px;
   }

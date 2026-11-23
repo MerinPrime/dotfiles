@@ -1,4 +1,8 @@
 @forward "colors";
 
-$font-family: "JetBrainsMono Nerd Font";
-$font-family-fallback: "JetBrainsMono Nerd Font", sans-serif;
+$font-ui: "IBM Plex Sans", "JetBrainsMono Nerd Font", sans-serif;
+$font-mono: "JetBrainsMono Nerd Font", monospace;
+
+// Backward-compatibility aliases
+$font-family: $font-mono;
+$font-family-fallback: $font-ui;
