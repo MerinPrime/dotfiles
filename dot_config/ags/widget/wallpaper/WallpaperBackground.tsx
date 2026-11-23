@@ -1,19 +1,14 @@
 import app from "ags/gtk4/app";
 import { Gdk, Gtk } from "ags/gtk4";
 import Gtk4LayerShell from "gi://Gtk4LayerShell?version=1.0";
-import AstalHyprland from "gi://AstalHyprland";
 import GLib from "gi://GLib?version=2.0";
 import cairo from "cairo";
 import { execAsync } from "ags/process";
-
-const hypr = AstalHyprland.get_default();
 
 interface MonitorBackground {
 	connector: string;
 	stack: Gtk.Stack;
 	pics: { a: Gtk.Picture; b: Gtk.Picture };
-	centerBox: Gtk.Box;
-	updateVisibility: () => void;
 }
 
 const monitorBackgrounds: MonitorBackground[] = [];
@@ -135,7 +130,8 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 	winBg.set_child(stack);
 	winBg.present();
 
-	// --- 2. Blur Frame & Backdrop Window (Layer.BOTTOM) ---
+	// --- 2. Blur Frame Window (Layer.BOTTOM) ---
+	// Only blurs the perimeter around the screen (top 52px, sides 12px, bottom 12px, radius 24px)
 	const winBlur = new Gtk.Window({ application: app });
 	Gtk4LayerShell.init_for_window(winBlur);
 	Gtk4LayerShell.set_layer(winBlur, Gtk4LayerShell.Layer.BOTTOM);
@@ -159,7 +155,6 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 		}
 	});
 
-	// Frame DrawingArea: Always draws perimeter frame (top 52px, sides 12px, bottom 12px, radius 24px)
 	const daFrame = new Gtk.DrawingArea({ hexpand: true, vexpand: true });
 	daFrame.set_draw_func((_area, cr, width, height) => {
 		cr.setFillRule(cairo.FillRule.EVEN_ODD);
@@ -169,111 +164,13 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 		cr.fill();
 	});
 
-	// Center box: smoothly fades in blur over central desktop when windows/special-ws are present
-	const centerBox = new Gtk.Box({ hexpand: true, vexpand: true });
-	centerBox.add_css_class("desktop-blur-center");
-
-	const overlay = new Gtk.Overlay({ hexpand: true, vexpand: true });
-	overlay.set_child(daFrame);
-	overlay.add_overlay(centerBox);
-
-	winBlur.set_child(overlay);
+	winBlur.set_child(daFrame);
 	winBlur.present();
-
-	// --- 3. Window & Special Workspace Visibility Detection ---
-	function checkVisibleWindows(): boolean {
-		try {
-			const monJson = hypr.message("j/monitors");
-			if (!monJson) return false;
-			const mons = JSON.parse(monJson);
-			const mon =
-				mons.find((m: any) => m.name === connector) ??
-				mons.find((m: any) => m.description === gdkmonitor.get_description()) ??
-				mons[0];
-
-			if (!mon) return false;
-
-			const activeWsName = mon.activeWorkspace?.name;
-			const activeWsId = mon.activeWorkspace?.id;
-			const specialWsName = mon.specialWorkspace?.name;
-
-			// If special workspace is open on this monitor, blur center
-			if (specialWsName && specialWsName !== "") return true;
-
-			const clientsJson = hypr.message("j/clients");
-			if (!clientsJson) return false;
-			const clients = JSON.parse(clientsJson);
-
-			const visibleClients = clients.filter((c: any) => {
-				if (!c.mapped || c.hidden) return false;
-				if (c.pinned && c.monitor === mon.id) return true;
-				if (activeWsName && c.workspace?.name === activeWsName) return true;
-				if (activeWsId !== undefined && c.workspace?.id === activeWsId)
-					return true;
-				return false;
-			});
-
-			return visibleClients.length > 0;
-		} catch (e) {
-			console.error("Error checking visible windows:", e);
-			return false;
-		}
-	}
-
-	let isVisible: boolean | null = null;
-	function update() {
-		try {
-			const has = checkVisibleWindows();
-			if (has !== isVisible) {
-				isVisible = has;
-				if (has) {
-					centerBox.add_css_class("visible");
-				} else {
-					centerBox.remove_css_class("visible");
-				}
-			}
-		} catch (e) {
-			console.error("Error updating desktop blur state:", e);
-		}
-	}
-
-	update();
-
-	let pendingUpdate: number | null = null;
-	let followUpUpdate: number | null = null;
-	function scheduleUpdate() {
-		if (pendingUpdate !== null) {
-			GLib.source_remove(pendingUpdate);
-		}
-		pendingUpdate = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
-			pendingUpdate = null;
-			update();
-			return GLib.SOURCE_REMOVE;
-		});
-
-		if (followUpUpdate !== null) {
-			GLib.source_remove(followUpUpdate);
-		}
-		followUpUpdate = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
-			followUpUpdate = null;
-			update();
-			return GLib.SOURCE_REMOVE;
-		});
-	}
-
-	hypr.connect("event", scheduleUpdate);
-	hypr.connect("client-added", scheduleUpdate);
-	hypr.connect("client-removed", scheduleUpdate);
-	hypr.connect("client-moved", scheduleUpdate);
-	hypr.connect("notify::focused-workspace", scheduleUpdate);
-	hypr.connect("notify::focused-client", scheduleUpdate);
 
 	const mbRecord: MonitorBackground = {
 		connector,
 		stack,
 		pics: { a: picA, b: picB },
-		centerBox,
-		updateVisibility: update,
 	};
 	monitorBackgrounds.push(mbRecord);
 
