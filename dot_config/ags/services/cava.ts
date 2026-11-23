@@ -4,9 +4,11 @@ import GLib from "gi://GLib";
 import { createEffect } from "gnim";
 import { spotifyIsPlaying } from "./spotify";
 
+export const NUM_BARS = 25;
+
 const CAVA_CONFIG_PATH = "/tmp/ags_cava.conf";
 const CAVA_CONFIG_CONTENT = `[general]
-bars = 5
+bars = ${NUM_BARS}
 framerate = 30
 
 [input]
@@ -17,7 +19,7 @@ channels = mono
 method = raw
 raw_target = /dev/stdout
 data_format = ascii
-ascii_max_range = 12
+ascii_max_range = 10
 bar_delimiter = 32
 `;
 
@@ -34,18 +36,20 @@ if (display) {
 	);
 }
 
-export function setCavaBars(h0: number, h1: number, h2: number, h3: number, h4: number) {
-	cavaCssProvider.load_from_string(`
-		#cava-bar-0 { min-height: ${h0}px; }
-		#cava-bar-1 { min-height: ${h1}px; }
-		#cava-bar-2 { min-height: ${h2}px; }
-		#cava-bar-3 { min-height: ${h3}px; }
-		#cava-bar-4 { min-height: ${h4}px; }
-	`);
+export function setCavaBars(heights: number[]) {
+	let css = "";
+	for (let i = 0; i < heights.length; i++) {
+		css += `#cava-bar-${i} { min-height: ${heights[i]}px; }\n`;
+	}
+	cavaCssProvider.load_from_string(css);
 }
 
 export function resetCavaBars() {
-	setCavaBars(3, 3, 3, 3, 3);
+	let css = "";
+	for (let i = 0; i < NUM_BARS; i++) {
+		css += `#cava-bar-${i} { min-height: 2px; }\n`;
+	}
+	cavaCssProvider.load_from_string(css);
 }
 
 function ensureConfigFile(): void {
@@ -90,13 +94,11 @@ export function startCava(): void {
 						const [line] = dis.read_line_finish_utf8(res);
 						if (line !== null && cavaProc) {
 							const parts = line.trim().split(/\s+/).map(Number);
-							if (parts.length >= 5 && !parts.some(isNaN)) {
-								const h0 = Math.max(3, Math.min(15, 3 + Math.round(parts[0])));
-								const h1 = Math.max(3, Math.min(15, 3 + Math.round(parts[1])));
-								const h2 = Math.max(3, Math.min(15, 3 + Math.round(parts[2])));
-								const h3 = Math.max(3, Math.min(15, 3 + Math.round(parts[3])));
-								const h4 = Math.max(3, Math.min(15, 3 + Math.round(parts[4])));
-								setCavaBars(h0, h1, h2, h3, h4);
+							if (parts.length >= NUM_BARS && !parts.some(isNaN)) {
+								const heights = parts
+									.slice(0, NUM_BARS)
+									.map((v) => Math.max(2, Math.min(9, 2 + Math.round(v * 0.7))));
+								setCavaBars(heights);
 							}
 							readNext();
 						}

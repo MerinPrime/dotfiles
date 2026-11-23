@@ -8,7 +8,7 @@ import {
 	spotifyStatus,
 	toggleSpotify,
 } from "../../services/spotify";
-import { initCavaService } from "../../services/cava";
+import { NUM_BARS, initCavaService } from "../../services/cava";
 
 export default function Spotify() {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
@@ -50,19 +50,22 @@ export default function Spotify() {
 					});
 				}}
 			>
-				<box orientation={Gtk.Orientation.HORIZONTAL} valign={Gtk.Align.CENTER}>
-					<label label={spotifyStatus} />
+				<box orientation={Gtk.Orientation.VERTICAL} valign={Gtk.Align.CENTER}>
+					<label label={spotifyStatus} halign={Gtk.Align.CENTER} />
 					<box
 						class="spotify-bars-container"
 						valign={Gtk.Align.CENTER}
-						spacing={2}
+						halign={Gtk.Align.FILL}
+						hexpand={true}
+						homogeneous={true}
 						visible={hasSpotifyTrack}
 					>
-						{[0, 1, 2, 3, 4].map((i) => (
+						{Array.from({ length: NUM_BARS }, (_, i) => (
 							<box
 								name={`cava-bar-${i}`}
 								class="spotify-bar-pip"
 								valign={Gtk.Align.CENTER}
+								halign={Gtk.Align.CENTER}
 								onRealize={(self: Gtk.Box) => {
 									createEffect(() => {
 										if (spotifyIsPlaying()) {
