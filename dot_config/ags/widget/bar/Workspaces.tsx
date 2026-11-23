@@ -14,7 +14,7 @@ import {
 function cubicBezier(p1x: number, p1y: number, p2x: number, p2y: number) {
 	return function (t: number): number {
 		let u = t;
-		for (let i = 0; i < 6; i++) {
+		for (let i = 0; i < 8; i++) {
 			const curX =
 				3 * (1 - u) * (1 - u) * u * p1x +
 				3 * (1 - u) * u * u * p2x +
@@ -35,10 +35,10 @@ function cubicBezier(p1x: number, p1y: number, p2x: number, p2y: number) {
 	};
 }
 
-// 1. Fast leading edge: ~190ms, cubic-bezier(0.22, 1, 0.36, 1)
-const easeLeading = cubicBezier(0.22, 1, 0.36, 1);
-// 2. Delayed trailing edge: ~310ms, cubic-bezier(0.4, 0, 0.2, 1)
-const easeTrailing = cubicBezier(0.4, 0, 0.2, 1);
+// 1. Fast leading edge: launches quickly and glides smoothly into destination
+const easeLeading = cubicBezier(0.18, 0.9, 0.25, 1.0);
+// 2. Trailing edge: slight 20ms lag, then accelerates rapidly and catches up with subtle jelly settle
+const easeTrailing = cubicBezier(0.35, 0.0, 0.15, 1.04);
 
 function drawPill(
 	cr: any,
@@ -70,9 +70,9 @@ export default function Workspaces() {
 	const buttonMap = new Map<number, Gtk.Button>();
 	let daRef: Gtk.DrawingArea | null = null;
 
-	const DURATION_LEAD = 190; // ms
-	const DELAY_TRAIL = 40; // ms
-	const DURATION_TRAIL = 310; // ms
+	const DURATION_LEAD = 240; // ms
+	const DELAY_TRAIL = 20; // ms
+	const DURATION_TRAIL = 250; // ms (total: 270ms)
 
 	let currentLeft = 0;
 	let currentRight = 0;
@@ -161,7 +161,8 @@ export default function Workspaces() {
 
 				da.queue_draw();
 
-				if (tLead >= 1 && tTrail >= 1) {
+				const totalTime = DELAY_TRAIL + DURATION_TRAIL;
+				if (elapsed >= totalTime) {
 					currentLeft = targetLeft;
 					currentRight = targetRight;
 					isAnimating = false;
@@ -169,6 +170,7 @@ export default function Workspaces() {
 						da.remove_tick_callback(tickId);
 						tickId = null;
 					}
+					da.queue_draw();
 					return GLib.SOURCE_REMOVE;
 				}
 
@@ -242,23 +244,17 @@ export default function Workspaces() {
 		const w = currentRight - currentLeft;
 		if (w <= 0 || currentH <= 0) return;
 
-		// Pill background: rgba($accent-active, 0.15)
-		cr.setSourceRGBA(1.0, 93 / 255, 98 / 255, 0.15);
-		drawPill(cr, currentLeft, currentY, w, currentH, 8);
-		cr.fill();
+		// Subtle vertical squash & stretch: when elongated horizontally, slightly compress height
+		const targetW = targetRight - targetLeft;
+		const stretch = Math.max(0, w - targetW);
+		const heightShrink = Math.min(2.5, stretch * 0.04);
+		const drawY = currentY + heightShrink / 2;
+		const drawH = currentH - heightShrink;
 
-		// Pill border: rgba($accent-active, 0.30)
-		cr.setSourceRGBA(1.0, 93 / 255, 98 / 255, 0.3);
-		cr.setLineWidth(1.0);
-		drawPill(
-			cr,
-			currentLeft + 0.5,
-			currentY + 0.5,
-			w - 1.0,
-			currentH - 1.0,
-			7.5,
-		);
-		cr.stroke();
+		// Pure sleek pill background without border: rgba($accent-active, 0.16)
+		cr.setSourceRGBA(1.0, 93 / 255, 98 / 255, 0.16);
+		drawPill(cr, currentLeft, drawY, w, drawH, 8);
+		cr.fill();
 	});
 
 	daRef = da;
