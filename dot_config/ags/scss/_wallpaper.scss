@@ -1,8 +1,21 @@
+@use "variables" as *;
+
 window.WallpaperBackground {
 	background-color: transparent;
 	background: transparent;
+}
 
-	.wallpaper-full-layer {
+window.DesktopBlur {
+	background-color: transparent;
+	background: transparent;
+
+	.desktop-blur-center {
+		margin-top: 52px;
+		margin-left: 12px;
+		margin-right: 12px;
+		margin-bottom: 12px;
+		border-radius: 24px;
+		background-color: rgba($bg-main, 0.32);
 		opacity: 0;
 		transition: opacity 250ms ease;
 

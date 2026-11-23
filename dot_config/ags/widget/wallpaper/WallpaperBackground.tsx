@@ -11,9 +11,8 @@ const hypr = AstalHyprland.get_default();
 interface MonitorBackground {
 	connector: string;
 	stack: Gtk.Stack;
-	edgePics: { a: Gtk.Picture; b: Gtk.Picture };
-	fullPics: { a: Gtk.Picture; b: Gtk.Picture };
-	fullBoxes: { a: Gtk.Box; b: Gtk.Box };
+	pics: { a: Gtk.Picture; b: Gtk.Picture };
+	centerBox: Gtk.Box;
 	updateVisibility: () => void;
 }
 
@@ -21,13 +20,28 @@ const monitorBackgrounds: MonitorBackground[] = [];
 let currentSlot: "a" | "b" = "a";
 let isSwitching = false;
 
+function drawRoundedRect(
+	cr: any,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	r: number,
+) {
+	const degrees = Math.PI / 180.0;
+	cr.newSubPath();
+	cr.arc(x + w - r, y + r, r, -90 * degrees, 0 * degrees);
+	cr.arc(x + w - r, y + h - r, r, 0 * degrees, 90 * degrees);
+	cr.arc(x + r, y + h - r, r, 90 * degrees, 180 * degrees);
+	cr.arc(x + r, y + r, r, 180 * degrees, 270 * degrees);
+	cr.closePath();
+}
+
 export async function applyWallpaper(fullPath: string) {
 	if (isSwitching) return;
 	isSwitching = true;
 
 	const targetSlot = currentSlot === "a" ? "b" : "a";
-	const home = GLib.get_home_dir();
-	const scriptPath = `${home}/.config/ags/scripts/generate_wallpapers.py`;
 
 	try {
 		// 1. Update symlink for active-theme immediately
@@ -39,33 +53,19 @@ export async function applyWallpaper(fullPath: string) {
 			fullPath,
 		]).catch(() => {});
 
-		// 2. Generate blur images
-		await execAsync(["python3", scriptPath, fullPath]);
-
-		// 3. For each monitor, load fresh textures into targetSlot
+		// 2. Load fresh texture from the clean original wallpaper file
+		const texture = Gdk.Texture.new_from_filename(fullPath);
 		for (const mb of monitorBackgrounds) {
-			const is1080 = mb.connector === "HDMI-A-1";
-			const prefix = is1080 ? "1080_" : "";
-			const edgeFile = `${home}/.config/ags/assets/${prefix}wallpaper_edge_blur_next.png`;
-			const fullFile = `${home}/.config/ags/assets/${prefix}wallpaper_full_blur_next.png`;
-
-			try {
-				const edgeTex = Gdk.Texture.new_from_filename(edgeFile);
-				const fullTex = Gdk.Texture.new_from_filename(fullFile);
-				mb.edgePics[targetSlot].set_paintable(edgeTex);
-				mb.fullPics[targetSlot].set_paintable(fullTex);
-			} catch (texErr) {
-				console.error("Failed to load textures for slot:", targetSlot, texErr);
-			}
-
-			mb.updateVisibility();
+			mb.pics[targetSlot].set_paintable(texture);
 			mb.stack.set_visible_child_name(targetSlot);
 		}
 
 		currentSlot = targetSlot;
 
-		// 4. Notify user
-		execAsync(["notify-send", "Wallpaper changed", "-i", fullPath]).catch(() => {});
+		// 3. Notify user
+		execAsync(["notify-send", "Wallpaper changed", "-i", fullPath]).catch(
+			() => {},
+		);
 	} catch (err) {
 		console.error("Failed to apply wallpaper:", err);
 	} finally {
@@ -75,32 +75,30 @@ export async function applyWallpaper(fullPath: string) {
 
 export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 	const connector = gdkmonitor.get_connector() ?? gdkmonitor.connector;
-	const is1080 = connector === "HDMI-A-1";
-	const prefix = is1080 ? "1080_" : "";
 	const home = GLib.get_home_dir();
+	const activeWallpaperPath = `${home}/.config/active-theme/wallpaper`;
 
-	const win = new Gtk.Window({ application: app });
-	Gtk4LayerShell.init_for_window(win);
-	Gtk4LayerShell.set_layer(win, Gtk4LayerShell.Layer.BACKGROUND);
-	Gtk4LayerShell.set_monitor(win, gdkmonitor);
-	Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.TOP, true);
-	Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.BOTTOM, true);
-	Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.LEFT, true);
-	Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.RIGHT, true);
-	Gtk4LayerShell.set_exclusive_zone(win, -1);
-	Gtk4LayerShell.set_keyboard_mode(win, Gtk4LayerShell.KeyboardMode.NONE);
-	Gtk4LayerShell.set_namespace(win, "ags-wallpaper-bg");
+	// --- 1. Wallpaper Window (Layer.BACKGROUND) ---
+	const winBg = new Gtk.Window({ application: app });
+	Gtk4LayerShell.init_for_window(winBg);
+	Gtk4LayerShell.set_layer(winBg, Gtk4LayerShell.Layer.BACKGROUND);
+	Gtk4LayerShell.set_monitor(winBg, gdkmonitor);
+	Gtk4LayerShell.set_anchor(winBg, Gtk4LayerShell.Edge.TOP, true);
+	Gtk4LayerShell.set_anchor(winBg, Gtk4LayerShell.Edge.BOTTOM, true);
+	Gtk4LayerShell.set_anchor(winBg, Gtk4LayerShell.Edge.LEFT, true);
+	Gtk4LayerShell.set_anchor(winBg, Gtk4LayerShell.Edge.RIGHT, true);
+	Gtk4LayerShell.set_exclusive_zone(winBg, -1);
+	Gtk4LayerShell.set_keyboard_mode(winBg, Gtk4LayerShell.KeyboardMode.NONE);
+	Gtk4LayerShell.set_namespace(winBg, "ags-wallpaper-bg");
 
-	win.add_css_class("WallpaperBackground");
+	winBg.add_css_class("WallpaperBackground");
 
-	win.connect("realize", () => {
+	winBg.connect("realize", () => {
 		try {
-			const s = win.get_surface();
-			if (s) {
-				s.set_input_region(new cairo.Region());
-			}
+			const s = winBg.get_surface();
+			if (s) s.set_input_region(new cairo.Region());
 		} catch (e) {
-			console.error("Failed to set empty input region on wallpaper window:", e);
+			console.error("Failed to set empty input region on winBg:", e);
 		}
 	});
 
@@ -111,52 +109,78 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 		vexpand: true,
 	});
 
-	function createPage(slot: "a" | "b") {
-		const edgeFile = `${home}/.config/ags/assets/${prefix}wallpaper_edge_blur.png`;
-		const fullFile = `${home}/.config/ags/assets/${prefix}wallpaper_full_blur.png`;
+	const picA = new Gtk.Picture({
+		contentFit: Gtk.ContentFit.COVER,
+		hexpand: true,
+		vexpand: true,
+	});
+	const picB = new Gtk.Picture({
+		contentFit: Gtk.ContentFit.COVER,
+		hexpand: true,
+		vexpand: true,
+	});
 
-		const edgePic = new Gtk.Picture({
-			contentFit: Gtk.ContentFit.COVER,
-			hexpand: true,
-			vexpand: true,
-		});
-		const fullPic = new Gtk.Picture({
-			contentFit: Gtk.ContentFit.COVER,
-			hexpand: true,
-			vexpand: true,
-		});
-
-		try {
-			if (GLib.file_test(edgeFile, GLib.FileTest.EXISTS)) {
-				edgePic.set_paintable(Gdk.Texture.new_from_filename(edgeFile));
-			}
-			if (GLib.file_test(fullFile, GLib.FileTest.EXISTS)) {
-				fullPic.set_paintable(Gdk.Texture.new_from_filename(fullFile));
-			}
-		} catch (e) {
-			console.error("Initial wallpaper texture load error:", e);
+	try {
+		if (GLib.file_test(activeWallpaperPath, GLib.FileTest.EXISTS)) {
+			const initTexture = Gdk.Texture.new_from_filename(activeWallpaperPath);
+			picA.set_paintable(initTexture);
 		}
-
-		const fullBox = new Gtk.Box({ hexpand: true, vexpand: true });
-		fullBox.add_css_class("wallpaper-full-layer");
-		fullBox.append(fullPic);
-
-		const overlay = new Gtk.Overlay({ hexpand: true, vexpand: true });
-		overlay.set_child(edgePic);
-		overlay.add_overlay(fullBox);
-
-		return { overlay, edgePic, fullPic, fullBox };
+	} catch (e) {
+		console.error("Initial wallpaper load error:", e);
 	}
 
-	const pageA = createPage("a");
-	const pageB = createPage("b");
-
-	stack.add_named(pageA.overlay, "a");
-	stack.add_named(pageB.overlay, "b");
+	stack.add_named(picA, "a");
+	stack.add_named(picB, "b");
 	stack.set_visible_child_name("a");
+	winBg.set_child(stack);
+	winBg.present();
 
-	win.set_child(stack);
+	// --- 2. Blur Frame & Backdrop Window (Layer.BOTTOM) ---
+	const winBlur = new Gtk.Window({ application: app });
+	Gtk4LayerShell.init_for_window(winBlur);
+	Gtk4LayerShell.set_layer(winBlur, Gtk4LayerShell.Layer.BOTTOM);
+	Gtk4LayerShell.set_monitor(winBlur, gdkmonitor);
+	Gtk4LayerShell.set_anchor(winBlur, Gtk4LayerShell.Edge.TOP, true);
+	Gtk4LayerShell.set_anchor(winBlur, Gtk4LayerShell.Edge.BOTTOM, true);
+	Gtk4LayerShell.set_anchor(winBlur, Gtk4LayerShell.Edge.LEFT, true);
+	Gtk4LayerShell.set_anchor(winBlur, Gtk4LayerShell.Edge.RIGHT, true);
+	Gtk4LayerShell.set_exclusive_zone(winBlur, -1);
+	Gtk4LayerShell.set_keyboard_mode(winBlur, Gtk4LayerShell.KeyboardMode.NONE);
+	Gtk4LayerShell.set_namespace(winBlur, "ags-desktop-blur");
 
+	winBlur.add_css_class("DesktopBlur");
+
+	winBlur.connect("realize", () => {
+		try {
+			const s = winBlur.get_surface();
+			if (s) s.set_input_region(new cairo.Region());
+		} catch (e) {
+			console.error("Failed to set empty input region on winBlur:", e);
+		}
+	});
+
+	// Frame DrawingArea: Always draws perimeter frame (top 52px, sides 12px, bottom 12px, radius 24px)
+	const daFrame = new Gtk.DrawingArea({ hexpand: true, vexpand: true });
+	daFrame.set_draw_func((_area, cr, width, height) => {
+		cr.setFillRule(cairo.FillRule.EVEN_ODD);
+		cr.rectangle(0, 0, width, height);
+		drawRoundedRect(cr, 12, 52, width - 24, height - 64, 24);
+		cr.setSourceRGBA(14 / 255, 14 / 255, 17 / 255, 0.32);
+		cr.fill();
+	});
+
+	// Center box: smoothly fades in blur over central desktop when windows/special-ws are present
+	const centerBox = new Gtk.Box({ hexpand: true, vexpand: true });
+	centerBox.add_css_class("desktop-blur-center");
+
+	const overlay = new Gtk.Overlay({ hexpand: true, vexpand: true });
+	overlay.set_child(daFrame);
+	overlay.add_overlay(centerBox);
+
+	winBlur.set_child(overlay);
+	winBlur.present();
+
+	// --- 3. Window & Special Workspace Visibility Detection ---
 	function checkVisibleWindows(): boolean {
 		try {
 			const monJson = hypr.message("j/monitors");
@@ -173,17 +197,19 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 			const activeWsId = mon.activeWorkspace?.id;
 			const specialWsName = mon.specialWorkspace?.name;
 
+			// If special workspace is open on this monitor, blur center
+			if (specialWsName && specialWsName !== "") return true;
+
 			const clientsJson = hypr.message("j/clients");
 			if (!clientsJson) return false;
 			const clients = JSON.parse(clientsJson);
 
 			const visibleClients = clients.filter((c: any) => {
 				if (!c.mapped || c.hidden) return false;
-				if (c.floating && !c.fullscreen) return false;
 				if (c.pinned && c.monitor === mon.id) return true;
-				if (specialWsName && specialWsName !== "" && c.workspace?.name === specialWsName) return true;
 				if (activeWsName && c.workspace?.name === activeWsName) return true;
-				if (activeWsId !== undefined && c.workspace?.id === activeWsId) return true;
+				if (activeWsId !== undefined && c.workspace?.id === activeWsId)
+					return true;
 				return false;
 			});
 
@@ -201,15 +227,13 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 			if (has !== isVisible) {
 				isVisible = has;
 				if (has) {
-					pageA.fullBox.add_css_class("visible");
-					pageB.fullBox.add_css_class("visible");
+					centerBox.add_css_class("visible");
 				} else {
-					pageA.fullBox.remove_css_class("visible");
-					pageB.fullBox.remove_css_class("visible");
+					centerBox.remove_css_class("visible");
 				}
 			}
 		} catch (e) {
-			console.error("Error updating wallpaper state:", e);
+			console.error("Error updating desktop blur state:", e);
 		}
 	}
 
@@ -247,13 +271,11 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 	const mbRecord: MonitorBackground = {
 		connector,
 		stack,
-		edgePics: { a: pageA.edgePic, b: pageB.edgePic },
-		fullPics: { a: pageA.fullPic, b: pageB.fullPic },
-		fullBoxes: { a: pageA.fullBox, b: pageB.fullBox },
+		pics: { a: picA, b: picB },
+		centerBox,
 		updateVisibility: update,
 	};
 	monitorBackgrounds.push(mbRecord);
 
-	win.present();
-	return win;
+	return winBg;
 }
