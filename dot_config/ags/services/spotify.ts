@@ -21,6 +21,9 @@ let currentArtUrl = ""
 let colorReqId = 0
 let coverToggle = false
 
+const PREFIX_PLAYING = "    "
+const PREFIX_PAUSED = "    "
+
 function isAdvertisement(player: any): boolean {
   try {
     const trackId = (player?.print_metadata_prop("mpris:trackid") || "").toLowerCase()
@@ -44,7 +47,7 @@ function formatSpotifyText(player: any): string {
     if (status === Playerctl.PlaybackStatus.STOPPED) return ""
 
     const playing = status === Playerctl.PlaybackStatus.PLAYING
-    const icon = playing ? "  " : "  "
+    const icon = playing ? PREFIX_PLAYING : PREFIX_PAUSED
 
     if (isAdvertisement(player)) {
       return `${icon}Spotify`
@@ -314,11 +317,11 @@ function formatTime(totalSec: number): string {
 
 export function toggleSpotify(): void {
   const current = spotifyText()
-  if (current.startsWith("  ")) {
-    setSpotifyText("  " + current.slice(3))
+  if (current.startsWith(PREFIX_PLAYING)) {
+    setSpotifyText(PREFIX_PAUSED + current.slice(PREFIX_PLAYING.length))
     setIsPlaying(false)
-  } else if (current.startsWith("  ")) {
-    setSpotifyText("  " + current.slice(3))
+  } else if (current.startsWith(PREFIX_PAUSED)) {
+    setSpotifyText(PREFIX_PLAYING + current.slice(PREFIX_PAUSED.length))
     setIsPlaying(true)
   }
 
