@@ -49,14 +49,14 @@ colors:
     high_text: "#ffb4abff"
 
   ags:
-    bg_main: "#111826"
+    bg_main: "#0e0e11"
     border_main: "#65659a"
     text_main: "#ffffff"
     text_muted: "#cccccc"
     shadow: "#000000"
 
-    accent_active: "#e60000"
-    accent_urgent: "#ff0000"
+    accent_active: "#ff5d62"
+    accent_urgent: "#ff3c5c"
     spotify: "#ffa0a0"
 
   starship:
