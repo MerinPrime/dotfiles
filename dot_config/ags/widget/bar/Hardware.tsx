@@ -144,6 +144,8 @@ function HardwarePill({
 	);
 }
 
+const ICONS_DIR = `${GLib.get_home_dir()}/.config/ags/assets/icons`;
+
 export default function Hardware() {
 	// Initialize polling
 	hardwarePoll();
@@ -162,7 +164,7 @@ export default function Hardware() {
 				load={cpuLoad}
 				temp={cpuTemp}
 				name={cpuName}
-				icon="󰍛"
+				icon={`${ICONS_DIR}/cpu.svg`}
 				color="#b8354c"
 				className="cpu"
 			/>
@@ -170,7 +172,7 @@ export default function Hardware() {
 				load={gpuLoad}
 				temp={gpuTemp}
 				name={gpuName}
-				icon="󱤓"
+				icon={`${ICONS_DIR}/gpu.svg`}
 				color="#34825d"
 				className="gpu"
 			/>

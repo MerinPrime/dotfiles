@@ -110,13 +110,24 @@ export default function ProgressCircle({
 					});
 				}}
 			/>
-			<label
-				$type="overlay"
-				label={icon}
-				class="progress-circle-icon"
-				valign={Gtk.Align.CENTER}
-				halign={Gtk.Align.CENTER}
-			/>
+			{icon.endsWith(".svg") || icon.includes("/") ? (
+				<image
+					$type="overlay"
+					file={icon}
+					pixel_size={15}
+					class="progress-circle-icon"
+					valign={Gtk.Align.CENTER}
+					halign={Gtk.Align.CENTER}
+				/>
+			) : (
+				<label
+					$type="overlay"
+					label={icon}
+					class="progress-circle-icon"
+					valign={Gtk.Align.CENTER}
+					halign={Gtk.Align.CENTER}
+				/>
+			)}
 		</overlay>
 	);
 }
