@@ -1,61 +1,85 @@
 /* ==========================================================================
-   Zen Browser — Obsidian Glass & Crimson Accent (#C44356)
-   Cohesive theme matching Hyprland & AGS bar design system
+   Zen Browser — Comprehensive Obsidian Glass & Crimson Theme (#C44356)
+   Matches Hyprland & AGS bar design system
    ========================================================================== */
 
 :root {
-  /* Primary & Zen Accent Colors */
+  /* Zen Core Colors */
   --zen-primary-color: #C44356 !important;
-  --zen-colors-primary: #C44356 !important;
+  --zen-colors-primary: #1a1a24 !important;
   --zen-colors-primary-foreground: #ffffff !important;
-  --zen-colors-secondary: #0e0e11 !important;
-  --zen-colors-tertiary: rgba(14, 14, 17, 0.75) !important;
-  --zen-colors-border: rgba(196, 67, 86, 0.25) !important;
+  --zen-colors-secondary: #14141b !important;
+  --zen-colors-tertiary: #0e0e11 !important;
+  --zen-colors-border: rgba(196, 67, 86, 0.45) !important;
 
-  /* Toolbar & Field Colors */
-  --toolbar-bgcolor: rgba(14, 14, 17, 0.85) !important;
-  --toolbar-field-background-color: rgba(18, 18, 24, 0.85) !important;
-  --toolbar-field-color: #ffffff !important;
-  --toolbar-field-focus-background-color: rgba(22, 22, 30, 0.95) !important;
-  --toolbar-field-focus-border-color: rgba(196, 67, 86, 0.60) !important;
-
-  /* Tabs & Window */
+  /* Theme Backgrounds */
+  --zen-main-browser-background: #0e0e11 !important;
+  --zen-themed-toolbar-bg: #0e0e11 !important;
+  --toolbox-bgcolor-inactive: #0e0e11 !important;
+  --toolbar-bgcolor: #0e0e11 !important;
+  --lwt-sidebar-background-color: #0e0e11 !important;
   --lwt-accent-color: #0e0e11 !important;
-  --lwt-tab-text: #e8eaef !important;
-  --lwt-selected-tab-background-color: rgba(196, 67, 86, 0.16) !important;
-
-  /* Popups, Menus & Autocomplete */
-  --arrowpanel-background: rgba(14, 14, 17, 0.95) !important;
+  --arrowpanel-background: #121218 !important;
   --arrowpanel-border-color: rgba(196, 67, 86, 0.35) !important;
-  --autocomplete-popup-background: rgba(14, 14, 17, 0.95) !important;
+  --autocomplete-popup-background: #121218 !important;
 
-  /* Selection highlight */
+  /* Icons and Text */
+  --toolbarbutton-icon-fill: #C44356 !important;
+  --toolbar-field-color: #e8eaef !important;
+  --toolbar-field-focus-color: #ffffff !important;
+  --tab-selected-textcolor: #ffffff !important;
+  --lwt-text-color: #e8eaef !important;
+  --sidebar-text-color: #e8eaef !important;
+  --lwt-sidebar-text-color: #e8eaef !important;
+
+  /* URL bar */
+  --toolbar-field-background-color: #161620 !important;
+  --toolbar-field-focus-background-color: #1a1a24 !important;
+  --toolbar-field-focus-border-color: #C44356 !important;
+
+  /* Selection */
   --zen-selection-color: rgba(196, 67, 86, 0.35) !important;
   --ui-selection-background-color: rgba(196, 67, 86, 0.35) !important;
 }
 
-/* Text Selection across UI */
-::selection {
-  background-color: rgba(196, 67, 86, 0.35) !important;
-  color: #ffffff !important;
-}
-
-/* Zen Sidebar & Tabs Panel Background */
+/* Base Browser Areas */
+hbox#titlebar,
+#zen-appcontent-navbar-container,
+#TabsToolbar,
+#navigator-toolbox,
 #zen-sidebar-web-panel,
 #sidebar-box,
 #zen-sidebar-box,
-#zen-tabbox-wrapper,
-#navigator-toolbox {
-  background-color: rgba(14, 14, 17, 0.85) !important;
+#zen-tabbox-wrapper {
+  background-color: #0e0e11 !important;
 }
 
-/* Active & Multiselected Tab Pill */
+/* Sidebar Places / Tree */
+.sidebar-placesTree {
+  background-color: #0e0e11 !important;
+}
+
+/* Zen Workspaces Bar (Spaces button at bottom) */
+#zen-workspaces-button {
+  background-color: #161620 !important;
+  border: 1px solid rgba(196, 67, 86, 0.35) !important;
+  border-radius: 12px !important;
+  color: #C44356 !important;
+}
+
+#zen-workspaces-button:hover {
+  background-color: rgba(196, 67, 86, 0.20) !important;
+  border-color: #C44356 !important;
+}
+
+/* Active & Selected Tab */
 .tabbrowser-tab[selected="true"] .tab-background,
 .tabbrowser-tab[multiselected="true"] .tab-background {
-  background: rgba(196, 67, 86, 0.16) !important;
-  border: 1px solid rgba(196, 67, 86, 0.40) !important;
+  background: linear-gradient(90deg, rgba(196, 67, 86, 0.28) 0%, rgba(196, 67, 86, 0.10) 100%) !important;
+  border: 1px solid rgba(196, 67, 86, 0.55) !important;
+  border-left: 3px solid #C44356 !important;
   border-radius: 12px !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
 }
 
 .tabbrowser-tab[selected="true"] .tab-label {
@@ -65,38 +89,70 @@
 
 /* Inactive Tab Hover */
 .tabbrowser-tab:not([selected="true"]):hover .tab-background {
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
   border-radius: 12px !important;
 }
 
-/* URL Bar / Omnibar Capsule */
-#urlbar-background {
-  background-color: rgba(18, 18, 24, 0.85) !important;
+/* Close button on tab */
+.tab-close-button:hover {
+  background-color: rgba(196, 67, 86, 0.4) !important;
+  fill: #ffffff !important;
+  border-radius: 6px !important;
+}
+
+/* Floating URL Bar / Omnibar Capsule */
+#urlbar-background,
+.urlbar-background {
+  background-color: #161620 !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 16px !important;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
+  transition: all 0.2s cubic-bezier(0.2, 0, 0, 1) !important;
 }
 
-#urlbar[focused="true"] #urlbar-background {
-  border-color: rgba(196, 67, 86, 0.65) !important;
-  box-shadow: 0 0 14px rgba(196, 67, 86, 0.25) !important;
+#urlbar[focused="true"] #urlbar-background,
+#urlbar[open="true"] #urlbar-background {
+  border-color: #C44356 !important;
+  box-shadow: 0 0 16px rgba(196, 67, 86, 0.35), 0 8px 32px rgba(0, 0, 0, 0.6) !important;
 }
 
-/* Audio Playing Indicator on Tabs (Matches Spotify visualizer accent) */
+.urlbarView-url {
+  color: #ffa0a0 !important;
+}
+
+/* Media Controls & Audio Playing Indicator on Tabs */
 .tab-icon-sound,
 .tab-icon-overlay[soundplaying] {
   fill: #C44356 !important;
   color: #C44356 !important;
 }
 
-/* Tab Loading Animation */
-.tab-loading-burst,
-.tab-throbber::before {
-  fill: #C44356 !important;
+#zen-media-controls-toolbar #zen-media-progress-bar::-moz-range-track {
+  background: #C44356 !important;
 }
 
-/* Modern discreet scrollbar */
+/* Menus & Popups Styling */
+menupopup,
+panel[type="autocomplete-richlistbox"] {
+  --panel-background: #121218 !important;
+  --panel-border-color: rgba(196, 67, 86, 0.35) !important;
+  --panel-color: #e8eaef !important;
+}
+
+menuitem:hover,
+menu:hover {
+  background-color: rgba(196, 67, 86, 0.25) !important;
+  color: #ffffff !important;
+}
+
+/* Text Selection across UI */
+::selection {
+  background-color: rgba(196, 67, 86, 0.35) !important;
+  color: #ffffff !important;
+}
+
+/* Modern thin scrollbar */
 * {
-  scrollbar-color: rgba(196, 67, 86, 0.35) transparent !important;
+  scrollbar-color: rgba(196, 67, 86, 0.4) transparent !important;
   scrollbar-width: thin !important;
 }

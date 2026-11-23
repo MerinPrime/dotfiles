@@ -1,0 +1,96 @@
+/* ==========================================================================
+   Zen Browser — Obsidian & Crimson In-Content Styling (#C44356)
+   Matches Hyprland & AGS bar design system
+   ========================================================================== */
+
+/* Internal pages (about:blank, about:home, about:newtab, about:preferences, etc.) */
+@-moz-document url-prefix("about:") {
+  :root {
+    --in-content-page-color: #e8eaef !important;
+    --in-content-page-background: #0e0e11 !important;
+    --color-accent-primary: #C44356 !important;
+    --color-accent-primary-hover: #e04f64 !important;
+    --color-accent-primary-active: #ff5d62 !important;
+    background-color: #0e0e11 !important;
+  }
+}
+
+/* about:newtab and about:home */
+@-moz-document url("about:newtab"), url("about:home") {
+  :root {
+    --newtab-background-color: #0e0e11 !important;
+    --newtab-background-color-secondary: #161620 !important;
+    --newtab-element-hover-color: rgba(196, 67, 86, 0.18) !important;
+    --newtab-text-primary-color: #ffffff !important;
+    --newtab-wordmark-color: #ffffff !important;
+    --newtab-primary-action-background: #C44356 !important;
+  }
+
+  body {
+    background-color: #0e0e11 !important;
+  }
+
+  .icon {
+    color: #C44356 !important;
+  }
+
+  .card-outer:is(:hover, :focus, .active):not(.placeholder) {
+    box-shadow: 0 0 16px rgba(196, 67, 86, 0.30) !important;
+    border-color: rgba(196, 67, 86, 0.45) !important;
+  }
+
+  .card-outer:is(:hover, :focus, .active):not(.placeholder) .card-title {
+    color: #ffa0a0 !important;
+  }
+
+  .search-inner-wrapper {
+    background-color: #161620 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 16px !important;
+  }
+
+  .search-inner-wrapper:focus-within {
+    border-color: #C44356 !important;
+    box-shadow: 0 0 16px rgba(196, 67, 86, 0.35) !important;
+  }
+}
+
+/* about:preferences (Settings) */
+@-moz-document url-prefix("about:preferences") {
+  :root {
+    --zen-colors-tertiary: #0e0e11 !important;
+    --in-content-text-color: #e8eaef !important;
+    --link-color: #C44356 !important;
+    --link-color-hover: #ff5d62 !important;
+    --zen-colors-primary: #161620 !important;
+    --in-content-box-background: #161620 !important;
+    --zen-primary-color: #C44356 !important;
+  }
+
+  groupbox, moz-card {
+    background: #161620 !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 12px !important;
+  }
+
+  button, groupbox menulist {
+    background: #1e1e2a !important;
+    color: #ffffff !important;
+    border-radius: 8px !important;
+  }
+
+  button:hover {
+    background: rgba(196, 67, 86, 0.3) !important;
+    border-color: #C44356 !important;
+  }
+
+  .main-content {
+    background-color: #0e0e11 !important;
+  }
+}
+
+/* Text Selection across ALL web pages */
+::selection {
+  background-color: rgba(196, 67, 86, 0.35) !important;
+  color: #ffffff !important;
+}
