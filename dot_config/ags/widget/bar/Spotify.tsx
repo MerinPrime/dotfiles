@@ -1,12 +1,17 @@
 import { Gdk, Gtk } from "ags/gtk4";
 import { createEffect } from "gnim";
-import { toggleModal } from "../../services/modal";
 import {
 	hasSpotifyTrack,
 	isSpotifyVisible,
 	spotifyStatus,
 	toggleSpotify,
 } from "../../services/spotify";
+import {
+	cancelOpenSpotifyIsland,
+	requestCloseSpotifyIsland,
+	requestOpenSpotifyIsland,
+	toggleSpotifyPin,
+} from "../spotify/SpotifyPopup";
 
 export default function Spotify() {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
@@ -16,11 +21,20 @@ export default function Spotify() {
 		const btn = clickController.get_current_button();
 		if (btn === Gdk.BUTTON_SECONDARY) {
 			if (hasSpotifyTrack()) {
-				toggleModal("spotify");
+				toggleSpotifyPin();
 			}
 		} else {
 			toggleSpotify();
 		}
+	});
+
+	const motion = new Gtk.EventControllerMotion();
+	motion.connect("enter", () => {
+		requestOpenSpotifyIsland(130);
+	});
+	motion.connect("leave", () => {
+		cancelOpenSpotifyIsland();
+		requestCloseSpotifyIsland(260);
 	});
 
 	return (
@@ -30,6 +44,9 @@ export default function Spotify() {
 			halign={Gtk.Align.CENTER}
 			valign={Gtk.Align.CENTER}
 			visible={isSpotifyVisible}
+			onRealize={(self) => {
+				self.add_controller(motion);
+			}}
 		>
 			<button
 				name="custom-spotify"

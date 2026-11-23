@@ -2,9 +2,10 @@ import GLib from "gi://GLib";
 import Pango from "gi://Pango";
 import { Astal, Gdk, Gtk } from "ags/gtk4";
 import app from "ags/gtk4/app";
-import { createEffect, createMemo } from "gnim";
+import { createEffect, createMemo, createState } from "gnim";
 import Backdrop from "../common/Backdrop";
 import {
+	hasSpotifyTrack,
 	seekSpotify,
 	spotifyIsPlaying,
 	spotifyLengthFormatted,
@@ -46,11 +47,89 @@ function hexToRgba(hex: string, alpha: number = 0.65): string {
 	return `rgba(26, 26, 36, ${alpha})`;
 }
 
+let openTimer: any = null;
+let leaveTimer: any = null;
+let windowRef: any = null;
+let isPinned = false;
+const [isRevealed, setIsRevealed] = createState(false);
+
+export function requestOpenSpotifyIsland(delayMs: number = 130) {
+	if (!hasSpotifyTrack()) return;
+	if (leaveTimer) {
+		clearTimeout(leaveTimer);
+		leaveTimer = null;
+	}
+	if (openTimer) clearTimeout(openTimer);
+	openTimer = setTimeout(() => {
+		openTimer = null;
+		if (windowRef) {
+			windowRef.set_visible(true);
+			GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, () => {
+				setIsRevealed(true);
+				return GLib.SOURCE_REMOVE;
+			});
+		}
+	}, delayMs);
+}
+
+export function cancelOpenSpotifyIsland() {
+	if (openTimer) {
+		clearTimeout(openTimer);
+		openTimer = null;
+	}
+}
+
+export function keepSpotifyIslandOpen() {
+	cancelOpenSpotifyIsland();
+	if (leaveTimer) {
+		clearTimeout(leaveTimer);
+		leaveTimer = null;
+	}
+}
+
+export function requestCloseSpotifyIsland(delayMs: number = 260) {
+	if (isPinned) return;
+	cancelOpenSpotifyIsland();
+	if (leaveTimer) clearTimeout(leaveTimer);
+	leaveTimer = setTimeout(() => {
+		leaveTimer = null;
+		if (isPinned) return;
+		setIsRevealed(false);
+		GLib.timeout_add(GLib.PRIORITY_DEFAULT, 320, () => {
+			if (!isRevealed() && windowRef && !isPinned) {
+				windowRef.set_visible(false);
+			}
+			return GLib.SOURCE_REMOVE;
+		});
+	}, delayMs);
+}
+
+export function toggleSpotifyPin() {
+	if (!hasSpotifyTrack()) return;
+	isPinned = !isPinned;
+	if (isPinned) {
+		cancelOpenSpotifyIsland();
+		if (leaveTimer) {
+			clearTimeout(leaveTimer);
+			leaveTimer = null;
+		}
+		if (windowRef) {
+			windowRef.set_visible(true);
+			GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, () => {
+				setIsRevealed(true);
+				return GLib.SOURCE_REMOVE;
+			});
+		}
+	} else {
+		requestCloseSpotifyIsland(0);
+	}
+}
+
 export default function SpotifyPopup() {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
 	const cardProvider = new Gtk.CssProvider();
-	let windowRef: any = null;
 	let progressBarRef: Gtk.ProgressBar | null = null;
+	let cardBoxRef: Gtk.Box | null = null;
 
 	const display = Gdk.Display.get_default();
 	if (display) {
@@ -63,7 +142,7 @@ export default function SpotifyPopup() {
 
 	createEffect(() => {
 		const color = spotifyTrackColor();
-		const bgColor = hexToRgba(spotifyTrackBgColor(), 0.80);
+		const bgColor = hexToRgba(spotifyTrackBgColor(), 0.85);
 		const bgCover = spotifyTrackBgCover();
 		const bgCss = bgCover
 			? `
@@ -120,6 +199,14 @@ export default function SpotifyPopup() {
 		}
 	});
 
+	const cardMotion = new Gtk.EventControllerMotion();
+	cardMotion.connect("enter", () => {
+		keepSpotifyIslandOpen();
+	});
+	cardMotion.connect("leave", () => {
+		requestCloseSpotifyIsland(260);
+	});
+
 	return (
 		<window
 			name="spotify"
@@ -130,7 +217,7 @@ export default function SpotifyPopup() {
 			exclusivity={Astal.Exclusivity.IGNORE}
 			keymode={Astal.Keymode.NONE}
 			anchor={Astal.WindowAnchor.TOP}
-			margin_top={68}
+			margin_top={8}
 			application={app}
 			onRealize={(self: any) => {
 				windowRef = self;
@@ -140,9 +227,11 @@ export default function SpotifyPopup() {
 					Gtk.STYLE_PROVIDER_PRIORITY_USER + 10,
 				);
 				self.connect("notify::visible", () => {
-					const backdrop = app.get_window("spotify-backdrop");
-					if (backdrop && backdrop.visible !== self.visible) {
-						backdrop.set_visible(self.visible);
+					if (self.visible) {
+						setIsRevealed(true);
+					} else {
+						setIsRevealed(false);
+						isPinned = false;
 					}
 				});
 			}}
@@ -150,121 +239,208 @@ export default function SpotifyPopup() {
 			<box
 				name="spotify-card"
 				orientation={Gtk.Orientation.VERTICAL}
-				width_request={360}
 				onRealize={(self: Gtk.Box) => {
+					cardBoxRef = self;
+					self.add_controller(cardMotion);
 					self
 						.get_style_context()
 						.add_provider(cardProvider, Gtk.STYLE_PROVIDER_PRIORITY_USER);
+					createEffect(() => {
+						if (isRevealed()) {
+							self.add_css_class("expanded");
+						} else {
+							self.remove_css_class("expanded");
+						}
+					});
 				}}
 			>
-				<box orientation={Gtk.Orientation.HORIZONTAL} spacing={14}>
+				{/* Compact Island Header */}
+				<box
+					name="island-header"
+					orientation={Gtk.Orientation.HORIZONTAL}
+					valign={Gtk.Align.CENTER}
+					spacing={10}
+					cursor={pointerCursor}
+					onRealize={(self: Gtk.Box) => {
+						const headerClick = new Gtk.GestureClick();
+						headerClick.connect("pressed", () => toggleSpotify());
+						self.add_controller(headerClick);
+					}}
+				>
 					<image
 						file={spotifyTrackCover}
-						pixel_size={96}
-						class="spotify-popup-cover"
+						pixel_size={22}
+						class="island-header-cover"
 						visible={hasCover}
 					/>
-
 					<box
-						name="spotify-fallback-cover"
-						width_request={96}
-						height_request={96}
+						class="island-header-fallback-cover"
+						width_request={22}
+						height_request={22}
 						valign={Gtk.Align.CENTER}
 						halign={Gtk.Align.CENTER}
 						visible={hasNoCover}
 					>
-						<image icon_name="media-optical-audio-symbolic" pixel_size={36} />
+						<image icon_name="media-optical-audio-symbolic" pixel_size={14} />
 					</box>
 
-					<box
-						orientation={Gtk.Orientation.VERTICAL}
-						valign={Gtk.Align.CENTER}
-						spacing={4}
+					<label
+						label={spotifyTrackTitle}
+						class="island-header-title"
 						hexpand={true}
-					>
-						<label
-							label={spotifyTrackTitle}
-							class="spotify-popup-title"
-							halign={Gtk.Align.START}
-							ellipsize={Pango.EllipsizeMode.END}
-							max_width_chars={20}
-						/>
-						<label
-							label={spotifyTrackArtist}
-							class="spotify-popup-artist"
-							halign={Gtk.Align.START}
-							ellipsize={Pango.EllipsizeMode.END}
-							max_width_chars={22}
-						/>
-						<label
-							label={spotifyTrackAlbum}
-							class="spotify-popup-album"
-							halign={Gtk.Align.START}
-							ellipsize={Pango.EllipsizeMode.END}
-							max_width_chars={24}
-							visible={hasAlbum}
-						/>
-					</box>
-				</box>
-
-				<box orientation={Gtk.Orientation.VERTICAL} spacing={4} margin_top={14}>
-					<Gtk.ProgressBar
-						fraction={spotifyProgress}
-						class="spotify-progress"
-						hexpand={true}
-						cursor={pointerCursor}
-						onRealize={(self: Gtk.ProgressBar) => {
-							progressBarRef = self;
-							self.get_style_context().add_provider(cardProvider, 800);
-							self.add_controller(progressClick);
-						}}
+						halign={Gtk.Align.START}
+						ellipsize={Pango.EllipsizeMode.END}
+						max_width_chars={26}
 					/>
 
-					<box orientation={Gtk.Orientation.HORIZONTAL}>
-						<label
-							label={spotifyPositionFormatted}
-							class="spotify-popup-time"
-							halign={Gtk.Align.START}
+					<box class="island-wave-box" valign={Gtk.Align.CENTER} spacing={3}>
+						<box
+							class="wave-pip pip-1"
+							onRealize={(self: Gtk.Box) => {
+								createEffect(() => {
+									if (spotifyIsPlaying()) self.add_css_class("playing");
+									else self.remove_css_class("playing");
+								});
+							}}
 						/>
-						<label
-							label={spotifyLengthFormatted}
-							class="spotify-popup-time"
-							hexpand={true}
-							halign={Gtk.Align.END}
+						<box
+							class="wave-pip pip-2"
+							onRealize={(self: Gtk.Box) => {
+								createEffect(() => {
+									if (spotifyIsPlaying()) self.add_css_class("playing");
+									else self.remove_css_class("playing");
+								});
+							}}
+						/>
+						<box
+							class="wave-pip pip-3"
+							onRealize={(self: Gtk.Box) => {
+								createEffect(() => {
+									if (spotifyIsPlaying()) self.add_css_class("playing");
+									else self.remove_css_class("playing");
+								});
+							}}
 						/>
 					</box>
 				</box>
 
-				<box
-					orientation={Gtk.Orientation.HORIZONTAL}
-					halign={Gtk.Align.CENTER}
-					spacing={36}
-					margin_top={2}
+				{/* Smooth Revealer Body */}
+				<revealer
+					transitionType={Gtk.RevealerTransitionType.SLIDE_DOWN}
+					transitionDuration={300}
+					revealChild={isRevealed}
 				>
-					<button
-						class="spotify-btn"
-						cursor={pointerCursor}
-						onClicked={spotifyPrevious}
-					>
-						<image file={`${ICONS_DIR}/ios-prev.svg`} pixel_size={24} />
-					</button>
+					<box orientation={Gtk.Orientation.VERTICAL} class="island-expanded-body">
+						<box orientation={Gtk.Orientation.HORIZONTAL} spacing={14} margin_top={12}>
+							<image
+								file={spotifyTrackCover}
+								pixel_size={96}
+								class="spotify-popup-cover"
+								visible={hasCover}
+							/>
 
-					<button
-						class="spotify-btn"
-						cursor={pointerCursor}
-						onClicked={toggleSpotify}
-					>
-						<image file={playIconFile} pixel_size={30} />
-					</button>
+							<box
+								name="spotify-fallback-cover"
+								width_request={96}
+								height_request={96}
+								valign={Gtk.Align.CENTER}
+								halign={Gtk.Align.CENTER}
+								visible={hasNoCover}
+							>
+								<image icon_name="media-optical-audio-symbolic" pixel_size={36} />
+							</box>
 
-					<button
-						class="spotify-btn"
-						cursor={pointerCursor}
-						onClicked={spotifyNext}
-					>
-						<image file={`${ICONS_DIR}/ios-next.svg`} pixel_size={24} />
-					</button>
-				</box>
+							<box
+								orientation={Gtk.Orientation.VERTICAL}
+								valign={Gtk.Align.CENTER}
+								spacing={4}
+								hexpand={true}
+							>
+								<label
+									label={spotifyTrackTitle}
+									class="spotify-popup-title"
+									halign={Gtk.Align.START}
+									ellipsize={Pango.EllipsizeMode.END}
+									max_width_chars={20}
+								/>
+								<label
+									label={spotifyTrackArtist}
+									class="spotify-popup-artist"
+									halign={Gtk.Align.START}
+									ellipsize={Pango.EllipsizeMode.END}
+									max_width_chars={22}
+								/>
+								<label
+									label={spotifyTrackAlbum}
+									class="spotify-popup-album"
+									halign={Gtk.Align.START}
+									ellipsize={Pango.EllipsizeMode.END}
+									max_width_chars={24}
+									visible={hasAlbum}
+								/>
+							</box>
+						</box>
+
+						<box orientation={Gtk.Orientation.VERTICAL} spacing={4} margin_top={14}>
+							<Gtk.ProgressBar
+								fraction={spotifyProgress}
+								class="spotify-progress"
+								hexpand={true}
+								cursor={pointerCursor}
+								onRealize={(self: Gtk.ProgressBar) => {
+									progressBarRef = self;
+									self.get_style_context().add_provider(cardProvider, 800);
+									self.add_controller(progressClick);
+								}}
+							/>
+
+							<box orientation={Gtk.Orientation.HORIZONTAL}>
+								<label
+									label={spotifyPositionFormatted}
+									class="spotify-popup-time"
+									halign={Gtk.Align.START}
+								/>
+								<label
+									label={spotifyLengthFormatted}
+									class="spotify-popup-time"
+									hexpand={true}
+									halign={Gtk.Align.END}
+								/>
+							</box>
+						</box>
+
+						<box
+							orientation={Gtk.Orientation.HORIZONTAL}
+							halign={Gtk.Align.CENTER}
+							spacing={36}
+							margin_top={4}
+						>
+							<button
+								class="spotify-btn"
+								cursor={pointerCursor}
+								onClicked={spotifyPrevious}
+							>
+								<image file={`${ICONS_DIR}/ios-prev.svg`} pixel_size={24} />
+							</button>
+
+							<button
+								class="spotify-btn"
+								cursor={pointerCursor}
+								onClicked={toggleSpotify}
+							>
+								<image file={playIconFile} pixel_size={30} />
+							</button>
+
+							<button
+								class="spotify-btn"
+								cursor={pointerCursor}
+								onClicked={spotifyNext}
+							>
+								<image file={`${ICONS_DIR}/ios-next.svg`} pixel_size={24} />
+							</button>
+						</box>
+					</box>
+				</revealer>
 			</box>
 		</window>
 	);
