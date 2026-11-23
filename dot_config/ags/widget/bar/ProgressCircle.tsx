@@ -17,7 +17,7 @@ export default function ProgressCircle({
 	progress,
 	icon,
 	className = "progress-circle",
-	size = 30,
+	size = 34,
 	strokeWidth = 2,
 	color = "#ff3c5c",
 	bgColor = "transparent",
@@ -114,7 +114,7 @@ export default function ProgressCircle({
 				<image
 					$type="overlay"
 					file={icon}
-					pixel_size={12}
+					pixel_size={14}
 					class="progress-circle-icon"
 					valign={Gtk.Align.CENTER}
 					halign={Gtk.Align.CENTER}

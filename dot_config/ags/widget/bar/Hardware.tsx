@@ -117,7 +117,7 @@ function HardwarePill({
 			<ProgressCircle
 				progress={displayLoad}
 				icon={icon}
-				size={30}
+				size={34}
 				strokeWidth={2}
 				color={color}
 				bgColor="transparent"
