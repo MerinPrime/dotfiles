@@ -88,10 +88,9 @@ function HardwarePill({
 		}
 	});
 
-	// Static target numbers: minimum 1%, no spinning numbers
+	// Static target numbers: honest percent, no spinning numbers
 	const statsText = createMemo(() => {
-		const rawPct = Math.round((load() || 0) * 100);
-		const pct = Math.max(1, rawPct);
+		const pct = Math.round((load() || 0) * 100);
 		const t = temp();
 		return `${pct}% ${t}°C`;
 	});
