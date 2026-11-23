@@ -114,7 +114,7 @@ export default function ProgressCircle({
 				<image
 					$type="overlay"
 					file={icon}
-					pixel_size={15}
+					pixel_size={12}
 					class="progress-circle-icon"
 					valign={Gtk.Align.CENTER}
 					halign={Gtk.Align.CENTER}
