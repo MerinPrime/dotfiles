@@ -1,11 +1,13 @@
-@use "variables" as *;
-
 window.WallpaperBackground {
 	background-color: transparent;
 	background: transparent;
-}
 
-window.DesktopBlur {
-	background-color: transparent;
-	background: transparent;
+	.wallpaper-full-layer {
+		opacity: 0;
+		transition: opacity 250ms ease;
+
+		&.visible {
+			opacity: 1;
+		}
+	}
 }

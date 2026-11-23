@@ -241,14 +241,6 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    name = "ags-desktop-blur-rule",
-    no_anim = true,
-    blur = true,
-    ignore_alpha = 0.05,
-    match = { namespace = "ags-desktop-blur" }
-})
-
-hl.layer_rule({
     name = "ags-controlcenter-rule",
     blur = true,
     ignore_alpha = 0.2,

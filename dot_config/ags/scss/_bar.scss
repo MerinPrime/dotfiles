@@ -132,6 +132,14 @@ centerbox {
         color: $accent-urgent;
       }
     }
+
+    &.special-ws {
+      margin-right: 3px;
+
+      label {
+        font-size: 12px;
+      }
+    }
   }
 }
 

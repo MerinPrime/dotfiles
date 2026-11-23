@@ -6,7 +6,7 @@ hl.config({
     decoration = {
         active_opacity = 1.0,
         rounding = 24,
-        dim_special = 0.6,
+        dim_special = 0.3,
 
         blur = {
             enabled = true,
@@ -17,7 +17,6 @@ hl.config({
             xray = false,
             new_optimizations = true,
             popups = false,
-            special = true,
         },
 
         shadow = {
