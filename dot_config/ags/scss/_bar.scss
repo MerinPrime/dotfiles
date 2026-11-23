@@ -38,6 +38,23 @@ centerbox {
   }
 }
 
+.spotify-bars-container {
+  margin-left: 8px;
+
+  .spotify-bar-pip {
+    min-width: 2px;
+    min-height: 3px;
+    border-radius: 99px;
+    background-color: #C44356;
+    opacity: 0.35;
+    transition: min-height 70ms linear, opacity 180ms ease;
+
+    &.playing {
+      opacity: 0.95;
+    }
+  }
+}
+
 #temperature {
   color: rgba($text-main, 0.45);
   font-family: $font-family;

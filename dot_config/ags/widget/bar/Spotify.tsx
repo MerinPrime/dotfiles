@@ -4,12 +4,17 @@ import { toggleModal } from "../../services/modal";
 import {
 	hasSpotifyTrack,
 	isSpotifyVisible,
+	spotifyIsPlaying,
 	spotifyStatus,
 	toggleSpotify,
 } from "../../services/spotify";
+import { initCavaService } from "../../services/cava";
 
 export default function Spotify() {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
+
+	// Initialize cava audio visualizer
+	initCavaService();
 
 	const clickController = new Gtk.GestureClick({ button: 0 });
 	clickController.connect("pressed", (_gesture, _n) => {
@@ -45,7 +50,32 @@ export default function Spotify() {
 					});
 				}}
 			>
-				<label label={spotifyStatus} />
+				<box orientation={Gtk.Orientation.HORIZONTAL} valign={Gtk.Align.CENTER}>
+					<label label={spotifyStatus} />
+					<box
+						class="spotify-bars-container"
+						valign={Gtk.Align.CENTER}
+						spacing={2}
+						visible={hasSpotifyTrack}
+					>
+						{[0, 1, 2, 3, 4].map((i) => (
+							<box
+								name={`cava-bar-${i}`}
+								class="spotify-bar-pip"
+								valign={Gtk.Align.CENTER}
+								onRealize={(self: Gtk.Box) => {
+									createEffect(() => {
+										if (spotifyIsPlaying()) {
+											self.add_css_class("playing");
+										} else {
+											self.remove_css_class("playing");
+										}
+									});
+								}}
+							/>
+						))}
+					</box>
+				</box>
 			</button>
 		</box>
 	);
