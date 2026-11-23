@@ -20,21 +20,20 @@ export default function Spotify() {
 	clickController.connect("pressed", (_gesture, _n) => {
 		const btn = clickController.get_current_button();
 		if (btn === Gdk.BUTTON_SECONDARY) {
-			if (hasSpotifyTrack()) {
-				toggleSpotifyPin();
-			}
+			toggleSpotifyPin();
 		} else {
 			toggleSpotify();
 		}
 	});
 
 	const motion = new Gtk.EventControllerMotion();
+	motion.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
 	motion.connect("enter", () => {
-		requestOpenSpotifyIsland(130);
+		requestOpenSpotifyIsland(60);
 	});
 	motion.connect("leave", () => {
 		cancelOpenSpotifyIsland();
-		requestCloseSpotifyIsland(260);
+		requestCloseSpotifyIsland(300);
 	});
 
 	return (
@@ -44,15 +43,29 @@ export default function Spotify() {
 			halign={Gtk.Align.CENTER}
 			valign={Gtk.Align.CENTER}
 			visible={isSpotifyVisible}
-			onRealize={(self) => {
+			can_target={true}
+			onRealize={(self: Gtk.Box) => {
 				self.add_controller(motion);
 			}}
 		>
 			<button
 				name="custom-spotify"
 				cursor={pointerCursor}
-				onRealize={(self) => {
+				can_target={true}
+				onRealize={(self: Gtk.Button) => {
 					self.add_controller(clickController);
+
+					const btnMotion = new Gtk.EventControllerMotion();
+					btnMotion.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
+					btnMotion.connect("enter", () => {
+						requestOpenSpotifyIsland(60);
+					});
+					btnMotion.connect("leave", () => {
+						cancelOpenSpotifyIsland();
+						requestCloseSpotifyIsland(300);
+					});
+					self.add_controller(btnMotion);
+
 					createEffect(() => {
 						if (hasSpotifyTrack()) {
 							self.remove_css_class("placeholder");

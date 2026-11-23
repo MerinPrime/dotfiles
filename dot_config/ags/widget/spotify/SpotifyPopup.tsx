@@ -53,8 +53,18 @@ let windowRef: any = null;
 let isPinned = false;
 const [isRevealed, setIsRevealed] = createState(false);
 
-export function requestOpenSpotifyIsland(delayMs: number = 130) {
-	if (!hasSpotifyTrack()) return;
+function getSpotifyWindow(): any {
+	if (windowRef) return windowRef;
+	try {
+		windowRef = app.get_window("spotify");
+	} catch {}
+	return windowRef;
+}
+
+export function requestOpenSpotifyIsland(delayMs: number = 80) {
+	const hasTrack = hasSpotifyTrack() || spotifyTrackTitle().trim().length > 0;
+	if (!hasTrack) return;
+
 	if (leaveTimer) {
 		clearTimeout(leaveTimer);
 		leaveTimer = null;
@@ -62,8 +72,9 @@ export function requestOpenSpotifyIsland(delayMs: number = 130) {
 	if (openTimer) clearTimeout(openTimer);
 	openTimer = setTimeout(() => {
 		openTimer = null;
-		if (windowRef) {
-			windowRef.set_visible(true);
+		const win = getSpotifyWindow();
+		if (win) {
+			win.set_visible(true);
 			GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, () => {
 				setIsRevealed(true);
 				return GLib.SOURCE_REMOVE;
@@ -87,7 +98,7 @@ export function keepSpotifyIslandOpen() {
 	}
 }
 
-export function requestCloseSpotifyIsland(delayMs: number = 260) {
+export function requestCloseSpotifyIsland(delayMs: number = 300) {
 	if (isPinned) return;
 	cancelOpenSpotifyIsland();
 	if (leaveTimer) clearTimeout(leaveTimer);
@@ -96,8 +107,9 @@ export function requestCloseSpotifyIsland(delayMs: number = 260) {
 		if (isPinned) return;
 		setIsRevealed(false);
 		GLib.timeout_add(GLib.PRIORITY_DEFAULT, 320, () => {
-			if (!isRevealed() && windowRef && !isPinned) {
-				windowRef.set_visible(false);
+			if (!isRevealed() && !isPinned) {
+				const win = getSpotifyWindow();
+				if (win) win.set_visible(false);
 			}
 			return GLib.SOURCE_REMOVE;
 		});
@@ -105,7 +117,8 @@ export function requestCloseSpotifyIsland(delayMs: number = 260) {
 }
 
 export function toggleSpotifyPin() {
-	if (!hasSpotifyTrack()) return;
+	const hasTrack = hasSpotifyTrack() || spotifyTrackTitle().trim().length > 0;
+	if (!hasTrack) return;
 	isPinned = !isPinned;
 	if (isPinned) {
 		cancelOpenSpotifyIsland();
@@ -113,8 +126,9 @@ export function toggleSpotifyPin() {
 			clearTimeout(leaveTimer);
 			leaveTimer = null;
 		}
-		if (windowRef) {
-			windowRef.set_visible(true);
+		const win = getSpotifyWindow();
+		if (win) {
+			win.set_visible(true);
 			GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, () => {
 				setIsRevealed(true);
 				return GLib.SOURCE_REMOVE;
@@ -200,14 +214,18 @@ export default function SpotifyPopup() {
 	});
 
 	const cardMotion = new Gtk.EventControllerMotion();
+	cardMotion.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
 	cardMotion.connect("enter", () => {
 		keepSpotifyIslandOpen();
 	});
+	cardMotion.connect("motion", () => {
+		keepSpotifyIslandOpen();
+	});
 	cardMotion.connect("leave", () => {
-		requestCloseSpotifyIsland(260);
+		requestCloseSpotifyIsland(300);
 	});
 
-	return (
+	const win = (
 		<window
 			name="spotify"
 			namespace="ags-spotify"
@@ -219,6 +237,7 @@ export default function SpotifyPopup() {
 			anchor={Astal.WindowAnchor.TOP}
 			margin_top={8}
 			application={app}
+			can_target={true}
 			onRealize={(self: any) => {
 				windowRef = self;
 				Gtk.StyleContext.add_provider_for_display(
@@ -239,6 +258,7 @@ export default function SpotifyPopup() {
 			<box
 				name="spotify-card"
 				orientation={Gtk.Orientation.VERTICAL}
+				can_target={true}
 				onRealize={(self: Gtk.Box) => {
 					cardBoxRef = self;
 					self.add_controller(cardMotion);
@@ -261,6 +281,7 @@ export default function SpotifyPopup() {
 					valign={Gtk.Align.CENTER}
 					spacing={10}
 					cursor={pointerCursor}
+					can_target={true}
 					onRealize={(self: Gtk.Box) => {
 						const headerClick = new Gtk.GestureClick();
 						headerClick.connect("pressed", () => toggleSpotify());
@@ -330,7 +351,7 @@ export default function SpotifyPopup() {
 					transitionDuration={300}
 					revealChild={isRevealed}
 				>
-					<box orientation={Gtk.Orientation.VERTICAL} class="island-expanded-body">
+					<box orientation={Gtk.Orientation.VERTICAL} class="island-expanded-body" can_target={true}>
 						<box orientation={Gtk.Orientation.HORIZONTAL} spacing={14} margin_top={12}>
 							<image
 								file={spotifyTrackCover}
@@ -444,4 +465,7 @@ export default function SpotifyPopup() {
 			</box>
 		</window>
 	);
+
+	windowRef = win;
+	return win;
 }
