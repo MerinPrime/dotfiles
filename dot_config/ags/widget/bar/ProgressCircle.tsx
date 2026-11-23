@@ -87,15 +87,17 @@ export default function ProgressCircle({
 							cr.stroke();
 						}
 
-						// 2. Draw progress arc
-						if (showArc() && currentVal > 0.005) {
+						// 2. Draw progress arc (with minimum ~1.8% pip so it never disappears on 0% load)
+						const minPip = 0.018;
+						const effectiveVal = Math.max(minPip, currentVal);
+						if (showArc() && effectiveVal > 0) {
 							cr.setLineWidth(strokeWidth);
 							cr.setSourceRGBA(fgR, fgG, fgB, fgA);
 							try {
 								cr.setLineCap(Cairo.LineCap.ROUND);
 							} catch {}
 							const startAngle = -Math.PI / 2;
-							const endAngle = startAngle + currentVal * 2 * Math.PI;
+							const endAngle = startAngle + effectiveVal * 2 * Math.PI;
 							cr.arc(cx, cy, radius, startAngle, endAngle);
 							cr.stroke();
 						}

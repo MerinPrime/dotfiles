@@ -88,9 +88,10 @@ function HardwarePill({
 		}
 	});
 
-	// Static target numbers: percentages do NOT animate / spin when displayed
+	// Static target numbers: minimum 1%, no spinning numbers
 	const statsText = createMemo(() => {
-		const pct = Math.round((load() || 0) * 100);
+		const rawPct = Math.round((load() || 0) * 100);
+		const pct = Math.max(1, rawPct);
 		const t = temp();
 		return `${pct}% ${t}°C`;
 	});
