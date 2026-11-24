@@ -1,6 +1,7 @@
 import { execAsync } from "ags/process"
 import { createMemo, createState } from "gnim"
 import Playerctl from "gi://Playerctl?version=2.0"
+import GLib from "gi://GLib"
 
 const DEFAULT_COLOR = "#ffa0a0"
 const DEFAULT_BG_COLOR = "#1a1a24"
@@ -21,8 +22,8 @@ let currentArtUrl = ""
 let colorReqId = 0
 let coverToggle = false
 
-const PREFIX_PLAYING = "    "
-const PREFIX_PAUSED = "    "
+const ICON_PLAYING = ""
+const ICON_PAUSED = ""
 
 function isAdvertisement(player: any): boolean {
   try {
@@ -47,17 +48,25 @@ function formatSpotifyText(player: any): string {
     if (status === Playerctl.PlaybackStatus.STOPPED) return ""
 
     const playing = status === Playerctl.PlaybackStatus.PLAYING
-    const icon = playing ? PREFIX_PLAYING : PREFIX_PAUSED
+    const icon = playing ? ICON_PLAYING : ICON_PAUSED
+    const iconSpan = `<span color="#C44356">${icon}</span>    `
 
     if (isAdvertisement(player)) {
-      return `${icon}Spotify`
+      return `${iconSpan}<span color="#A86B77" weight="500">Spotify Ad</span>`
     }
 
     const artist = (player.get_artist() || "").trim()
     const title = (player.get_title() || "").trim()
 
-    if (artist && title) return `${icon}${artist} - ${title}`
-    return title ? `${icon}${title}` : artist ? `${icon}${artist}` : `${icon}Spotify`
+    const escTitle = GLib.markup_escape_text(title, -1)
+    const escArtist = GLib.markup_escape_text(artist, -1)
+
+    if (artist && title) {
+      return `${iconSpan}<span color="#A86B77" weight="400">${escArtist}</span><span color="#585b70"> — </span><span color="#E8EAEF" weight="600">${escTitle}</span>`
+    }
+    if (title) return `${iconSpan}<span color="#E8EAEF" weight="600">${escTitle}</span>`
+    if (artist) return `${iconSpan}<span color="#A86B77" weight="400">${escArtist}</span>`
+    return `${iconSpan}<span color="#E8EAEF" weight="600">Spotify</span>`
   } catch {
     return ""
   }
@@ -317,11 +326,11 @@ function formatTime(totalSec: number): string {
 
 export function toggleSpotify(): void {
   const current = spotifyText()
-  if (current.startsWith(PREFIX_PLAYING)) {
-    setSpotifyText(PREFIX_PAUSED + current.slice(PREFIX_PLAYING.length))
+  if (current.includes(ICON_PLAYING)) {
+    setSpotifyText(current.replace(ICON_PLAYING, ICON_PAUSED))
     setIsPlaying(false)
-  } else if (current.startsWith(PREFIX_PAUSED)) {
-    setSpotifyText(PREFIX_PLAYING + current.slice(PREFIX_PAUSED.length))
+  } else if (current.includes(ICON_PAUSED)) {
+    setSpotifyText(current.replace(ICON_PAUSED, ICON_PLAYING))
     setIsPlaying(true)
   }
 
@@ -394,7 +403,7 @@ export const spotifyDisplayText = createMemo(() => {
   if (text && text.trim().length > 0) {
     return text
   }
-  return PLACEHOLDERS[placeholderIdx()]
+  return `<span color="#6c7086" weight="400">${GLib.markup_escape_text(PLACEHOLDERS[placeholderIdx()], -1)}</span>`
 })
 
 export const spotifyStatus = spotifyDisplayText

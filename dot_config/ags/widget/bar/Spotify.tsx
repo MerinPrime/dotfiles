@@ -94,6 +94,7 @@ export default function Spotify() {
 					</box>
 					<label
 						$type="overlay"
+						useMarkup={true}
 						label={spotifyStatus}
 						valign={Gtk.Align.CENTER}
 						halign={Gtk.Align.CENTER}
