@@ -95,8 +95,8 @@ centerbox {
     }
 
     .progress-circle-icon {
-      font-family: "JetBrainsMono Nerd Font", monospace;
-      font-size: 11.5px;
+      font-family: $font-mono;
+      font-size: 13px;
       color: $text-main;
       margin: 0;
       padding: 0;
@@ -177,11 +177,9 @@ centerbox {
         }
       }
 
-      .special-ws-label,
       label {
-        font-family: "Noto Sans CJK JP", "Sarasa UI J", sans-serif;
-        font-size: 10.5px;
-        font-weight: 700;
+        font-family: $font-mono;
+        font-size: 12px;
       }
     }
   }

@@ -308,7 +308,6 @@ export default function Workspaces() {
 				onClicked={toggleMessagingSpecial}
 			>
 				<label
-					class="special-ws-label"
 					label="話"
 					halign={Gtk.Align.CENTER}
 					valign={Gtk.Align.CENTER}

@@ -10,7 +10,6 @@ interface HardwarePillProps {
 	name: () => string;
 	icon: string;
 	color: string;
-	bgColor?: string;
 	className: string;
 }
 
@@ -20,7 +19,6 @@ function HardwarePill({
 	name,
 	icon,
 	color,
-	bgColor = "rgba(255, 255, 255, 0.08)",
 	className,
 }: HardwarePillProps) {
 	const [hovered, setHovered] = createState(false);
@@ -122,7 +120,7 @@ function HardwarePill({
 				size={34}
 				strokeWidth={2}
 				color={color}
-				bgColor={bgColor}
+				bgColor="transparent"
 				className={`${className}-circle`}
 			/>
 			<revealer
@@ -166,18 +164,16 @@ export default function Hardware() {
 				load={cpuLoad}
 				temp={cpuTemp}
 				name={cpuName}
-				icon=""
-				color="#C44356"
-				bgColor="rgba(255, 255, 255, 0.08)"
+				icon={`${ICONS_DIR}/cpu.svg`}
+				color="#b8354c"
 				className="cpu"
 			/>
 			<HardwarePill
 				load={gpuLoad}
 				temp={gpuTemp}
 				name={gpuName}
-				icon={"\u{F08AE}"}
-				color="#8C4656"
-				bgColor="rgba(255, 255, 255, 0.08)"
+				icon={`${ICONS_DIR}/gpu.svg`}
+				color="#34825d"
 				className="gpu"
 			/>
 		</box>
