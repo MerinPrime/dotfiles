@@ -75,7 +75,7 @@ centerbox {
   font-family: $font-ui;
   font-size: 13px;
   font-weight: 500;
-  padding: 0 16px;
+  padding: 0 8px;
   min-height: 34px;
   color: $spotify-color;
   transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
@@ -87,6 +87,29 @@ centerbox {
 
   &.placeholder {
     color: $spotify-color;
+    padding: 0 16px;
+  }
+
+  .spotify-monolith-btn {
+    all: unset;
+    padding: 4px 6px;
+    border-radius: 8px;
+    opacity: 0.85;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+
+    &:hover {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    &:active {
+      transform: scale(0.92);
+    }
+  }
+
+  .spotify-monolith-text-btn {
+    all: unset;
+    padding: 0 4px;
   }
 
   label {
@@ -97,6 +120,7 @@ centerbox {
 .spotify-bars-container {
   min-height: 20px;
   margin: 0;
+  margin-bottom: 3px;
   padding: 0;
 
   .spotify-bar-pip {

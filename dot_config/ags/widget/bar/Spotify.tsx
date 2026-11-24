@@ -1,5 +1,6 @@
 import { Gdk, Gtk } from "ags/gtk4";
 import { createEffect } from "gnim";
+import Cairo from "gi://cairo?version=1.0";
 import { toggleModal } from "../../services/modal";
 import {
 	hasSpotifyTrack,
@@ -16,7 +17,6 @@ import {
 	spotifyHeartIconFile,
 	toggleSpotifyLike,
 } from "../../services/spotifyLike";
-import ProgressCircle from "./ProgressCircle";
 
 export default function Spotify() {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
@@ -37,19 +37,9 @@ export default function Spotify() {
 		}
 	}
 
-	const clickControllerPill = new Gtk.GestureClick({ button: 0 });
-	clickControllerPill.connect("pressed", () => {
-		handleAction(clickControllerPill.get_current_button());
-	});
-
-	const clickControllerCircle = new Gtk.GestureClick({ button: 0 });
-	clickControllerCircle.connect("pressed", () => {
-		handleAction(clickControllerCircle.get_current_button());
-	});
-
-	const clickControllerHeart = new Gtk.GestureClick({ button: 0 });
-	clickControllerHeart.connect("pressed", () => {
-		toggleSpotifyLike();
+	const clickControllerText = new Gtk.GestureClick({ button: 0 });
+	clickControllerText.connect("pressed", () => {
+		handleAction(clickControllerText.get_current_button());
 	});
 
 	let labelWidget: Gtk.Label;
@@ -57,49 +47,45 @@ export default function Spotify() {
 	return (
 		<box
 			$type="center"
-			name="center"
-			class="spotify-pill-group"
-			spacing={6}
+			name="custom-spotify"
+			class="spotify-monolith"
 			halign={Gtk.Align.CENTER}
 			valign={Gtk.Align.CENTER}
 			visible={isSpotifyVisible}
+			onRealize={(self: Gtk.Box) => {
+				createEffect(() => {
+					if (hasSpotifyTrack()) {
+						self.remove_css_class("placeholder");
+					} else {
+						self.add_css_class("placeholder");
+					}
+				});
+			}}
 		>
+			{/* Left Play/Pause button */}
 			<button
-				class="spotify-circle-btn"
+				class="spotify-monolith-btn spotify-play-btn"
 				cursor={pointerCursor}
 				valign={Gtk.Align.CENTER}
 				visible={hasSpotifyTrack}
-				onRealize={(self) => {
-					self.add_controller(clickControllerCircle);
-				}}
+				onClicked={() => toggleSpotify()}
 			>
-				<ProgressCircle
-					progress={spotifySmoothProgress}
-					icon={spotifyIconFile}
-					size={34}
-					iconSize={16}
-					strokeWidth={2}
-					color="rgba(196, 67, 86, 0.48)"
-					bgColor="transparent"
-					minPip={0}
-					className="spotify"
+				<image
+					file={spotifyIconFile}
+					pixel_size={16}
+					valign={Gtk.Align.CENTER}
+					halign={Gtk.Align.CENTER}
 				/>
 			</button>
 
+			{/* Center content: Text, CAVA equalizer bars & bottom progress line */}
 			<button
-				name="custom-spotify"
+				class="spotify-monolith-text-btn"
 				cursor={pointerCursor}
 				valign={Gtk.Align.FILL}
 				vexpand={true}
 				onRealize={(self) => {
-					self.add_controller(clickControllerPill);
-					createEffect(() => {
-						if (hasSpotifyTrack()) {
-							self.remove_css_class("placeholder");
-						} else {
-							self.add_css_class("placeholder");
-						}
-					});
+					self.add_controller(clickControllerText);
 				}}
 			>
 				<overlay
@@ -114,6 +100,7 @@ export default function Spotify() {
 						}
 					}}
 				>
+					{/* Layer 1: CAVA bars bouncing from bottom */}
 					<box
 						class="spotify-bars-container"
 						valign={Gtk.Align.END}
@@ -140,6 +127,48 @@ export default function Spotify() {
 							/>
 						))}
 					</box>
+
+					{/* Layer 2: Cairo Smooth Progress Line along bottom */}
+					<drawingarea
+						$type="overlay"
+						valign={Gtk.Align.END}
+						halign={Gtk.Align.FILL}
+						hexpand={true}
+						contentHeight={3}
+						visible={hasSpotifyTrack}
+						onRealize={(self: Gtk.DrawingArea) => {
+							self.set_draw_func((_area, cr: any, w, h) => {
+								const prog = Math.max(0, Math.min(1, spotifySmoothProgress() || 0));
+								const lineY = h - 1.5;
+								const barH = 2.0;
+
+								// Faint background trough
+								cr.setLineWidth(barH);
+								try {
+									cr.setLineCap(Cairo.LineCap.ROUND);
+								} catch {}
+								cr.setSourceRGBA(1.0, 1.0, 1.0, 0.08);
+								cr.moveTo(2, lineY);
+								cr.lineTo(w - 2, lineY);
+								cr.stroke();
+
+								// Active progress in cava crimson
+								if (prog > 0.005) {
+									cr.setSourceRGBA(196 / 255, 67 / 255, 86 / 255, 0.85);
+									cr.moveTo(2, lineY);
+									cr.lineTo(2 + (w - 4) * prog, lineY);
+									cr.stroke();
+								}
+							});
+
+							createEffect(() => {
+								spotifySmoothProgress();
+								self.queue_draw();
+							});
+						}}
+					/>
+
+					{/* Layer 3: Track Title / Placeholder */}
 					<label
 						$type="overlay"
 						label={spotifyStatus}
@@ -158,19 +187,17 @@ export default function Spotify() {
 				</overlay>
 			</button>
 
+			{/* Right Heart (Like) button */}
 			<button
-				class="spotify-circle-btn spotify-heart-btn"
+				class="spotify-monolith-btn spotify-heart-btn"
 				cursor={pointerCursor}
 				valign={Gtk.Align.CENTER}
 				visible={hasSpotifyTrack}
-				onRealize={(self) => {
-					self.add_controller(clickControllerHeart);
-				}}
+				onClicked={() => toggleSpotifyLike()}
 			>
 				<image
 					file={spotifyHeartIconFile}
 					pixel_size={16}
-					class="spotify-circle-icon"
 					valign={Gtk.Align.CENTER}
 					halign={Gtk.Align.CENTER}
 				/>
