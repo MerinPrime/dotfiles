@@ -4,7 +4,7 @@ import { toggleModal } from "../../services/modal";
 import {
 	hasSpotifyTrack,
 	isSpotifyVisible,
-	spotifyIcon,
+	spotifyIconFile,
 	spotifyIsPlaying,
 	spotifyStatus,
 	toggleSpotify,
@@ -57,9 +57,10 @@ export default function Spotify() {
 					self.add_controller(clickControllerCircle);
 				}}
 			>
-				<label
+				<image
+					file={spotifyIconFile}
+					pixel_size={14}
 					class="spotify-circle-icon"
-					label={spotifyIcon}
 					valign={Gtk.Align.CENTER}
 					halign={Gtk.Align.CENTER}
 				/>

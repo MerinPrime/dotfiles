@@ -1,6 +1,7 @@
 import { execAsync } from "ags/process"
 import { createMemo, createState } from "gnim"
 import Playerctl from "gi://Playerctl?version=2.0"
+import GLib from "gi://GLib"
 
 const DEFAULT_COLOR = "#ffa0a0"
 const DEFAULT_BG_COLOR = "#1a1a24"
@@ -24,7 +25,12 @@ let coverToggle = false
 const ICON_PLAYING = ""
 const ICON_PAUSED = ""
 
+const ICONS_DIR = `${GLib.get_home_dir()}/.config/ags/assets/icons`
+
 export const spotifyIcon = createMemo(() => isPlaying() ? ICON_PLAYING : ICON_PAUSED)
+export const spotifyIconFile = createMemo(() =>
+  isPlaying() ? `${ICONS_DIR}/spotify.svg` : `${ICONS_DIR}/spotify-pause.svg`
+)
 
 function isAdvertisement(player: any): boolean {
   try {
