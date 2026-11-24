@@ -239,7 +239,7 @@ export default function BaseLauncher<T>({
 						scroller.setScrollWindow(self);
 					}}
 				>
-					<box orientation={Gtk.Orientation.VERTICAL}>
+					<box orientation={Gtk.Orientation.VERTICAL} hexpand={true}>
 						<box
 							orientation={Gtk.Orientation.VERTICAL}
 							valign={Gtk.Align.CENTER}
@@ -260,6 +260,7 @@ export default function BaseLauncher<T>({
 							orientation={Gtk.Orientation.VERTICAL}
 							spacing={5}
 							visible={hasItems}
+							hexpand={true}
 							onRealize={(self) => {
 								scroller.setListContainer(self);
 							}}
@@ -285,6 +286,7 @@ export default function BaseLauncher<T>({
 											class={entryClass}
 											cursor={pointerCursor}
 											height_request={60}
+											hexpand={true}
 											onClicked={() => handleLaunch(item)}
 											onRealize={(btn: Gtk.Button) => {
 												const motion = new Gtk.EventControllerMotion();
@@ -292,12 +294,13 @@ export default function BaseLauncher<T>({
 												btn.add_controller(motion);
 											}}
 										>
-											<box valign={Gtk.Align.CENTER}>
+											<box valign={Gtk.Align.CENTER} hexpand={true}>
 												<label
 													class="app-title"
 													label={label}
 													halign={Gtk.Align.START}
 													hexpand={true}
+													xalign={0}
 													ellipsize={Pango.EllipsizeMode.END}
 												/>
 											</box>

@@ -29,6 +29,7 @@ export default function AppItem({
 			class={entryClass}
 			cursor={pointerCursor}
 			height_request={60}
+			hexpand={true}
 			onClicked={() => onLaunch(item)}
 			onRealize={(btn: Gtk.Button) => {
 				const motion = new Gtk.EventControllerMotion();
@@ -36,7 +37,11 @@ export default function AppItem({
 				btn.add_controller(motion);
 			}}
 		>
-			<box spacing={item.icon ? 16 : 0} valign={Gtk.Align.CENTER}>
+			<box
+				spacing={item.icon ? 16 : 0}
+				valign={Gtk.Align.CENTER}
+				hexpand={true}
+			>
 				{item.icon ? <image icon_name={item.icon} pixel_size={36} /> : null}
 				<box
 					orientation={Gtk.Orientation.VERTICAL}
@@ -48,6 +53,8 @@ export default function AppItem({
 						class="app-title"
 						label={item.name}
 						halign={Gtk.Align.START}
+						hexpand={true}
+						xalign={0}
 						ellipsize={Pango.EllipsizeMode.END}
 					/>
 					{item.description ? (
@@ -55,6 +62,8 @@ export default function AppItem({
 							class="app-desc"
 							label={item.description}
 							halign={Gtk.Align.START}
+							hexpand={true}
+							xalign={0}
 							ellipsize={Pango.EllipsizeMode.END}
 						/>
 					) : null}
