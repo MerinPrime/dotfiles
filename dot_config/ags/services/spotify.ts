@@ -16,11 +16,43 @@ const [trackBgColor, setTrackBgColor] = createState(DEFAULT_BG_COLOR)
 const [isPlaying, setIsPlaying] = createState(false)
 const [trackPositionSec, setTrackPositionSec] = createState(0)
 const [trackLengthSec, setTrackLengthSec] = createState(0)
+const [smoothProgress, setSmoothProgress] = createState(0)
 
 let spotifyPlayer: any = null
 let currentArtUrl = ""
 let colorReqId = 0
 let coverToggle = false
+let lastSyncPos = 0
+let lastSyncTime = Date.now()
+let smoothAnimId: any = null
+
+function stopSmoothProgress() {
+  if (smoothAnimId) {
+    GLib.source_remove(smoothAnimId)
+    smoothAnimId = null
+  }
+}
+
+function startSmoothProgress() {
+  if (smoothAnimId) return
+  smoothAnimId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 30, () => {
+    if (!isPlaying()) {
+      smoothAnimId = null
+      return GLib.SOURCE_REMOVE
+    }
+    const len = trackLengthSec()
+    if (len <= 0) {
+      setSmoothProgress(0)
+      smoothAnimId = null
+      return GLib.SOURCE_REMOVE
+    }
+    const elapsed = (Date.now() - lastSyncTime) / 1000
+    const estPos = lastSyncPos + elapsed
+    const frac = Math.min(1, Math.max(0, estPos / len))
+    setSmoothProgress(frac)
+    return GLib.SOURCE_CONTINUE
+  })
+}
 
 const ICON_PLAYING = ""
 const ICON_PAUSED = ""
@@ -93,7 +125,8 @@ async function updateTrackDetails(player: any): Promise<void> {
 
     const lenStr = player.print_metadata_prop("mpris:length") || "0"
     const lenUsec = parseInt(lenStr, 10)
-    setTrackLengthSec(isNaN(lenUsec) || lenUsec <= 0 ? 0 : Math.floor(lenUsec / 1_000_000))
+    const lenSec = isNaN(lenUsec) || lenUsec <= 0 ? 0 : lenUsec / 1_000_000
+    setTrackLengthSec(lenSec)
 
     const artUrl = player.print_metadata_prop("mpris:artUrl") || ""
     if (!artUrl) {
@@ -235,7 +268,17 @@ function updatePlaybackPosition(player: any): void {
   try {
     const posUsec = player.get_position()
     if (typeof posUsec === "number" && posUsec >= 0) {
-      setTrackPositionSec(Math.floor(posUsec / 1_000_000))
+      const posSec = posUsec / 1_000_000
+      setTrackPositionSec(posSec)
+      lastSyncPos = posSec
+      lastSyncTime = Date.now()
+      const len = trackLengthSec()
+      if (len > 0) {
+        setSmoothProgress(Math.min(1, Math.max(0, posSec / len)))
+      }
+      if (isPlaying()) {
+        startSmoothProgress()
+      }
     }
   } catch {}
 }
@@ -249,7 +292,14 @@ function connectSpotify() {
 
     p.connect("playback-status", () => {
       setSpotifyText(formatSpotifyText(p))
-      setIsPlaying(p.playback_status === Playerctl.PlaybackStatus.PLAYING)
+      const playing = p.playback_status === Playerctl.PlaybackStatus.PLAYING
+      setIsPlaying(playing)
+      if (playing) {
+        lastSyncTime = Date.now()
+        startSmoothProgress()
+      } else {
+        stopSmoothProgress()
+      }
     })
     p.connect("metadata", () => {
       setSpotifyText(formatSpotifyText(p))
@@ -269,6 +319,8 @@ function connectSpotify() {
       setIsPlaying(false)
       setTrackPositionSec(0)
       setTrackLengthSec(0)
+      setSmoothProgress(0)
+      stopSmoothProgress()
     })
 
     spotifyPlayer = p
@@ -301,6 +353,8 @@ setInterval(() => {
         setIsPlaying(false)
         setTrackPositionSec(0)
         setTrackLengthSec(0)
+        setSmoothProgress(0)
+        stopSmoothProgress()
       } else {
         updatePlaybackPosition(spotifyPlayer)
       }
@@ -309,19 +363,29 @@ setInterval(() => {
       currentArtUrl = ""
       setSpotifyText("")
       setIsPlaying(false)
+      setSmoothProgress(0)
+      stopSmoothProgress()
     }
   }
 }, 500)
 
 function formatTime(totalSec: number): string {
-  if (totalSec <= 0) return "0:00"
-  const m = Math.floor(totalSec / 60)
-  const s = totalSec % 60
+  const rounded = Math.floor(totalSec)
+  if (rounded <= 0) return "0:00"
+  const m = Math.floor(rounded / 60)
+  const s = rounded % 60
   return `${m}:${s < 10 ? "0" : ""}${s}`
 }
 
 export function toggleSpotify(): void {
-  setIsPlaying(!isPlaying())
+  const nextPlaying = !isPlaying()
+  setIsPlaying(nextPlaying)
+  if (nextPlaying) {
+    lastSyncTime = Date.now()
+    startSmoothProgress()
+  } else {
+    stopSmoothProgress()
+  }
 
   if (spotifyPlayer) {
     try {
@@ -361,17 +425,23 @@ export function spotifyPrevious(): void {
 export function seekSpotify(fraction: number): void {
   const len = trackLengthSec()
   if (len <= 0) return
-  const targetSec = Math.floor(Math.max(0, Math.min(1, fraction)) * len)
+  const targetSec = Math.max(0, Math.min(1, fraction)) * len
   setTrackPositionSec(targetSec)
+  lastSyncPos = targetSec
+  lastSyncTime = Date.now()
+  setSmoothProgress(fraction)
+  if (isPlaying()) {
+    startSmoothProgress()
+  }
 
   if (spotifyPlayer) {
     try {
-      spotifyPlayer.set_position(targetSec * 1_000_000)
+      spotifyPlayer.set_position(Math.floor(targetSec * 1_000_000))
     } catch {
-      execAsync(["playerctl", "position", String(targetSec), "-p", "spotify"]).catch(() => {})
+      execAsync(["playerctl", "position", String(Math.floor(targetSec)), "-p", "spotify"]).catch(() => {})
     }
   } else {
-    execAsync(["playerctl", "position", String(targetSec), "-p", "spotify"]).catch(() => {})
+    execAsync(["playerctl", "position", String(Math.floor(targetSec)), "-p", "spotify"]).catch(() => {})
   }
 }
 
@@ -415,3 +485,4 @@ export const spotifyProgress = createMemo(() => {
   if (len <= 0) return 0
   return Math.min(1, Math.max(0, trackPositionSec() / len))
 })
+export const spotifySmoothProgress = smoothProgress

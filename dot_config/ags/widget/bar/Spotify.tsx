@@ -6,10 +6,12 @@ import {
 	isSpotifyVisible,
 	spotifyIconFile,
 	spotifyIsPlaying,
+	spotifySmoothProgress,
 	spotifyStatus,
 	toggleSpotify,
 } from "../../services/spotify";
 import { NUM_BARS, initCavaService } from "../../services/cava";
+import ProgressCircle from "./ProgressCircle";
 
 export default function Spotify() {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
@@ -57,12 +59,15 @@ export default function Spotify() {
 					self.add_controller(clickControllerCircle);
 				}}
 			>
-				<image
-					file={spotifyIconFile}
-					pixel_size={14}
-					class="spotify-circle-icon"
-					valign={Gtk.Align.CENTER}
-					halign={Gtk.Align.CENTER}
+				<ProgressCircle
+					progress={spotifySmoothProgress}
+					icon={spotifyIconFile}
+					size={34}
+					strokeWidth={2}
+					color="#a83146"
+					bgColor="transparent"
+					minPip={0}
+					className="spotify"
 				/>
 			</button>
 

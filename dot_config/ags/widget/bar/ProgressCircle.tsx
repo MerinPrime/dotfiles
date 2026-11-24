@@ -4,13 +4,14 @@ import Cairo from "gi://cairo?version=1.0";
 
 export interface ProgressCircleProps {
 	progress: () => number; // 0 to 1
-	icon: string;
+	icon: string | (() => string);
 	className?: string;
 	size?: number;
 	strokeWidth?: number;
 	color?: string; // hex or rgb
 	bgColor?: string;
 	showArc?: () => boolean;
+	minPip?: number;
 }
 
 export default function ProgressCircle({
@@ -22,6 +23,7 @@ export default function ProgressCircle({
 	color = "#ff3c5c",
 	bgColor = "transparent",
 	showArc = () => true,
+	minPip = 0.018,
 }: ProgressCircleProps) {
 	let currentVal = progress() || 0;
 
@@ -87,8 +89,7 @@ export default function ProgressCircle({
 							cr.stroke();
 						}
 
-						// 2. Draw progress arc (with minimum ~1.8% pip so it never disappears on 0% load)
-						const minPip = 0.018;
+						// 2. Draw progress arc (with minimum pip if specified so it never disappears on 0% load)
 						const effectiveVal = Math.max(minPip, currentVal);
 						if (showArc() && effectiveVal > 0) {
 							cr.setLineWidth(strokeWidth);
@@ -110,10 +111,10 @@ export default function ProgressCircle({
 					});
 				}}
 			/>
-			{icon.endsWith(".svg") || icon.includes("/") ? (
+			{typeof icon === "function" || (typeof icon === "string" && (icon.endsWith(".svg") || icon.includes("/"))) ? (
 				<image
 					$type="overlay"
-					file={icon}
+					file={icon as any}
 					pixel_size={14}
 					class="progress-circle-icon"
 					valign={Gtk.Align.CENTER}
@@ -122,7 +123,7 @@ export default function ProgressCircle({
 			) : (
 				<label
 					$type="overlay"
-					label={icon}
+					label={icon as any}
 					class="progress-circle-icon"
 					valign={Gtk.Align.CENTER}
 					halign={Gtk.Align.CENTER}
