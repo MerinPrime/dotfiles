@@ -17,9 +17,9 @@ centerbox {
 #left,
 #center,
 #right {
-  background-color: rgba($bg-main, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  background-color: rgba($bg-main, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.05);
+  box-shadow: none;
   border-radius: 16px;
   min-height: 34px;
 }
@@ -31,11 +31,11 @@ centerbox {
   font-weight: 500;
   padding: 0 15px;
   min-height: 34px;
-  color: #ff5d62;
+  color: $spotify-color;
   transition: color 0.4s cubic-bezier(0.2, 0, 0, 1);
 
   &.placeholder {
-    color: rgba(#ff5d62, 0.65);
+    color: rgba($spotify-color, 0.65);
   }
 
   label {
@@ -86,9 +86,9 @@ centerbox {
     min-height: 34px;
     min-width: 34px;
     border-radius: 9999px;
-    background-color: rgba($bg-main, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    background-color: rgba($bg-main, 0.45);
+    border: 2px solid rgba(255, 255, 255, 0.05);
+    box-shadow: none;
     transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
 
     .progress-circle-overlay {

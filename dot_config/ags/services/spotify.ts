@@ -86,15 +86,18 @@ function formatSpotifyText(player: any): string {
     const status = player.playback_status
     if (status === Playerctl.PlaybackStatus.STOPPED) return ""
 
+    const playing = status === Playerctl.PlaybackStatus.PLAYING
+    const icon = playing ? "  " : "  "
+
     if (isAdvertisement(player)) {
-      return "Spotify"
+      return `${icon}Spotify`
     }
 
     const artist = (player.get_artist() || "").trim()
     const title = (player.get_title() || "").trim()
 
-    if (artist && title) return `${artist} - ${title}`
-    return title ? title : artist ? artist : "Spotify"
+    if (artist && title) return `${icon}${artist} - ${title}`
+    return title ? `${icon}${title}` : artist ? `${icon}${artist}` : `${icon}Spotify`
   } catch {
     return ""
   }
@@ -381,13 +384,16 @@ function formatTime(totalSec: number): string {
 }
 
 export function toggleSpotify(): void {
-  const nextPlaying = !isPlaying()
-  setIsPlaying(nextPlaying)
-  if (nextPlaying) {
+  const current = spotifyText()
+  if (current.startsWith("  ")) {
+    setSpotifyText("  " + current.slice(3))
+    setIsPlaying(false)
+    stopSmoothProgress()
+  } else if (current.startsWith("  ")) {
+    setSpotifyText("  " + current.slice(3))
+    setIsPlaying(true)
     lastSyncTime = Date.now()
     startSmoothProgress()
-  } else {
-    stopSmoothProgress()
   }
 
   if (spotifyPlayer) {

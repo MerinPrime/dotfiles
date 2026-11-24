@@ -45,7 +45,7 @@
         {
             "type": "command",
             "key": "  󰓇",
-            "text": "a=$(playerctl -p spotify metadata xesam:artist 2>/dev/null); t=$(playerctl -p spotify metadata xesam:title 2>/dev/null); [ -z \"$t\" ] && a=$(playerctl metadata xesam:artist 2>/dev/null) && t=$(playerctl metadata xesam:title 2>/dev/null); if [ -n \"$t\" ]; then if [ -n \"$a\" ]; then song=\"$a - $t\"; else song=\"$t\"; fi; else song=\".mxxr1n priime\"; fi; [ ${#song} -gt 32 ] && song=\"$(echo \"$song\" | cut -c 1-29)...\"; printf \"%-8s  %s\\n\" \"music\" \"$song\""
+            "text": "t=$(playerctl -p spotify metadata xesam:title 2>/dev/null); a=$(playerctl -p spotify metadata xesam:artist 2>/dev/null); if [ -n \"$t\" ]; then if [ -n \"$a\" ]; then song=\"$a - $t\"; else song=\"$t\"; fi; else ph=(\"sqwrtick\" \"ymeret' v odinochestve\" \".mxxr1n priime\"); song=\"${ph[$((RANDOM % ${#ph[@]}))]}\"; fi; [ ${#song} -gt 32 ] && song=\"$(echo \"$song\" | cut -c 1-29)...\"; printf \"%-8s  %s\\n\" \"music\" \"$song\""
         },
         {
             "type": "command",
