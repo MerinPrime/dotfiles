@@ -39,7 +39,12 @@ if (display) {
 export function setCavaBars(heights: number[]) {
 	let css = "";
 	for (let i = 0; i < heights.length; i++) {
-		css += `#cava-bar-${i} { min-height: ${heights[i]}px; }\n`;
+		const h = heights[i];
+		if (h > 0) {
+			css += `#cava-bar-${i} { min-height: ${h}px; opacity: 0.32; }\n`;
+		} else {
+			css += `#cava-bar-${i} { min-height: 0px; opacity: 0; }\n`;
+		}
 	}
 	cavaCssProvider.load_from_string(css);
 }
@@ -47,7 +52,7 @@ export function setCavaBars(heights: number[]) {
 export function resetCavaBars() {
 	let css = "";
 	for (let i = 0; i < NUM_BARS; i++) {
-		css += `#cava-bar-${i} { min-height: 2px; }\n`;
+		css += `#cava-bar-${i} { min-height: 0px; opacity: 0; }\n`;
 	}
 	cavaCssProvider.load_from_string(css);
 }
@@ -97,7 +102,7 @@ export function startCava(): void {
 							if (parts.length >= NUM_BARS && !parts.some(isNaN)) {
 								const heights = parts
 									.slice(0, NUM_BARS)
-									.map((v) => Math.max(2, Math.min(15, 2 + Math.round(v * 0.8))));
+									.map((v) => (v > 0 ? Math.min(15, 2 + Math.round(v * 0.8)) : 0));
 								setCavaBars(heights);
 							}
 							readNext();

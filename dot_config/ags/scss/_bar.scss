@@ -50,10 +50,10 @@ centerbox {
 
   .spotify-bar-pip {
     min-width: 2px;
-    min-height: 2px;
+    min-height: 0px;
     border-radius: 99px;
     background-color: #C44356;
-    opacity: 0.12;
+    opacity: 0;
     transition: min-height 70ms linear, opacity 180ms ease;
 
     &.playing {
