@@ -21,8 +21,10 @@ let currentArtUrl = ""
 let colorReqId = 0
 let coverToggle = false
 
-const PREFIX_PLAYING = "    "
-const PREFIX_PAUSED = "    "
+const ICON_PLAYING = ""
+const ICON_PAUSED = ""
+
+export const spotifyIcon = createMemo(() => isPlaying() ? ICON_PLAYING : ICON_PAUSED)
 
 function isAdvertisement(player: any): boolean {
   try {
@@ -46,18 +48,15 @@ function formatSpotifyText(player: any): string {
     const status = player.playback_status
     if (status === Playerctl.PlaybackStatus.STOPPED) return ""
 
-    const playing = status === Playerctl.PlaybackStatus.PLAYING
-    const icon = playing ? PREFIX_PLAYING : PREFIX_PAUSED
-
     if (isAdvertisement(player)) {
-      return `${icon}Spotify`
+      return "Spotify"
     }
 
     const artist = (player.get_artist() || "").trim()
     const title = (player.get_title() || "").trim()
 
-    if (artist && title) return `${icon}${artist} - ${title}`
-    return title ? `${icon}${title}` : artist ? `${icon}${artist}` : `${icon}Spotify`
+    if (artist && title) return `${artist} - ${title}`
+    return title ? title : artist ? artist : "Spotify"
   } catch {
     return ""
   }
@@ -316,14 +315,7 @@ function formatTime(totalSec: number): string {
 }
 
 export function toggleSpotify(): void {
-  const current = spotifyText()
-  if (current.startsWith(PREFIX_PLAYING)) {
-    setSpotifyText(PREFIX_PAUSED + current.slice(PREFIX_PLAYING.length))
-    setIsPlaying(false)
-  } else if (current.startsWith(PREFIX_PAUSED)) {
-    setSpotifyText(PREFIX_PLAYING + current.slice(PREFIX_PAUSED.length))
-    setIsPlaying(true)
-  }
+  setIsPlaying(!isPlaying())
 
   if (spotifyPlayer) {
     try {

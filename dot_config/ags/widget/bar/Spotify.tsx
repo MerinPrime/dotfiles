@@ -4,6 +4,7 @@ import { toggleModal } from "../../services/modal";
 import {
 	hasSpotifyTrack,
 	isSpotifyVisible,
+	spotifyIcon,
 	spotifyIsPlaying,
 	spotifyStatus,
 	toggleSpotify,
@@ -16,9 +17,7 @@ export default function Spotify() {
 	// Initialize cava audio visualizer
 	initCavaService();
 
-	const clickController = new Gtk.GestureClick({ button: 0 });
-	clickController.connect("pressed", (_gesture, _n) => {
-		const btn = clickController.get_current_button();
+	function handleAction(btn: number) {
 		if (btn === Gdk.BUTTON_SECONDARY) {
 			if (hasSpotifyTrack()) {
 				toggleModal("spotify");
@@ -26,6 +25,16 @@ export default function Spotify() {
 		} else {
 			toggleSpotify();
 		}
+	}
+
+	const clickControllerPill = new Gtk.GestureClick({ button: 0 });
+	clickControllerPill.connect("pressed", () => {
+		handleAction(clickControllerPill.get_current_button());
+	});
+
+	const clickControllerCircle = new Gtk.GestureClick({ button: 0 });
+	clickControllerCircle.connect("pressed", () => {
+		handleAction(clickControllerCircle.get_current_button());
 	});
 
 	let labelWidget: Gtk.Label;
@@ -34,17 +43,35 @@ export default function Spotify() {
 		<box
 			$type="center"
 			name="center"
+			class="spotify-pill-group"
+			spacing={6}
 			halign={Gtk.Align.CENTER}
 			valign={Gtk.Align.CENTER}
 			visible={isSpotifyVisible}
 		>
+			<button
+				class="spotify-circle-btn"
+				cursor={pointerCursor}
+				valign={Gtk.Align.CENTER}
+				onRealize={(self) => {
+					self.add_controller(clickControllerCircle);
+				}}
+			>
+				<label
+					class="spotify-circle-icon"
+					label={spotifyIcon}
+					valign={Gtk.Align.CENTER}
+					halign={Gtk.Align.CENTER}
+				/>
+			</button>
+
 			<button
 				name="custom-spotify"
 				cursor={pointerCursor}
 				valign={Gtk.Align.FILL}
 				vexpand={true}
 				onRealize={(self) => {
-					self.add_controller(clickController);
+					self.add_controller(clickControllerPill);
 					createEffect(() => {
 						if (hasSpotifyTrack()) {
 							self.remove_css_class("placeholder");
