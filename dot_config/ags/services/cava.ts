@@ -13,6 +13,7 @@ framerate = 30
 
 [input]
 method = pulse
+source = SpotifySink.monitor
 
 [output]
 channels = mono
@@ -80,6 +81,7 @@ export function startCava(): void {
 	// Clean up any stale cava process before launching
 	try {
 		GLib.spawn_command_line_async("pkill -9 -f 'cava -p /tmp/ags_cava.conf'");
+		GLib.spawn_command_line_async("bash -c 'pactl list sink-inputs | awk \"/Sink Input #/{id=\\$3} /application.name = \\\"Spotify\\\"/{sub(\\\"#\\\",\\\"\\\",id); system(\\\"pactl move-sink-input \\\" id \\\" SpotifySink\\\")}\"'");
 	} catch {}
 
 	GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {

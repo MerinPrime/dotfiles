@@ -295,6 +295,9 @@ function connectSpotify() {
       const playing = p.playback_status === Playerctl.PlaybackStatus.PLAYING
       setIsPlaying(playing)
       if (playing) {
+        try {
+          GLib.spawn_command_line_async("bash -c 'pactl list sink-inputs | awk \"/Sink Input #/{id=\\$3} /application.name = \\\"Spotify\\\"/{sub(\\\"#\\\",\\\"\\\",id); system(\\\"pactl move-sink-input \\\" id \\\" SpotifySink\\\")}\"'");
+        } catch {}
         lastSyncTime = Date.now()
         startSmoothProgress()
       } else {
