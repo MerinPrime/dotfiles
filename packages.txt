@@ -69,7 +69,7 @@ rustup
 # --- [FONTS] ---
 ttf-jetbrains-mono-nerd
 ttf-sarasa-gothic
-ttf-ibm-plex
+ttf-rubik
 noto-fonts-emoji
 
 # --- [DESKTOP] ---
