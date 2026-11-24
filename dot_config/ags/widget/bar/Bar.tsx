@@ -36,14 +36,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
           <Hardware />
         </box>
 
-        <box
-          $type="center"
-          name="center"
-          halign={Gtk.Align.CENTER}
-          valign={Gtk.Align.CENTER}
-        >
-          <Spotify />
-        </box>
+        <Spotify />
 
         <box
           $type="end"
