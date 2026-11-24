@@ -28,7 +28,7 @@ centerbox {
   all: unset;
   font-family: $font-family;
   font-size: 13px;
-  font-weight: bold;
+  font-weight: 600;
   padding: 0 15px;
   min-height: 34px;
   color: $spotify-color;
@@ -39,7 +39,7 @@ centerbox {
   }
 
   label {
-    font-weight: bold;
+    font-weight: 600;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
   }
 }
