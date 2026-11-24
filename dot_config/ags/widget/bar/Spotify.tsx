@@ -79,7 +79,7 @@ export default function Spotify() {
 					size={34}
 					iconSize={16}
 					strokeWidth={2}
-					color="#7a2433"
+					color="rgba(196, 67, 86, 0.35)"
 					bgColor="transparent"
 					minPip={0}
 					className="spotify"
