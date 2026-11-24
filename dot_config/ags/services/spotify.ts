@@ -446,14 +446,11 @@ export function seekSpotify(fraction: number): void {
 }
 
 const PLACEHOLDERS = [
+  "sqwrtick",
   "ymeret' v odinochestve",
   ".mxxr1n priime",
 ]
-const [placeholderIdx, setPlaceholderIdx] = createState(0)
-
-setInterval(() => {
-  setPlaceholderIdx((prev) => (prev + 1) % PLACEHOLDERS.length)
-}, 20000)
+const initialPlaceholder = PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)]
 
 export const hasSpotifyTrack = createMemo(() => spotifyText().trim().length > 0)
 
@@ -462,7 +459,7 @@ export const spotifyDisplayText = createMemo(() => {
   if (text && text.trim().length > 0) {
     return text
   }
-  return PLACEHOLDERS[placeholderIdx()]
+  return initialPlaceholder
 })
 
 export const spotifyStatus = spotifyDisplayText

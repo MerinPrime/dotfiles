@@ -68,6 +68,7 @@ export default function Spotify() {
 				class="spotify-circle-btn"
 				cursor={pointerCursor}
 				valign={Gtk.Align.CENTER}
+				visible={hasSpotifyTrack}
 				onRealize={(self) => {
 					self.add_controller(clickControllerCircle);
 				}}
@@ -160,6 +161,7 @@ export default function Spotify() {
 				class="spotify-circle-btn spotify-heart-btn"
 				cursor={pointerCursor}
 				valign={Gtk.Align.CENTER}
+				visible={hasSpotifyTrack}
 				onRealize={(self) => {
 					self.add_controller(clickControllerHeart);
 				}}
