@@ -55,7 +55,6 @@ export default function AppItem({
 						halign={Gtk.Align.START}
 						hexpand={true}
 						xalign={0}
-						ellipsize={Pango.EllipsizeMode.END}
 					/>
 					{item.description ? (
 						<label

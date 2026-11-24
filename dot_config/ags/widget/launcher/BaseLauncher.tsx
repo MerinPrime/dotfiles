@@ -232,6 +232,8 @@ export default function BaseLauncher<T>({
 				<scrolledwindow
 					name="scroll"
 					height_request={heightRequest}
+					width_request={widthRequest - 28}
+					hexpand={true}
 					hscrollbar_policy={Gtk.PolicyType.NEVER}
 					vscrollbar_policy={Gtk.PolicyType.AUTOMATIC}
 					kinetic_scrolling={false}
@@ -301,7 +303,6 @@ export default function BaseLauncher<T>({
 													halign={Gtk.Align.START}
 													hexpand={true}
 													xalign={0}
-													ellipsize={Pango.EllipsizeMode.END}
 												/>
 											</box>
 										</button>
