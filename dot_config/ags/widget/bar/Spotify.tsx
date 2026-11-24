@@ -77,6 +77,7 @@ export default function Spotify() {
 					progress={spotifySmoothProgress}
 					icon={spotifyIconFile}
 					size={34}
+					iconSize={16}
 					strokeWidth={2}
 					color="#a83146"
 					bgColor="transparent"
@@ -168,7 +169,7 @@ export default function Spotify() {
 			>
 				<image
 					file={spotifyHeartIconFile}
-					pixel_size={14}
+					pixel_size={16}
 					class="spotify-circle-icon"
 					valign={Gtk.Align.CENTER}
 					halign={Gtk.Align.CENTER}

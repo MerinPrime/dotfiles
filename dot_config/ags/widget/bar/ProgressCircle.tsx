@@ -12,6 +12,7 @@ export interface ProgressCircleProps {
 	bgColor?: string;
 	showArc?: () => boolean;
 	minPip?: number;
+	iconSize?: number;
 }
 
 export default function ProgressCircle({
@@ -24,6 +25,7 @@ export default function ProgressCircle({
 	bgColor = "transparent",
 	showArc = () => true,
 	minPip = 0.018,
+	iconSize = 14,
 }: ProgressCircleProps) {
 	let currentVal = progress() || 0;
 
@@ -115,7 +117,7 @@ export default function ProgressCircle({
 				<image
 					$type="overlay"
 					file={icon as any}
-					pixel_size={14}
+					pixel_size={iconSize}
 					class="progress-circle-icon"
 					valign={Gtk.Align.CENTER}
 					halign={Gtk.Align.CENTER}
