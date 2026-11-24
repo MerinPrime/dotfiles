@@ -11,6 +11,11 @@ import {
 	toggleSpotify,
 } from "../../services/spotify";
 import { NUM_BARS, initCavaService } from "../../services/cava";
+import {
+	initSpotifyLikeBridge,
+	spotifyHeartIconFile,
+	toggleSpotifyLike,
+} from "../../services/spotifyLike";
 import ProgressCircle from "./ProgressCircle";
 
 export default function Spotify() {
@@ -18,6 +23,9 @@ export default function Spotify() {
 
 	// Initialize cava audio visualizer
 	initCavaService();
+
+	// Initialize Spicetify like bridge
+	initSpotifyLikeBridge();
 
 	function handleAction(btn: number) {
 		if (btn === Gdk.BUTTON_SECONDARY) {
@@ -37,6 +45,11 @@ export default function Spotify() {
 	const clickControllerCircle = new Gtk.GestureClick({ button: 0 });
 	clickControllerCircle.connect("pressed", () => {
 		handleAction(clickControllerCircle.get_current_button());
+	});
+
+	const clickControllerHeart = new Gtk.GestureClick({ button: 0 });
+	clickControllerHeart.connect("pressed", () => {
+		toggleSpotifyLike();
 	});
 
 	let labelWidget: Gtk.Label;
@@ -143,11 +156,22 @@ export default function Spotify() {
 				</overlay>
 			</button>
 
-			<box
-				class="spotify-circle-spacer"
-				can_target={false}
+			<button
+				class="spotify-circle-btn spotify-heart-btn"
+				cursor={pointerCursor}
 				valign={Gtk.Align.CENTER}
-			/>
+				onRealize={(self) => {
+					self.add_controller(clickControllerHeart);
+				}}
+			>
+				<image
+					file={spotifyHeartIconFile}
+					pixel_size={14}
+					class="spotify-circle-icon"
+					valign={Gtk.Align.CENTER}
+					halign={Gtk.Align.CENTER}
+				/>
+			</button>
 		</box>
 	);
 }
