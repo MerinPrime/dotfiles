@@ -56,8 +56,8 @@ window.Wallpaper {
     border: none;
     box-shadow: none;
     font-family: $font-ui;
-    font-size: 14.5px;
-    font-weight: 500;
+    font-size: 13.5px;
+    font-weight: 450;
     color: $text-main;
   }
 }
@@ -108,7 +108,7 @@ overshoot.bottom {
 
     .app-title {
       color: #ffffff;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .app-desc {
@@ -119,16 +119,18 @@ overshoot.bottom {
 
 .app-title {
   font-family: $font-ui;
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 12.8px;
+  font-weight: 500;
+  letter-spacing: -0.15px;
   color: rgba($text-main, 0.8);
   transition: color 0.15s ease;
 }
 
 .app-desc {
   font-family: $font-ui;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 400;
+  letter-spacing: -0.1px;
   color: rgba($text-muted, 0.55);
 }
 
