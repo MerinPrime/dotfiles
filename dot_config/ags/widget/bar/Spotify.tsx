@@ -137,6 +137,12 @@ export default function Spotify() {
 					/>
 				</overlay>
 			</button>
+
+			<box
+				class="spotify-circle-spacer"
+				can_target={false}
+				valign={Gtk.Align.CENTER}
+			/>
 		</box>
 	);
 }

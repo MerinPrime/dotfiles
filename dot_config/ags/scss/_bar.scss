@@ -57,6 +57,14 @@ centerbox {
   }
 }
 
+.spotify-circle-spacer {
+  all: unset;
+  min-width: 34px;
+  min-height: 34px;
+  border: 2px solid transparent;
+  opacity: 0;
+}
+
 #custom-spotify {
   all: unset;
   background-color: rgba($bg-main, 0.45);
