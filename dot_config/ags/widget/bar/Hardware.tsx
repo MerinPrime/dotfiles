@@ -165,7 +165,7 @@ export default function Hardware() {
 				temp={cpuTemp}
 				name={cpuName}
 				icon={`${ICONS_DIR}/cpu.svg`}
-				color="#b8354c"
+				color="#a83146"
 				className="cpu"
 			/>
 			<HardwarePill
@@ -173,7 +173,7 @@ export default function Hardware() {
 				temp={gpuTemp}
 				name={gpuName}
 				icon={`${ICONS_DIR}/gpu.svg`}
-				color="#34825d"
+				color="#a83146"
 				className="gpu"
 			/>
 		</box>
