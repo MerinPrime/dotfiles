@@ -72,12 +72,13 @@ centerbox {
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 4px 12px rgba(0, 0, 0, 0.4);
   border-radius: 16px;
+  overflow: hidden;
   font-family: $font-ui;
   font-size: 13px;
   font-weight: 500;
   padding: 0 8px;
   min-height: 34px;
-  color: $text-main;
+  color: #ff5d62;
   transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
 
   &:hover {
@@ -86,8 +87,13 @@ centerbox {
   }
 
   &.placeholder {
-    color: $text-main;
+    color: #ff5d62;
     padding: 0 16px;
+  }
+
+  .spotify-monolith-content {
+    margin: 0;
+    padding: 0;
   }
 
   .spotify-monolith-btn {
@@ -110,22 +116,25 @@ centerbox {
   .spotify-monolith-text-btn {
     all: unset;
     padding: 0 4px;
+    margin: 0;
   }
 
   label {
+    color: #ff5d62;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
   }
 }
 
 .spotify-bars-container {
-  min-height: 20px;
+  min-height: 24px;
   margin: 0;
-  margin-bottom: 3px;
   padding: 0;
 
   .spotify-bar-pip {
     min-width: 2px;
     min-height: 0px;
+    margin: 0;
+    padding: 0;
     border-radius: 99px;
     background-color: #C44356;
     opacity: 0;

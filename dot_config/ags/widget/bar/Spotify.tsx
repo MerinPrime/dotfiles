@@ -43,38 +43,29 @@ export default function Spotify() {
 	});
 
 	let labelWidget: Gtk.Label;
-	let monolithBox: Gtk.Box;
+	let drawingAreaWidget: Gtk.DrawingArea;
 
 	return (
 		<overlay
-			$type="center"
-			name="custom-spotify-wrapper"
-			class="spotify-monolith-wrapper"
+			name="custom-spotify"
+			class="spotify-monolith"
 			halign={Gtk.Align.CENTER}
 			valign={Gtk.Align.CENTER}
 			visible={isSpotifyVisible}
 			onRealize={(self: Gtk.Overlay) => {
-				if (monolithBox) {
-					try {
-						self.set_measure_overlay(monolithBox, true);
-					} catch {}
-				}
+				createEffect(() => {
+					if (hasSpotifyTrack()) {
+						self.remove_css_class("placeholder");
+					} else {
+						self.add_css_class("placeholder");
+					}
+				});
 			}}
 		>
 			<box
-				name="custom-spotify"
-				class="spotify-monolith"
+				class="spotify-monolith-content"
 				valign={Gtk.Align.CENTER}
-				onRealize={(self: Gtk.Box) => {
-					monolithBox = self;
-					createEffect(() => {
-						if (hasSpotifyTrack()) {
-							self.remove_css_class("placeholder");
-						} else {
-							self.add_css_class("placeholder");
-						}
-					});
-				}}
+				halign={Gtk.Align.CENTER}
 			>
 				{/* Left Play/Pause button */}
 				<button
@@ -183,12 +174,20 @@ export default function Spotify() {
 				$type="overlay"
 				valign={Gtk.Align.END}
 				halign={Gtk.Align.FILL}
-				hexpand={true}
+				hexpand={false}
+				vexpand={false}
 				contentHeight={3}
 				visible={hasSpotifyTrack}
 				onRealize={(self: Gtk.DrawingArea) => {
+					drawingAreaWidget = self;
 					try {
 						self.set_can_target(false);
+					} catch {}
+					try {
+						const parent = self.get_parent() as Gtk.Overlay;
+						if (parent && parent.set_measure_overlay) {
+							parent.set_measure_overlay(self, false);
+						}
 					} catch {}
 					self.set_draw_func((_area, cr: any, w, h) => {
 						const prog = Math.max(0, Math.min(1, spotifySmoothProgress() || 0));
@@ -203,8 +202,8 @@ export default function Spotify() {
 							cr.setLineCap(Cairo.LineCap.ROUND);
 						} catch {}
 						cr.setSourceRGBA(196 / 255, 67 / 255, 86 / 255, 0.85);
-						cr.moveTo(8, lineY);
-						cr.lineTo(8 + (w - 16) * prog, lineY);
+						cr.moveTo(16, lineY);
+						cr.lineTo(16 + (w - 32) * prog, lineY);
 						cr.stroke();
 					});
 
