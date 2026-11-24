@@ -25,6 +25,8 @@ bar_delimiter = 32
 
 let cavaProc: Gio.Subprocess | null = null;
 let isStarting = false;
+let lastHeights: number[] = new Array(NUM_BARS).fill(0);
+let decayTimer: any = null;
 
 const cavaCssProvider = new Gtk.CssProvider();
 const display = Gdk.Display.get_default();
@@ -66,6 +68,10 @@ function ensureConfigFile(): void {
 }
 
 export function startCava(): void {
+	if (decayTimer) {
+		GLib.source_remove(decayTimer);
+		decayTimer = null;
+	}
 	if (cavaProc || isStarting) return;
 	isStarting = true;
 
@@ -103,6 +109,7 @@ export function startCava(): void {
 								const heights = parts
 									.slice(0, NUM_BARS)
 									.map((v) => (v > 0 ? Math.min(15, 2 + Math.round(v * 0.8)) : 0));
+								lastHeights = heights;
 								setCavaBars(heights);
 							}
 							readNext();
@@ -126,13 +133,39 @@ export function startCava(): void {
 
 export function stopCava(): void {
 	isStarting = false;
-	if (cavaProc) {
-		try {
-			cavaProc.force_exit();
-		} catch {}
-		cavaProc = null;
+	if (decayTimer) {
+		GLib.source_remove(decayTimer);
+		decayTimer = null;
 	}
-	resetCavaBars();
+
+	// Smooth physics-based decay when pausing instead of abrupt cutoff
+	const current = [...lastHeights];
+	let step = 0;
+
+	decayTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 25, () => {
+		step++;
+		let anyPositive = false;
+		for (let i = 0; i < current.length; i++) {
+			current[i] = Math.max(0, current[i] * 0.72 - 0.4);
+			if (current[i] > 0.1) anyPositive = true;
+		}
+
+		if (anyPositive && step < 16) {
+			setCavaBars(current.map((h) => Math.round(h)));
+			return GLib.SOURCE_CONTINUE;
+		} else {
+			resetCavaBars();
+			lastHeights = new Array(NUM_BARS).fill(0);
+			if (cavaProc) {
+				try {
+					cavaProc.force_exit();
+				} catch {}
+				cavaProc = null;
+			}
+			decayTimer = null;
+			return GLib.SOURCE_REMOVE;
+		}
+	});
 }
 
 let isInitialized = false;
