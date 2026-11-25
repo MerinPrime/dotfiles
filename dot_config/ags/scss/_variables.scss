@@ -6,3 +6,19 @@ $font-mono: "Geist Mono", "JetBrainsMono Nerd Font", monospace;
 // Backward-compatibility aliases
 $font-family: $font-mono;
 $font-family-fallback: $font-ui;
+
+// Unified design tokens
+$surface-bar: rgba(14, 14, 17, 0.45);
+$surface-popup: rgba(14, 14, 17, 0.72);
+$surface-control: rgba(255, 255, 255, 0.05);
+$surface-control-hover: rgba(255, 255, 255, 0.10);
+
+$border-subtle: rgba(255, 255, 255, 0.05);
+$border-control: rgba(255, 255, 255, 0.08);
+$border-active: rgba(255, 70, 90, 0.13);
+
+$radius-bar: 16px;
+$radius-popup: 20px;
+$radius-control: 14px;
+
+$ease-smooth: cubic-bezier(0.2, 0, 0, 1);

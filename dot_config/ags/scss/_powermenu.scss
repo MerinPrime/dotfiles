@@ -14,11 +14,11 @@ window.PowerMenuWindow {
 }
 
 #powermenu-card {
-  background-color: rgba($bg-main, 0.70);
-  border: 2px solid rgba(255, 255, 255, 0.05);
-  border-radius: 28px;
+  background-color: $surface-popup;
+  border: 2px solid $border-subtle;
+  border-radius: $radius-popup;
   padding: 24px 28px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
 
 .powermenu-btn {
