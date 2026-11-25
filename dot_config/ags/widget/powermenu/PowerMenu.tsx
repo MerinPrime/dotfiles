@@ -37,6 +37,19 @@ export default function PowerMenu() {
   const [selectedIndex, setSelectedIndex] = createState(-1)
   let cardRef: Gtk.Box | null = null
   let backdropRef: Gtk.Box | null = null
+  let openTimerId: number | null = null
+  let expandTimerId: number | null = null
+
+  const clearAnimTimers = () => {
+    if (openTimerId !== null) {
+      GLib.source_remove(openTimerId)
+      openTimerId = null
+    }
+    if (expandTimerId !== null) {
+      GLib.source_remove(expandTimerId)
+      expandTimerId = null
+    }
+  }
 
   const actions: PowerAction[] = [
     {
@@ -196,16 +209,29 @@ export default function PowerMenu() {
           self.add_controller(keyController)
         }
         self.connect("notify::visible", () => {
+          clearAnimTimers()
           if (!self.visible) {
             setSelectedIndex(-1)
-            if (cardRef) cardRef.remove_css_class("open")
+            if (cardRef) {
+              cardRef.remove_css_class("expanded")
+              cardRef.remove_css_class("open")
+            }
             if (backdropRef) backdropRef.remove_css_class("open")
           } else {
-            if (cardRef) cardRef.remove_css_class("open")
+            if (cardRef) {
+              cardRef.remove_css_class("expanded")
+              cardRef.remove_css_class("open")
+            }
             if (backdropRef) backdropRef.remove_css_class("open")
-            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
+            openTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
+              openTimerId = null
               if (backdropRef) backdropRef.add_css_class("open")
               if (cardRef) cardRef.add_css_class("open")
+              expandTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
+                expandTimerId = null
+                if (cardRef) cardRef.add_css_class("expanded")
+                return GLib.SOURCE_REMOVE
+              })
               return GLib.SOURCE_REMOVE
             })
           }

@@ -208,7 +208,7 @@ hl.layer_rule({
     dim_around = true,
     blur = true,
     ignore_alpha = 0.2,
-    animation = "slide top",
+    no_anim = true,
     match = { namespace = "logout_dialog" }
 })
 
