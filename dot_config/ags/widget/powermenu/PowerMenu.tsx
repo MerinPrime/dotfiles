@@ -1,5 +1,6 @@
 import { Astal, Gtk, Gdk } from "ags/gtk4"
 import app from "ags/gtk4/app"
+import GLib from "gi://GLib"
 import { createMemo, createState } from "gnim"
 import { execAsync } from "ags/process"
 import { toggleModal } from "../../services/modal"
@@ -35,6 +36,7 @@ export default function PowerMenu() {
   // -1 means no keyboard selection (mouse mode by default)
   const [selectedIndex, setSelectedIndex] = createState(-1)
   let cardRef: Gtk.Box | null = null
+  let backdropRef: Gtk.Box | null = null
 
   const actions: PowerAction[] = [
     {
@@ -196,6 +198,16 @@ export default function PowerMenu() {
         self.connect("notify::visible", () => {
           if (!self.visible) {
             setSelectedIndex(-1)
+            if (cardRef) cardRef.remove_css_class("open")
+            if (backdropRef) backdropRef.remove_css_class("open")
+          } else {
+            if (cardRef) cardRef.remove_css_class("open")
+            if (backdropRef) backdropRef.remove_css_class("open")
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
+              if (backdropRef) backdropRef.add_css_class("open")
+              if (cardRef) cardRef.add_css_class("open")
+              return GLib.SOURCE_REMOVE
+            })
           }
         })
       }}
@@ -206,6 +218,7 @@ export default function PowerMenu() {
         vexpand={true}
         can_target={true}
         onRealize={(self: Gtk.Box) => {
+          backdropRef = self
           const bgClick = new Gtk.GestureClick()
           bgClick.connect("pressed", (_gesture, _n, x, y) => {
             try {
@@ -233,7 +246,7 @@ export default function PowerMenu() {
         <box
           name="powermenu-card"
           orientation={Gtk.Orientation.HORIZONTAL}
-          spacing={16}
+          spacing={10}
           hexpand={true}
           vexpand={true}
           halign={Gtk.Align.CENTER}
@@ -262,19 +275,25 @@ export default function PowerMenu() {
               >
                 <box
                   orientation={Gtk.Orientation.VERTICAL}
-                  spacing={12}
+                  spacing={8}
                   halign={Gtk.Align.CENTER}
+                  valign={Gtk.Align.CENTER}
                   can_target={false}
                 >
                   <image
                     icon_name={act.icon}
-                    pixel_size={36}
+                    pixel_size={22}
                     class="powermenu-icon"
                     can_target={false}
                   />
                   <label
                     label={act.label}
                     class="powermenu-label"
+                    can_target={false}
+                  />
+                  <label
+                    label={act.keyHint.toUpperCase()}
+                    class="powermenu-key"
                     can_target={false}
                   />
                 </box>

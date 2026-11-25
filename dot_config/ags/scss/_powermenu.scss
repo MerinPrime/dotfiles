@@ -10,60 +10,98 @@ window.PowerMenuWindow {
 }
 
 .powermenu-backdrop {
-  background-color: rgba(0, 0, 0, 0.45);
+  background-color: rgba(0, 0, 0, 0);
+  transition: background-color 0.25s $ease-smooth;
+
+  &.open {
+    background-color: rgba(0, 0, 0, 0.42);
+  }
 }
 
 #powermenu-card {
   background-color: $surface-popup;
   border: 2px solid $border-subtle;
   border-radius: $radius-popup;
-  padding: 24px 28px;
+  padding: 14px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transform: scaleX(0.18) scaleY(0.76);
+  transition:
+    opacity 0.16s ease,
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &.open {
+    opacity: 1;
+    transform: scaleX(1) scaleY(1);
+
+    .powermenu-btn {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
 .powermenu-btn {
   all: unset;
-  min-width: 104px;
-  min-height: 110px;
-  padding: 16px 12px;
-  border-radius: 20px;
+  min-width: 82px;
+  min-height: 88px;
+  padding: 12px 10px;
+  border-radius: $radius-control;
   background-color: $surface-control;
-  border: 1px solid $border-control;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 2px solid $border-subtle;
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 0.2s $ease-smooth 0.10s,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.10s,
+    background-color 0.18s $ease-smooth,
+    border-color 0.18s $ease-smooth,
+    box-shadow 0.18s $ease-smooth;
 
   .powermenu-icon {
     font-family: $font-mono;
     color: $text-main;
-    transition: all 0.2s ease;
+    transition: color 0.18s $ease-smooth;
   }
 
   .powermenu-label {
     font-family: $font-ui;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 12.5px;
+    font-weight: 500;
     color: $text-main;
-    transition: all 0.2s ease;
+    transition: color 0.18s $ease-smooth;
+  }
+
+  .powermenu-key {
+    font-family: $font-mono;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba($text-main, 0.32);
+    transition: color 0.18s $ease-smooth;
   }
 
   &:hover,
   &.selected {
-    transform: translateY(-4px) scale(1.05);
+    transform: translateY(-2px) scale(1);
     background-color: $surface-control-hover;
-    border-color: rgba(255, 255, 255, 0.18);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    border-color: $border-control;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
   }
 
   &.powermenu-btn-shutdown:hover,
   &.powermenu-btn-shutdown.selected,
   &.powermenu-btn-reboot:hover,
   &.powermenu-btn-reboot.selected {
-    background-color: rgba($accent-active, 0.14);
+    background-color: rgba(36, 13, 18, 0.55);
     border-color: rgba($accent-active, 0.35);
     .powermenu-icon {
       color: $accent-active;
     }
     .powermenu-label {
       color: #ffffff;
+    }
+    .powermenu-key {
+      color: rgba($accent-active, 0.7);
     }
   }
 
@@ -75,11 +113,14 @@ window.PowerMenuWindow {
   &.powermenu-btn-suspend.selected,
   &.powermenu-btn-hibernate:hover,
   &.powermenu-btn-hibernate.selected {
-    background-color: rgba(255, 255, 255, 0.10);
-    border-color: rgba(255, 255, 255, 0.20);
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: $border-active;
     .powermenu-icon,
     .powermenu-label {
       color: #ffffff;
+    }
+    .powermenu-key {
+      color: rgba($text-main, 0.65);
     }
   }
 }
