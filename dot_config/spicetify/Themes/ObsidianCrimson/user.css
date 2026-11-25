@@ -5,7 +5,7 @@ body,
 .encore-dark-theme .encore-base-set {
   --spice-main: #0e0e11 !important;
   --spice-main-elevated: #151319 !important;
-  --spice-sidebar: #0b0b0e !important;
+  --spice-sidebar: #0e0e11 !important;
   --spice-player: #0e0e11 !important;
   --spice-card: #16141a !important;
   --spice-highlight: #24151a !important;
@@ -30,48 +30,99 @@ body,
   --essential-positive: #ff5d62 !important;
 }
 
-.Root__top-container,
+/* Outer canvas & island panels matching AGS bar */
+.Root__top-container {
+  background-color: #08080a !important;
+  padding: 8px !important;
+  gap: 8px !important;
+}
+
+.Root__nav-bar,
 .Root__main-view,
-.main-view-container__scroll-node,
+.Root__right-sidebar,
 .Root__now-playing-bar {
+  background-color: #0e0e11 !important;
+  border: 2px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+}
+
+.main-yourLibraryX-libraryContainer,
+.main-view-container__scroll-node,
+.main-nowPlayingView-section {
   background-color: #0e0e11 !important;
 }
 
-.Root__nav-bar,
-.main-yourLibraryX-libraryContainer,
-.Root__right-sidebar {
-  background-color: #0b0b0e !important;
-}
-
-/* Subtle Obsidian Crimson borders on panels & cards (matching AGS) */
-.Root__main-view,
-.Root__nav-bar,
-.Root__right-sidebar,
-.main-card-card,
 .main-nowPlayingView-section {
-  border-color: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 14px !important;
 }
 
+/* Search input matching AGS Launcher #input */
+.main-globalNav-searchContainer input,
+input[data-testid="search-input"] {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 14px !important;
+  color: #dfd1d4 !important;
+}
+
+.main-globalNav-searchContainer input:focus,
+input[data-testid="search-input"]:focus {
+  border-color: rgba(255, 93, 98, 0.4) !important;
+}
+
+/* Cards */
 .main-card-card {
-  background-color: #16141a !important;
+  background-color: #141218 !important;
   border: 1px solid rgba(255, 255, 255, 0.05) !important;
   border-radius: 14px !important;
   transition: background-color 0.2s ease, border-color 0.2s ease !important;
 }
 
 .main-card-card:hover {
-  background-color: #1e1519 !important;
+  background-color: #1d1317 !important;
   border-color: rgba(255, 93, 98, 0.22) !important;
 }
 
-/* Soft crimson wash instead of stock grey/blue header gradient */
+/* Subtle crimson wash on headers */
 .main-home-homeHeader,
 .main-entityHeader-backgroundColor {
-  background-color: #1a0d12 !important;
-  background-image: linear-gradient(180deg, rgba(196, 67, 86, 0.18) 0%, #0e0e11 100%) !important;
+  background-color: #160c10 !important;
+  background-image: linear-gradient(180deg, rgba(196, 67, 86, 0.16) 0%, #0e0e11 100%) !important;
 }
 
-/* Replace default Spotify green accents with Obsidian Crimson */
+/* Track rows */
+.main-trackList-trackListRow {
+  border-radius: 10px !important;
+  transition: background-color 0.15s ease !important;
+}
+
+.main-trackList-trackListRow:hover {
+  background-color: rgba(255, 93, 98, 0.07) !important;
+}
+
+.main-trackList-trackListRow.main-trackList-active {
+  background-color: rgba(196, 67, 86, 0.12) !important;
+}
+
+.main-trackList-active .main-trackList-rowTitle,
+.main-trackList-active .main-trackList-rowMarker,
+.main-yourLibraryX-listItemActive,
+button[aria-checked="true"],
+button[aria-checked="mixed"] {
+  color: #ff5d62 !important;
+}
+
+/* Chips / filter pills */
+[data-encore-id="chip"][aria-checked="true"],
+.ChipInnerComponent-selected {
+  background-color: rgba(196, 67, 86, 0.22) !important;
+  color: #ff5d62 !important;
+  border: 1px solid rgba(255, 93, 98, 0.35) !important;
+}
+
+/* Play buttons & primary actions */
 .main-playButton-PlayButton > button,
 button[data-testid="play-button"] > span {
   background-color: #c44356 !important;
@@ -90,15 +141,7 @@ button[data-testid="play-button"]:hover > span {
   --text-base: #ffffff !important;
 }
 
-/* Active track, active nav, shuffle/repeat/heart icons */
-.main-trackList-active .main-trackList-rowTitle,
-.main-yourLibraryX-listItemActive,
-button[aria-checked="true"],
-button[aria-checked="mixed"] {
-  color: #ff5d62 !important;
-}
-
-/* Active playback & volume bars */
+/* Playback & volume progress bars */
 .playback-bar__progress-time-elapsed,
 .progress-bar__fg {
   background-color: #ff5d62 !important;
