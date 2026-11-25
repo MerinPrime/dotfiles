@@ -23,57 +23,38 @@ window.PowerMenuWindow {
   border: 2px solid $border-subtle;
   border-radius: $radius-popup;
   padding: 14px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
   opacity: 0;
-  transform: scaleX(0.14) scaleY(0.72);
+  transform: scale(0.94);
   transition:
-    opacity 0.14s ease,
-    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    opacity 0.2s $ease-smooth,
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 
   &.open {
     opacity: 1;
-    transform: scaleX(0.14) scaleY(1);
-  }
-
-  &.open.expanded {
-    transform: scaleX(1) scaleY(1);
-    transition:
-      opacity 0.14s ease,
-      transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-
-    .powermenu-btn {
-      opacity: 1;
-      transform: scale(1);
-    }
+    transform: scale(1);
   }
 }
 
 .powermenu-btn {
   all: unset;
-  min-width: 82px;
-  min-height: 88px;
-  padding: 12px 10px;
+  padding: 12px 14px;
   border-radius: $radius-control;
   background-color: $surface-control;
   border: 2px solid $border-subtle;
-  opacity: 0;
-  transform: scale(0.92);
   transition:
-    opacity 0.2s $ease-smooth 0.08s,
-    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.08s,
     background-color 0.18s $ease-smooth,
-    border-color 0.18s $ease-smooth,
-    box-shadow 0.18s $ease-smooth;
+    border-color 0.18s $ease-smooth;
 
   .powermenu-icon {
     font-family: $font-mono;
-    color: $text-main;
+    color: rgba($text-main, 0.72);
     transition: color 0.18s $ease-smooth;
   }
 
   .powermenu-label {
     font-family: $font-ui;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 500;
     color: $text-main;
     transition: color 0.18s $ease-smooth;
@@ -81,18 +62,16 @@ window.PowerMenuWindow {
 
   .powermenu-key {
     font-family: $font-mono;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
-    color: rgba($text-main, 0.32);
+    color: rgba($text-main, 0.28);
     transition: color 0.18s $ease-smooth;
   }
 
   &:hover,
   &.selected {
-    transform: translateY(-2px) scale(1);
     background-color: $surface-control-hover;
     border-color: $border-control;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
   }
 
   &.powermenu-btn-shutdown:hover,

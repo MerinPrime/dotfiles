@@ -38,16 +38,11 @@ export default function PowerMenu() {
   let cardRef: Gtk.Box | null = null
   let backdropRef: Gtk.Box | null = null
   let openTimerId: number | null = null
-  let expandTimerId: number | null = null
 
   const clearAnimTimers = () => {
     if (openTimerId !== null) {
       GLib.source_remove(openTimerId)
       openTimerId = null
-    }
-    if (expandTimerId !== null) {
-      GLib.source_remove(expandTimerId)
-      expandTimerId = null
     }
   }
 
@@ -134,25 +129,29 @@ export default function PowerMenu() {
       return true
     }
 
-    // Arrow Left / Up
-    if (keyval === Gdk.KEY_Left || keyval === Gdk.KEY_Up) {
+    // Arrow Left / Right (move across columns)
+    if (keyval === Gdk.KEY_Left) {
       const cur = selectedIndex()
-      if (cur === -1) {
-        setSelectedIndex(0)
-      } else {
-        setSelectedIndex((cur - 1 + actions.length) % actions.length)
-      }
+      setSelectedIndex(cur === -1 ? 0 : (cur - 1 + actions.length) % actions.length)
       return true
     }
 
-    // Arrow Right / Down
-    if (keyval === Gdk.KEY_Right || keyval === Gdk.KEY_Down) {
+    if (keyval === Gdk.KEY_Right) {
       const cur = selectedIndex()
-      if (cur === -1) {
-        setSelectedIndex(0)
-      } else {
-        setSelectedIndex((cur + 1) % actions.length)
-      }
+      setSelectedIndex(cur === -1 ? 0 : (cur + 1) % actions.length)
+      return true
+    }
+
+    // Arrow Up / Down (move across 2-column rows)
+    if (keyval === Gdk.KEY_Up) {
+      const cur = selectedIndex()
+      setSelectedIndex(cur === -1 ? 0 : (cur - 2 + actions.length) % actions.length)
+      return true
+    }
+
+    if (keyval === Gdk.KEY_Down) {
+      const cur = selectedIndex()
+      setSelectedIndex(cur === -1 ? 0 : (cur + 2) % actions.length)
       return true
     }
 
@@ -212,26 +211,15 @@ export default function PowerMenu() {
           clearAnimTimers()
           if (!self.visible) {
             setSelectedIndex(-1)
-            if (cardRef) {
-              cardRef.remove_css_class("expanded")
-              cardRef.remove_css_class("open")
-            }
+            if (cardRef) cardRef.remove_css_class("open")
             if (backdropRef) backdropRef.remove_css_class("open")
           } else {
-            if (cardRef) {
-              cardRef.remove_css_class("expanded")
-              cardRef.remove_css_class("open")
-            }
+            if (cardRef) cardRef.remove_css_class("open")
             if (backdropRef) backdropRef.remove_css_class("open")
             openTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
               openTimerId = null
               if (backdropRef) backdropRef.add_css_class("open")
               if (cardRef) cardRef.add_css_class("open")
-              expandTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
-                expandTimerId = null
-                if (cardRef) cardRef.add_css_class("expanded")
-                return GLib.SOURCE_REMOVE
-              })
               return GLib.SOURCE_REMOVE
             })
           }
@@ -271,10 +259,11 @@ export default function PowerMenu() {
       >
         <box
           name="powermenu-card"
-          orientation={Gtk.Orientation.HORIZONTAL}
-          spacing={10}
-          hexpand={true}
-          vexpand={true}
+          orientation={Gtk.Orientation.VERTICAL}
+          spacing={8}
+          width_request={350}
+          hexpand={false}
+          vexpand={false}
           halign={Gtk.Align.CENTER}
           valign={Gtk.Align.CENTER}
           can_target={true}
@@ -282,50 +271,64 @@ export default function PowerMenu() {
             cardRef = self
           }}
         >
-          {actions.map((act, index) => {
-            const isSelected = createMemo(() => selectedIndex() === index)
+          {[0, 2, 4].map((rowStart) => (
+            <box
+              orientation={Gtk.Orientation.HORIZONTAL}
+              spacing={8}
+              homogeneous={true}
+            >
+              {actions.slice(rowStart, rowStart + 2).map((act, offset) => {
+                const index = rowStart + offset
+                const isSelected = createMemo(() => selectedIndex() === index)
 
-            return (
-              <button
-                class={createMemo(() =>
-                  `powermenu-btn powermenu-btn-${act.id} ${isSelected() ? "selected" : ""}`
-                )}
-                cursor={pointerCursor}
-                can_focus={false}
-                focusable={false}
-                focus_on_click={false}
-                onClicked={() => {
-                  setSelectedIndex(-1)
-                  act.action()
-                }}
-              >
-                <box
-                  orientation={Gtk.Orientation.VERTICAL}
-                  spacing={8}
-                  halign={Gtk.Align.CENTER}
-                  valign={Gtk.Align.CENTER}
-                  can_target={false}
-                >
-                  <image
-                    icon_name={act.icon}
-                    pixel_size={22}
-                    class="powermenu-icon"
-                    can_target={false}
-                  />
-                  <label
-                    label={act.label}
-                    class="powermenu-label"
-                    can_target={false}
-                  />
-                  <label
-                    label={act.keyHint.toUpperCase()}
-                    class="powermenu-key"
-                    can_target={false}
-                  />
-                </box>
-              </button>
-            )
-          })}
+                return (
+                  <button
+                    class={createMemo(() =>
+                      `powermenu-btn powermenu-btn-${act.id} ${isSelected() ? "selected" : ""}`
+                    )}
+                    cursor={pointerCursor}
+                    hexpand={true}
+                    can_focus={false}
+                    focusable={false}
+                    focus_on_click={false}
+                    onClicked={() => {
+                      setSelectedIndex(-1)
+                      act.action()
+                    }}
+                  >
+                    <box
+                      orientation={Gtk.Orientation.HORIZONTAL}
+                      spacing={10}
+                      valign={Gtk.Align.CENTER}
+                      hexpand={true}
+                      can_target={false}
+                    >
+                      <image
+                        icon_name={act.icon}
+                        pixel_size={16}
+                        class="powermenu-icon"
+                        can_target={false}
+                      />
+                      <label
+                        label={act.label}
+                        class="powermenu-label"
+                        halign={Gtk.Align.START}
+                        hexpand={true}
+                        xalign={0}
+                        can_target={false}
+                      />
+                      <label
+                        label={act.keyHint.toUpperCase()}
+                        class="powermenu-key"
+                        halign={Gtk.Align.END}
+                        can_target={false}
+                      />
+                    </box>
+                  </button>
+                )
+              })}
+            </box>
+          ))}
         </box>
       </box>
     </window>
