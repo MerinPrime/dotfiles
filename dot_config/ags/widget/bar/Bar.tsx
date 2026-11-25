@@ -3,6 +3,7 @@ import { Astal, Gtk, Gdk } from "ags/gtk4"
 import Workspaces from "./Workspaces"
 import Hardware from "./Hardware"
 import Spotify from "./Spotify"
+import RightPills from "./RightPills"
 import Clock from "./Clock"
 
 export default function Bar(gdkmonitor: Gdk.Monitor) {
@@ -40,11 +41,18 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
 
         <box
           $type="end"
-          name="right"
+          class="end-container"
           halign={Gtk.Align.END}
           valign={Gtk.Align.CENTER}
         >
-          <Clock />
+          <RightPills gdkmonitor={gdkmonitor} />
+          <box
+            name="right"
+            halign={Gtk.Align.END}
+            valign={Gtk.Align.CENTER}
+          >
+            <Clock />
+          </box>
         </box>
       </centerbox>
     </window>

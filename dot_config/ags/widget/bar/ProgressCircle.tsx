@@ -113,7 +113,16 @@ export default function ProgressCircle({
 					});
 				}}
 			/>
-			{typeof icon === "function" || (typeof icon === "string" && (icon.endsWith(".svg") || icon.includes("/"))) ? (
+			{typeof icon === "string" && icon.endsWith("-symbolic") ? (
+				<image
+					$type="overlay"
+					icon_name={icon}
+					pixel_size={iconSize}
+					class="progress-circle-icon"
+					valign={Gtk.Align.CENTER}
+					halign={Gtk.Align.CENTER}
+				/>
+			) : typeof icon === "function" || (typeof icon === "string" && (icon.endsWith(".svg") || icon.includes("/"))) ? (
 				<image
 					$type="overlay"
 					file={icon as any}

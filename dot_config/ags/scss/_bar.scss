@@ -9,8 +9,8 @@ window.Bar {
 
 centerbox {
   margin-top: 8px;
-  margin-left: 32px;
-  margin-right: 32px;
+  margin-left: 12px;
+  margin-right: 12px;
   min-height: 34px;
 }
 
@@ -199,22 +199,111 @@ centerbox {
   }
 }
 
-#right .clock-btn {
-  all: unset;
-  border-radius: 14px;
-  transition: all 0.15s ease;
+#right {
+  transition: border-color 0.25s $ease-smooth;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    border-color: $border-active;
+  }
+
+  .clock-btn {
+    all: unset;
+    border-radius: 14px;
+  }
+
+  #clock {
+    font-family: $font-mono;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 15px;
+    color: $text-main;
   }
 }
 
-#right #clock {
-  font-family: $font-mono;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 15px;
-  color: $text-main;
+.end-container {
+  margin: 0;
+  padding: 0;
+}
+
+.right-pills-standalone {
+  margin-right: 10px;
+
+  .right-pill-box {
+    all: unset;
+    margin: 0 4px;
+    padding: 0;
+    min-height: 34px;
+    min-width: 34px;
+    border-radius: 9999px;
+    background-color: $surface-bar;
+    border: 2px solid $border-subtle;
+    box-shadow: none;
+    transition:
+      border-color 0.35s $ease-smooth,
+      background-color 0.35s $ease-smooth,
+      padding 0.25s $ease-smooth;
+
+    .right-pill-icon,
+    .progress-circle-icon {
+      color: $text-main;
+      margin: 0;
+      padding: 0;
+      transition: color 0.35s $ease-smooth;
+    }
+
+    .progress-circle-overlay {
+      min-width: 34px;
+      min-height: 34px;
+    }
+  }
+
+  .vpn-pill-box {
+    &:hover {
+      border-color: $border-control;
+    }
+
+    &.active {
+      border-color: $border-active;
+      background-color: rgba(36, 13, 18, 0.48);
+
+      .right-pill-icon {
+        color: $spotify-color;
+      }
+    }
+  }
+
+  .brightness-pill-box {
+    &.hovered {
+      padding-left: 12px;
+      border-color: $border-active;
+    }
+
+    .brightness-scale {
+      min-height: 20px;
+      margin-right: 4px;
+
+      trough {
+        min-height: 5px;
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, 0.14);
+      }
+
+      highlight {
+        min-height: 5px;
+        border-radius: 999px;
+        background-color: #C44356;
+      }
+
+      slider {
+        min-width: 11px;
+        min-height: 11px;
+        border-radius: 50%;
+        background-color: $text-main;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        margin: -3px 0;
+      }
+    }
+  }
 }
 
 tooltip {
