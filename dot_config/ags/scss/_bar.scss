@@ -152,7 +152,7 @@ centerbox {
     all: unset;
     font-family: $font-mono;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 500;
     margin: 4px 2px;
     padding: 0;
     min-width: 24px;
@@ -160,13 +160,22 @@ centerbox {
     color: $text-main;
     background-color: transparent;
     border-radius: 8px;
-    transition: all 0.25s ease;
+    transition: all 0.2s $ease-smooth;
 
     label {
       font-family: $font-mono;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 500;
       color: $text-main;
+      transition: color 0.18s $ease-smooth;
+    }
+
+    &:hover:not(.active) {
+      background-color: rgba($accent-active, 0.08);
+
+      label {
+        color: rgba($accent-active, 0.68);
+      }
     }
 
     &.active {
@@ -174,6 +183,7 @@ centerbox {
       background-color: transparent;
 
       label {
+        font-weight: 600;
         color: $accent-active;
       }
     }
