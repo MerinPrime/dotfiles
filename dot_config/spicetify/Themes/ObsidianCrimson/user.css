@@ -1,4 +1,6 @@
 :root,
+body,
+.Root__top-container,
 .encore-dark-theme,
 .encore-dark-theme .encore-base-set {
   --spice-main: #0e0e11 !important;
@@ -15,16 +17,17 @@
   --spice-subtext: #9e9195 !important;
 
   --background-base: #0e0e11 !important;
-  --background-highlight: #1a1518 !important;
-  --background-press: #24151a !important;
+  --background-highlight: #1c1418 !important;
+  --background-press: #28161c !important;
   --background-elevated-base: #151319 !important;
   --background-elevated-highlight: #24151a !important;
-  --background-tinted-base: rgba(255, 255, 255, 0.05) !important;
+  --background-tinted-base: rgba(255, 255, 255, 0.04) !important;
   --background-tinted-highlight: rgba(255, 93, 98, 0.12) !important;
   --text-base: #dfd1d4 !important;
   --text-subdued: #9e9195 !important;
   --text-bright-accent: #ff5d62 !important;
   --essential-bright-accent: #ff5d62 !important;
+  --essential-positive: #ff5d62 !important;
 }
 
 .Root__top-container,
@@ -35,8 +38,37 @@
 }
 
 .Root__nav-bar,
-.main-yourLibraryX-libraryContainer {
+.main-yourLibraryX-libraryContainer,
+.Root__right-sidebar {
   background-color: #0b0b0e !important;
+}
+
+/* Subtle Obsidian Crimson borders on panels & cards (matching AGS) */
+.Root__main-view,
+.Root__nav-bar,
+.Root__right-sidebar,
+.main-card-card,
+.main-nowPlayingView-section {
+  border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.main-card-card {
+  background-color: #16141a !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 14px !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+.main-card-card:hover {
+  background-color: #1e1519 !important;
+  border-color: rgba(255, 93, 98, 0.22) !important;
+}
+
+/* Soft crimson wash instead of stock grey/blue header gradient */
+.main-home-homeHeader,
+.main-entityHeader-backgroundColor {
+  background-color: #1a0d12 !important;
+  background-image: linear-gradient(180deg, rgba(196, 67, 86, 0.18) 0%, #0e0e11 100%) !important;
 }
 
 /* Replace default Spotify green accents with Obsidian Crimson */
@@ -58,7 +90,15 @@ button[data-testid="play-button"]:hover > span {
   --text-base: #ffffff !important;
 }
 
-/* Active playback bar */
+/* Active track, active nav, shuffle/repeat/heart icons */
+.main-trackList-active .main-trackList-rowTitle,
+.main-yourLibraryX-listItemActive,
+button[aria-checked="true"],
+button[aria-checked="mixed"] {
+  color: #ff5d62 !important;
+}
+
+/* Active playback & volume bars */
 .playback-bar__progress-time-elapsed,
 .progress-bar__fg {
   background-color: #ff5d62 !important;

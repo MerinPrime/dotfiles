@@ -6,7 +6,7 @@ local home             = os.getenv("HOME")
 
 -- Variables
 local terminal         = "kitty"
-local filemanager      = "nautilus --new-window"
+local filemanager      = "env -u GTK_THEME nautilus --new-window"
 local applauncher      = home .. "/.config/hypr/scripts/ags-launch.sh"
 local wallpaperchanger = home .. "/.config/hypr/scripts/ags-wallpaper.sh"
 local clipbuffer       = home .. "/.config/hypr/scripts/ags-cliphist.sh"
