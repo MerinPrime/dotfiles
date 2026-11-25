@@ -1,5 +1,4 @@
 import { Gdk, Gtk } from "ags/gtk4";
-import GLib from "gi://GLib";
 import { execAsync } from "ags/process";
 import { createEffect, createState } from "gnim";
 
@@ -37,8 +36,6 @@ export default function PowerPill() {
 		}
 	});
 
-	const reloadScript = `${GLib.get_home_dir()}/.config/hypr/scripts/ags-reload.sh`;
-
 	return (
 		<box
 			class="power-pill-standalone"
@@ -74,44 +71,6 @@ export default function PowerPill() {
 						spacing={2}
 						valign={Gtk.Align.CENTER}
 					>
-						<button
-							class="power-action-btn"
-							cursor={pointerCursor}
-							valign={Gtk.Align.CENTER}
-							tooltipText="Reload Shell"
-							onClicked={() => {
-								execAsync([reloadScript]).catch((e) =>
-									console.error("reload error:", e),
-								);
-							}}
-						>
-							<image
-								icon_name="view-refresh-symbolic"
-								pixel_size={14}
-								class="power-action-icon"
-								valign={Gtk.Align.CENTER}
-								halign={Gtk.Align.CENTER}
-							/>
-						</button>
-						<button
-							class="power-action-btn"
-							cursor={pointerCursor}
-							valign={Gtk.Align.CENTER}
-							tooltipText="Display Off"
-							onClicked={() => {
-								execAsync(["hyprctl", "dispatch", "dpms", "off"]).catch((e) =>
-									console.error("dpms error:", e),
-								);
-							}}
-						>
-							<image
-								icon_name="video-display-symbolic"
-								pixel_size={14}
-								class="power-action-icon"
-								valign={Gtk.Align.CENTER}
-								halign={Gtk.Align.CENTER}
-							/>
-						</button>
 						<button
 							class="power-action-btn power-action-reboot"
 							cursor={pointerCursor}
