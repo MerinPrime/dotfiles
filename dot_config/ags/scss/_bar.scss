@@ -279,28 +279,29 @@ centerbox {
     }
 
     .brightness-scale {
-      min-height: 20px;
+      min-height: 16px;
       margin-right: 4px;
 
       trough {
-        min-height: 5px;
+        min-height: 6px;
         border-radius: 999px;
-        background-color: rgba(255, 255, 255, 0.14);
+        background-color: rgba(255, 255, 255, 0.08);
       }
 
       highlight {
-        min-height: 5px;
+        min-height: 6px;
         border-radius: 999px;
-        background-color: #C44356;
+        background-color: rgba(196, 67, 86, 0.55);
       }
 
       slider {
-        min-width: 11px;
-        min-height: 11px;
-        border-radius: 50%;
-        background-color: $text-main;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-        margin: -3px 0;
+        min-width: 0;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
       }
     }
   }

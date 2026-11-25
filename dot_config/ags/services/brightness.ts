@@ -2,6 +2,7 @@ import { execAsync } from "ags/process";
 import { createState } from "gnim";
 
 const busByConnector = new Map<string, string>();
+let allBuses: string[] = [];
 let defaultBus = "2";
 let initialized = false;
 
@@ -11,9 +12,9 @@ export { brightness };
 let pendingVal: number | null = null;
 let debounceTimer: any = null;
 let inFlight = false;
-let activeBus: string | null = null;
 
 async function detectBuses(): Promise<void> {
+	const found: string[] = [];
 	try {
 		const out = await execAsync(["ddcutil", "detect", "--brief"]);
 		let currentBus = "";
@@ -22,6 +23,9 @@ async function detectBuses(): Promise<void> {
 			const busMatch = line.match(/I2C bus:\s+\/dev\/i2c-(\d+)/);
 			if (busMatch) {
 				currentBus = busMatch[1];
+				if (!found.includes(currentBus)) {
+					found.push(currentBus);
+				}
 			}
 			const connMatch = line.match(/DRM connector:\s+card\d+-(.+)/);
 			if (connMatch && currentBus) {
@@ -31,6 +35,9 @@ async function detectBuses(): Promise<void> {
 					defaultBus = currentBus;
 				}
 			}
+		}
+		if (found.length > 0) {
+			allBuses = found;
 		}
 	} catch (e) {
 		console.error("ddcutil detect failed:", e);
@@ -74,23 +81,27 @@ async function flushPending(): Promise<void> {
 	if (inFlight || pendingVal === null) return;
 	inFlight = true;
 	const targetPct = pendingVal;
-	const bus = activeBus || defaultBus;
+	const buses = allBuses.length > 0 ? allBuses : [defaultBus];
 	pendingVal = null;
 
 	try {
-		await execAsync([
-			"ddcutil",
-			"--bus",
-			bus,
-			"setvcp",
-			"10",
-			String(targetPct),
-			"--noverify",
-			"--sleep-multiplier",
-			".05",
-		]);
-	} catch (e) {
-		console.error("ddcutil setvcp failed:", e);
+		await Promise.all(
+			buses.map((bus) =>
+				execAsync([
+					"ddcutil",
+					"--bus",
+					bus,
+					"setvcp",
+					"10",
+					String(targetPct),
+					"--noverify",
+					"--sleep-multiplier",
+					".05",
+				]).catch((e) => {
+					console.error(`ddcutil setvcp failed on bus ${bus}:`, e);
+				}),
+			),
+		);
 	} finally {
 		inFlight = false;
 		if (pendingVal !== null) {
@@ -101,13 +112,12 @@ async function flushPending(): Promise<void> {
 
 export function setBrightness(
 	normValue: number,
-	connector?: string | null,
+	_connector?: string | null,
 ): void {
 	const clamped = Math.max(0, Math.min(1, normValue));
 	const pct = Math.round(clamped * 100);
 	setBrightnessState(clamped);
 
-	activeBus = getBusForConnector(connector);
 	pendingVal = pct;
 
 	if (debounceTimer) {

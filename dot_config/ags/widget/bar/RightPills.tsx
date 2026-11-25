@@ -151,7 +151,7 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 					orientation={Gtk.Orientation.HORIZONTAL}
 					draw_value={false}
 					valign={Gtk.Align.CENTER}
-					width_request={84}
+					width_request={76}
 					onRealize={(self: Gtk.Scale) => {
 						scaleRef = self;
 						self.set_range(0, 100);
@@ -180,7 +180,7 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 				size={34}
 				iconSize={15}
 				strokeWidth={2}
-				color="#C44356"
+				color="rgba(196, 67, 86, 0.48)"
 				bgColor="transparent"
 				minPip={0}
 				showArc={() => displayRing() > 0.005}
