@@ -1,28 +1,54 @@
-:root {
-  --spice-main: #0e0e11;
-  --spice-main-elevated: #151319;
-  --spice-sidebar: #0b0b0e;
-  --spice-player: #0e0e11;
-  --spice-card: #16141a;
-  --spice-highlight: #24151a;
-  --spice-highlight-elevated: #2b181f;
-  --spice-selected-row: #351b23;
-  --spice-button: #c44356;
-  --spice-button-active: #ff5d62;
-  --spice-text: #dfd1d4;
-  --spice-subtext: #9e9195;
+:root,
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set {
+  --spice-main: #0e0e11 !important;
+  --spice-main-elevated: #151319 !important;
+  --spice-sidebar: #0b0b0e !important;
+  --spice-player: #0e0e11 !important;
+  --spice-card: #16141a !important;
+  --spice-highlight: #24151a !important;
+  --spice-highlight-elevated: #2b181f !important;
+  --spice-selected-row: #351b23 !important;
+  --spice-button: #c44356 !important;
+  --spice-button-active: #ff5d62 !important;
+  --spice-text: #dfd1d4 !important;
+  --spice-subtext: #9e9195 !important;
+
+  --background-base: #0e0e11 !important;
+  --background-highlight: #1a1518 !important;
+  --background-press: #24151a !important;
+  --background-elevated-base: #151319 !important;
+  --background-elevated-highlight: #24151a !important;
+  --background-tinted-base: rgba(255, 255, 255, 0.05) !important;
+  --background-tinted-highlight: rgba(255, 93, 98, 0.12) !important;
+  --text-base: #dfd1d4 !important;
+  --text-subdued: #9e9195 !important;
+  --text-bright-accent: #ff5d62 !important;
+  --essential-bright-accent: #ff5d62 !important;
+}
+
+.Root__top-container,
+.Root__main-view,
+.main-view-container__scroll-node,
+.Root__now-playing-bar {
+  background-color: #0e0e11 !important;
+}
+
+.Root__nav-bar,
+.main-yourLibraryX-libraryContainer {
+  background-color: #0b0b0e !important;
 }
 
 /* Replace default Spotify green accents with Obsidian Crimson */
 .main-playButton-PlayButton > button,
 button[data-testid="play-button"] > span {
-  background-color: var(--spice-button) !important;
+  background-color: #c44356 !important;
   color: #ffffff !important;
 }
 
 .main-playButton-PlayButton > button:hover,
 button[data-testid="play-button"]:hover > span {
-  background-color: var(--spice-button-active) !important;
+  background-color: #ff5d62 !important;
 }
 
 .encore-bright-accent-set {

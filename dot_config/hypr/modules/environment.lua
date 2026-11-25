@@ -16,7 +16,7 @@ hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
 -- Theme and style overrides
-hl.env("GTK_THEME", "Catppuccin-Red-Dark")
+-- GTK / Qt theming (let libadwaita + gtk-4.0/gtk.css handle GTK4)
 hl.env("QT_STYLE_OVERRIDE", "kvantum")
 
 -- Utility arguments
