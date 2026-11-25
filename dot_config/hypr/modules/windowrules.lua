@@ -187,7 +187,7 @@ hl.layer_rule({
     name = "ags-spotify-rule",
     blur = true,
     ignore_alpha = 0.2,
-    animation = "popin 85%",
+    animation = "fade",
     match = { namespace = "ags-spotify" }
 })
 
@@ -244,7 +244,7 @@ hl.layer_rule({
     name = "ags-controlcenter-rule",
     blur = true,
     ignore_alpha = 0.2,
-    animation = "popin 85%",
+    animation = "fade",
     match = { namespace = "ags-controlcenter" }
 })
 

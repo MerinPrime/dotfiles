@@ -41,13 +41,6 @@ colors:
     active_border: "#5c0f1caa"
     inactive_border: "#1e1e2eaa"
 
-  mako:
-    background: "#111826cc"
-    text: "#cdd6f4"
-    border: "#65659a19"
-    progress: "#65659a19"
-    high_text: "#ffb4abff"
-
   ags:
     bg_main: "#0e0e11"
     border_main: "#65659a"
@@ -64,12 +57,6 @@ colors:
     error: "#ff3c5c"
     directory: "#ff3c5c"
     git: "#45475a"
-
-  wlogout:
-    background: "#111826"
-    border: "#65659a"
-    text: "#ffffff"
-    accent: "#9b1b1b"
 
   hyprlock:
     background: "#111826"
