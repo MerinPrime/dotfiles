@@ -1,0 +1,39 @@
+:root {
+  --spice-main: #0e0e11;
+  --spice-main-elevated: #151319;
+  --spice-sidebar: #0b0b0e;
+  --spice-player: #0e0e11;
+  --spice-card: #16141a;
+  --spice-highlight: #24151a;
+  --spice-highlight-elevated: #2b181f;
+  --spice-selected-row: #351b23;
+  --spice-button: #c44356;
+  --spice-button-active: #ff5d62;
+  --spice-text: #dfd1d4;
+  --spice-subtext: #9e9195;
+}
+
+/* Replace default Spotify green accents with Obsidian Crimson */
+.main-playButton-PlayButton > button,
+button[data-testid="play-button"] > span {
+  background-color: var(--spice-button) !important;
+  color: #ffffff !important;
+}
+
+.main-playButton-PlayButton > button:hover,
+button[data-testid="play-button"]:hover > span {
+  background-color: var(--spice-button-active) !important;
+}
+
+.encore-bright-accent-set {
+  --background-base: #c44356 !important;
+  --background-highlight: #ff5d62 !important;
+  --background-press: #a83146 !important;
+  --text-base: #ffffff !important;
+}
+
+/* Active playback bar */
+.playback-bar__progress-time-elapsed,
+.progress-bar__fg {
+  background-color: #ff5d62 !important;
+}

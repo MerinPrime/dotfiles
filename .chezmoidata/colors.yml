@@ -1,16 +1,16 @@
 colors:
   kitty:
-    foreground: "#CDD6F4"
-    background: "#181825"
+    foreground: "#DFD1D4"
+    background: "#0E0E11"
 
-    selection_foreground: "#111217"
-    selection_background: "#F5E0DC"
+    selection_foreground: "#DFD1D4"
+    selection_background: "#3B1821"
 
-    color0: "#1E1E2E"
-    color8: "#585B70"
+    color0: "#1A181E"
+    color8: "#5C545A"
 
-    color1: "#F38BA8"
-    color9: "#F38BA8"
+    color1: "#FF5D62"
+    color9: "#FF5D62"
 
     color2: "#A6E3A1"
     color10: "#A6E3A1"
@@ -39,18 +39,18 @@ colors:
 
   hypr:
     active_border: "#5c0f1caa"
-    inactive_border: "#1e1e2eaa"
+    inactive_border: "#242024aa"
 
   ags:
     bg_main: "#0e0e11"
-    border_main: "#65659a"
-    text_main: "#ffffff"
+    border_main: "#ffffff0d"
+    text_main: "#dfd1d4"
     text_muted: "#cccccc"
     shadow: "#000000"
 
     accent_active: "#ff5d62"
     accent_urgent: "#ff3c5c"
-    spotify: "#ffa0a0"
+    spotify: "#f08589"
 
   starship:
     success: "#9b1b1b"
@@ -59,7 +59,7 @@ colors:
     git: "#45475a"
 
   hyprlock:
-    background: "#111826"
-    text: "#ffffff"
-    accent: "#9b1b1b"
+    background: "#0e0e11"
+    text: "#dfd1d4"
+    accent: "#ff5d62"
 
