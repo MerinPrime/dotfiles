@@ -5,6 +5,7 @@ import Hardware from "./Hardware"
 import Spotify from "./Spotify"
 import RightPills from "./RightPills"
 import Clock from "./Clock"
+import PowerPill from "./PowerPill"
 
 export default function Bar(gdkmonitor: Gdk.Monitor) {
   const { TOP, LEFT, RIGHT } = Astal.WindowAnchor
@@ -53,6 +54,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
           >
             <Clock />
           </box>
+          <PowerPill />
         </box>
       </centerbox>
     </window>

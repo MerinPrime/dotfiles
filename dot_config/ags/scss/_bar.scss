@@ -303,6 +303,88 @@ centerbox {
   }
 }
 
+.power-pill-standalone {
+  margin-left: 8px;
+
+  .power-pill-box {
+    margin: 0;
+    padding: 0;
+    min-height: 34px;
+    min-width: 34px;
+    border-radius: 9999px;
+    background-color: $surface-bar;
+    border: 2px solid $border-subtle;
+    box-shadow: none;
+    transition:
+      border-color 0.28s $ease-smooth,
+      background-color 0.28s $ease-smooth,
+      padding 0.24s $ease-smooth;
+
+    &.hovered {
+      padding-left: 6px;
+      border-color: rgba($accent-active, 0.25);
+      background-color: rgba(36, 13, 18, 0.52);
+
+      .power-main-btn {
+        transform: scale(1.1);
+
+        .power-main-icon {
+          color: $accent-active;
+        }
+      }
+    }
+
+    .power-main-btn {
+      all: unset;
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 9999px;
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      .power-main-icon {
+        color: $text-main;
+        transition: color 0.24s $ease-smooth;
+      }
+    }
+
+    .power-pill-actions {
+      margin-right: 2px;
+    }
+
+    .power-action-btn {
+      all: unset;
+      min-width: 26px;
+      min-height: 26px;
+      border-radius: 9999px;
+      transition:
+        background-color 0.16s $ease-smooth,
+        transform 0.16s $ease-smooth;
+
+      .power-action-icon {
+        color: rgba($text-main, 0.68);
+        transition: color 0.16s $ease-smooth;
+      }
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.08);
+        transform: scale(1.06);
+
+        .power-action-icon {
+          color: #ffffff;
+        }
+      }
+
+      &.power-action-reboot:hover {
+        background-color: rgba($accent-active, 0.14);
+
+        .power-action-icon {
+          color: $accent-active;
+        }
+      }
+    }
+  }
+}
+
 tooltip {
   background-color: rgba($bg-main, 0.8);
   color: $text-main;
