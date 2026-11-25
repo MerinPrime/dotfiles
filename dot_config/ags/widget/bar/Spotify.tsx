@@ -37,6 +37,15 @@ export default function Spotify() {
 			halign={Gtk.Align.CENTER}
 			valign={Gtk.Align.CENTER}
 			visible={isSpotifyVisible}
+			onRealize={(self: Gtk.Box) => {
+				createEffect(() => {
+					if (hasSpotifyTrack() && spotifyIsPlaying()) {
+						self.add_css_class("playing");
+					} else {
+						self.remove_css_class("playing");
+					}
+				});
+			}}
 		>
 			<button
 				name="custom-spotify"
