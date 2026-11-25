@@ -50,6 +50,7 @@ export default function SpotifyPopup() {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
 	const cardProvider = new Gtk.CssProvider();
 	let windowRef: any = null;
+	let cardRef: Gtk.Box | null = null;
 	let progressBarRef: Gtk.ProgressBar | null = null;
 
 	const display = Gdk.Display.get_default();
@@ -140,6 +141,16 @@ export default function SpotifyPopup() {
 					Gtk.STYLE_PROVIDER_PRIORITY_USER + 10,
 				);
 				self.connect("notify::visible", () => {
+					if (!self.visible) {
+						if (cardRef) cardRef.remove_css_class("open");
+					} else if (cardRef) {
+						cardRef.remove_css_class("open");
+						GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
+							if (cardRef) cardRef.add_css_class("open");
+							return GLib.SOURCE_REMOVE;
+						});
+					}
+
 					const backdrop = app.get_window("spotify-backdrop");
 					if (backdrop && backdrop.visible !== self.visible) {
 						backdrop.set_visible(self.visible);
@@ -152,6 +163,7 @@ export default function SpotifyPopup() {
 				orientation={Gtk.Orientation.VERTICAL}
 				width_request={360}
 				onRealize={(self: Gtk.Box) => {
+					cardRef = self;
 					self
 						.get_style_context()
 						.add_provider(cardProvider, Gtk.STYLE_PROVIDER_PRIORITY_USER);

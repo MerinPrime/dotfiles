@@ -27,13 +27,13 @@ window.PowerMenuWindow {
   min-height: 110px;
   padding: 16px 12px;
   border-radius: 20px;
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: $surface-control;
+  border: 1px solid $border-control;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   .powermenu-icon {
     font-family: $font-mono;
-    color: #ffffff;
+    color: $text-main;
     transition: all 0.2s ease;
   }
 
@@ -41,69 +41,45 @@ window.PowerMenuWindow {
     font-family: $font-ui;
     font-size: 13px;
     font-weight: 600;
-    color: #ffffff;
+    color: $text-main;
     transition: all 0.2s ease;
   }
 
   &:hover,
   &.selected {
     transform: translateY(-4px) scale(1.05);
-    background-color: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.25);
+    background-color: $surface-control-hover;
+    border-color: rgba(255, 255, 255, 0.18);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
   }
 
   &.powermenu-btn-shutdown:hover,
-  &.powermenu-btn-shutdown.selected {
-    background-color: rgba(255, 75, 75, 0.22);
-    border-color: rgba(255, 75, 75, 0.55);
-    .powermenu-icon {
-      color: #ff5555;
-    }
-  }
-
+  &.powermenu-btn-shutdown.selected,
   &.powermenu-btn-reboot:hover,
   &.powermenu-btn-reboot.selected {
-    background-color: rgba(255, 175, 50, 0.22);
-    border-color: rgba(255, 175, 50, 0.55);
+    background-color: rgba($accent-active, 0.14);
+    border-color: rgba($accent-active, 0.35);
     .powermenu-icon {
-      color: #ffaa33;
+      color: $accent-active;
+    }
+    .powermenu-label {
+      color: #ffffff;
     }
   }
 
   &.powermenu-btn-lock:hover,
-  &.powermenu-btn-lock.selected {
-    background-color: rgba(100, 180, 255, 0.22);
-    border-color: rgba(100, 180, 255, 0.55);
-    .powermenu-icon {
-      color: #66b5ff;
-    }
-  }
-
+  &.powermenu-btn-lock.selected,
   &.powermenu-btn-logout:hover,
-  &.powermenu-btn-logout.selected {
-    background-color: rgba(192, 132, 252, 0.22);
-    border-color: rgba(192, 132, 252, 0.55);
-    .powermenu-icon {
-      color: #c084fc;
-    }
-  }
-
+  &.powermenu-btn-logout.selected,
   &.powermenu-btn-suspend:hover,
-  &.powermenu-btn-suspend.selected {
-    background-color: rgba(52, 211, 153, 0.22);
-    border-color: rgba(52, 211, 153, 0.55);
-    .powermenu-icon {
-      color: #34d399;
-    }
-  }
-
+  &.powermenu-btn-suspend.selected,
   &.powermenu-btn-hibernate:hover,
   &.powermenu-btn-hibernate.selected {
-    background-color: rgba(251, 191, 36, 0.22);
-    border-color: rgba(251, 191, 36, 0.55);
-    .powermenu-icon {
-      color: #fbbf24;
+    background-color: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.20);
+    .powermenu-icon,
+    .powermenu-label {
+      color: #ffffff;
     }
   }
 }

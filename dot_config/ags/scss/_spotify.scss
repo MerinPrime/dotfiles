@@ -36,6 +36,16 @@ popover.SpotifyPopover {
   padding: 18px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
   overflow: hidden;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.97);
+  transition:
+    opacity 0.22s $ease-smooth,
+    transform 0.24s $ease-smooth;
+
+  &.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .spotify-popup-cover {

@@ -1,3 +1,4 @@
+import GLib from "gi://GLib?version=2.0"
 import { Astal, Gtk, Gdk } from "ags/gtk4"
 import app from "ags/gtk4/app"
 import Pango from "gi://Pango?version=1.0"
@@ -69,6 +70,10 @@ function NotificationItem({ item }: { item: PopupNotification }) {
       can_target={true}
       onRealize={(self: Gtk.Box) => {
         self.add_controller(clickController)
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
+          self.add_css_class("visible")
+          return GLib.SOURCE_REMOVE
+        })
       }}
     >
       <NotificationIcon notif={notif} />
