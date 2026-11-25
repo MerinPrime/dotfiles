@@ -188,19 +188,6 @@ centerbox {
       }
     }
 
-    &.entering,
-    &.leaving {
-      min-width: 0px;
-      margin-left: 0px;
-      margin-right: 0px;
-      opacity: 0;
-      transition:
-        min-width 0.28s $ease-smooth,
-        margin-left 0.28s $ease-smooth,
-        margin-right 0.28s $ease-smooth,
-        opacity 0.20s $ease-smooth;
-    }
-
     &.urgent {
       color: $accent-urgent;
       background-color: rgba($accent-urgent, 0.2);

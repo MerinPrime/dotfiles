@@ -1,5 +1,5 @@
 import { Gtk, Gdk } from "ags/gtk4";
-import { createMemo, createState, For, createEffect } from "gnim";
+import { createMemo, For, createEffect } from "gnim";
 import cairo from "cairo";
 import GLib from "gi://GLib?version=2.0";
 import {
@@ -68,9 +68,6 @@ export default function Workspaces() {
 	);
 
 	const buttonMap = new Map<number, Gtk.Button>();
-	const leaveTimers = new Map<number, number>();
-	const [renderedWs, setRenderedWs] = createState<number[]>(workspaces());
-	let hasMounted = false;
 	let daRef: Gtk.DrawingArea | null = null;
 
 	const DURATION_LEAD = 240; // ms
@@ -213,55 +210,8 @@ export default function Workspaces() {
 	}
 
 	createEffect(() => {
-		const targetList = workspaces();
-		const targetSet = new Set(targetList);
-		const currentRendered = renderedWs.peek();
-
-		// Cancel leave timers for workspaces that came back
-		for (const id of targetList) {
-			const timer = leaveTimers.get(id);
-			if (timer !== undefined) {
-				GLib.source_remove(timer);
-				leaveTimers.delete(id);
-			}
-			const btn = buttonMap.get(id);
-			if (btn) btn.remove_css_class("leaving");
-		}
-
-		// Schedule animated removal for workspaces that disappeared
-		for (const id of currentRendered) {
-			if (!targetSet.has(id) && !leaveTimers.has(id)) {
-				const btn = buttonMap.get(id);
-				if (btn) btn.add_css_class("leaving");
-
-				const tid = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
-					leaveTimers.delete(id);
-					if (!new Set(workspaces()).has(id)) {
-						buttonMap.delete(id);
-						setRenderedWs((prev) => prev.filter((x) => x !== id));
-						GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, () => {
-							requestPositionUpdate(activeWorkspace());
-							return GLib.SOURCE_REMOVE;
-						});
-					}
-					return GLib.SOURCE_REMOVE;
-				});
-				leaveTimers.set(id, tid);
-			}
-		}
-
-		// Merge new workspaces while keeping leaving ones until their collapse finishes
-		const merged = Array.from(new Set([...currentRendered, ...targetList])).sort(
-			(a, b) => a - b,
-		);
-		if (
-			merged.length !== currentRendered.length ||
-			merged.some((v, i) => v !== currentRendered[i])
-		) {
-			setRenderedWs(merged);
-		}
-
 		const curWs = activeWorkspace();
+		const _allWs = workspaces();
 		requestPositionUpdate(curWs);
 	});
 
@@ -314,7 +264,6 @@ export default function Workspaces() {
 			name="workspaces"
 			class="workspaces-box"
 			onRealize={() => {
-				hasMounted = true;
 				GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
 					requestPositionUpdate(activeWorkspace());
 					return GLib.SOURCE_REMOVE;
@@ -322,12 +271,11 @@ export default function Workspaces() {
 			}}
 		>
 			<box class="regular-workspaces">
-				<For each={renderedWs} id={(id: number) => id}>
+				<For each={workspaces} id={(id: number) => id}>
 					{(wsId: number) => {
 						const wsClass = createMemo(() =>
 							activeWorkspace() === wsId ? "active" : "",
 						);
-						const animateIn = hasMounted;
 						return (
 							<button
 								class={wsClass}
@@ -335,13 +283,6 @@ export default function Workspaces() {
 								onClicked={() => focusWorkspace(wsId)}
 								onRealize={(self: Gtk.Button) => {
 									buttonMap.set(wsId, self);
-									if (animateIn) {
-										self.add_css_class("entering");
-										GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
-											self.remove_css_class("entering");
-											return GLib.SOURCE_REMOVE;
-										});
-									}
 									if (activeWorkspace() === wsId) {
 										GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
 											requestPositionUpdate(wsId);
