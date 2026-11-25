@@ -68,7 +68,6 @@ export default function Workspaces() {
 	);
 
 	const buttonMap = new Map<number, Gtk.Button>();
-	const revealerMap = new Map<number, Gtk.Revealer>();
 	const leaveTimers = new Map<number, number>();
 	const [renderedWs, setRenderedWs] = createState<number[]>(workspaces());
 	let hasMounted = false;
@@ -225,27 +224,20 @@ export default function Workspaces() {
 				GLib.source_remove(timer);
 				leaveTimers.delete(id);
 			}
-			const rev = revealerMap.get(id);
 			const btn = buttonMap.get(id);
 			if (btn) btn.remove_css_class("leaving");
-			if (rev && !rev.get_reveal_child()) {
-				rev.set_reveal_child(true);
-			}
 		}
 
 		// Schedule animated removal for workspaces that disappeared
 		for (const id of currentRendered) {
 			if (!targetSet.has(id) && !leaveTimers.has(id)) {
-				const rev = revealerMap.get(id);
 				const btn = buttonMap.get(id);
 				if (btn) btn.add_css_class("leaving");
-				if (rev) rev.set_reveal_child(false);
 
-				const tid = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 320, () => {
+				const tid = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
 					leaveTimers.delete(id);
 					if (!new Set(workspaces()).has(id)) {
 						buttonMap.delete(id);
-						revealerMap.delete(id);
 						setRenderedWs((prev) => prev.filter((x) => x !== id));
 						GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, () => {
 							requestPositionUpdate(activeWorkspace());
@@ -335,45 +327,35 @@ export default function Workspaces() {
 						const wsClass = createMemo(() =>
 							activeWorkspace() === wsId ? "active" : "",
 						);
-						const startRevealed = !hasMounted;
+						const animateIn = hasMounted;
 						return (
-							<revealer
-								transitionType={Gtk.RevealerTransitionType.SLIDE_LEFT}
-								transitionDuration={300}
-								revealChild={startRevealed}
-								onRealize={(rev: Gtk.Revealer) => {
-									revealerMap.set(wsId, rev);
-									if (!startRevealed) {
+							<button
+								class={wsClass}
+								cursor={pointerCursor}
+								onClicked={() => focusWorkspace(wsId)}
+								onRealize={(self: Gtk.Button) => {
+									buttonMap.set(wsId, self);
+									if (animateIn) {
+										self.add_css_class("entering");
 										GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
-											if (!leaveTimers.has(wsId)) {
-												rev.set_reveal_child(true);
-											}
+											self.remove_css_class("entering");
+											return GLib.SOURCE_REMOVE;
+										});
+									}
+									if (activeWorkspace() === wsId) {
+										GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
+											requestPositionUpdate(wsId);
 											return GLib.SOURCE_REMOVE;
 										});
 									}
 								}}
 							>
-								<button
-									class={wsClass}
-									cursor={pointerCursor}
-									onClicked={() => focusWorkspace(wsId)}
-									onRealize={(self: Gtk.Button) => {
-										buttonMap.set(wsId, self);
-										if (activeWorkspace() === wsId) {
-											GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
-												requestPositionUpdate(wsId);
-												return GLib.SOURCE_REMOVE;
-											});
-										}
-									}}
-								>
-									<label
-										label={String(wsId)}
-										halign={Gtk.Align.CENTER}
-										valign={Gtk.Align.CENTER}
-									/>
-								</button>
-							</revealer>
+								<label
+									label={String(wsId)}
+									halign={Gtk.Align.CENTER}
+									valign={Gtk.Align.CENTER}
+								/>
+							</button>
 						);
 					}}
 				</For>
