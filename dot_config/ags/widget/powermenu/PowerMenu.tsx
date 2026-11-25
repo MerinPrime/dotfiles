@@ -261,9 +261,9 @@ export default function PowerMenu() {
           name="powermenu-card"
           orientation={Gtk.Orientation.VERTICAL}
           spacing={8}
-          width_request={350}
-          hexpand={false}
-          vexpand={false}
+          width_request={360}
+          hexpand={true}
+          vexpand={true}
           halign={Gtk.Align.CENTER}
           valign={Gtk.Align.CENTER}
           can_target={true}
