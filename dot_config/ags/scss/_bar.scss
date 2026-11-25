@@ -274,35 +274,12 @@ centerbox {
 
   .brightness-pill-box {
     &.hovered {
-      padding-left: 12px;
+      padding-left: 10px;
       border-color: $border-active;
     }
 
-    .brightness-scale {
-      min-height: 16px;
-      margin-right: 4px;
-
-      trough {
-        min-height: 6px;
-        border-radius: 999px;
-        background-color: rgba(255, 255, 255, 0.08);
-      }
-
-      highlight {
-        min-height: 6px;
-        border-radius: 999px;
-        background-color: rgba(196, 67, 86, 0.55);
-      }
-
-      slider {
-        min-width: 0;
-        min-height: 0;
-        margin: 0;
-        padding: 0;
-        background: transparent;
-        border: none;
-        box-shadow: none;
-      }
+    .brightness-slider-canvas {
+      margin-right: 2px;
     }
   }
 }

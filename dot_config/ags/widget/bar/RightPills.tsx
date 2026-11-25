@@ -43,6 +43,7 @@ function VpnPill() {
 }
 
 function BrightnessPill({ connector }: { connector: string | null }) {
+	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
 	const [hovered, setHovered] = createState(false);
 	const [displayRing, setDisplayRing] = createState(0);
 
@@ -51,8 +52,7 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 	let animSourceId: any = null;
 	let currentVal = 0;
 	let lastTime = Date.now();
-	let scaleRef: Gtk.Scale | null = null;
-	let updatingFromState = false;
+	let dragAreaRef: Gtk.DrawingArea | null = null;
 
 	const startRingAnim = () => {
 		if (animSourceId) return;
@@ -146,30 +146,66 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 					});
 				}}
 			>
-				<Gtk.Scale
-					class="brightness-scale"
-					orientation={Gtk.Orientation.HORIZONTAL}
-					draw_value={false}
+				<drawingarea
+					class="brightness-slider-canvas"
+					cursor={pointerCursor}
+					contentWidth={72}
+					contentHeight={24}
 					valign={Gtk.Align.CENTER}
-					width_request={76}
-					onRealize={(self: Gtk.Scale) => {
-						scaleRef = self;
-						self.set_range(0, 100);
-						self.set_increments(5, 10);
-						self.set_value(Math.round(brightness() * 100));
+					onRealize={(self: Gtk.DrawingArea) => {
+						dragAreaRef = self;
 
-						self.connect("value-changed", () => {
-							if (updatingFromState) return;
-							setBrightness(self.get_value() / 100, connector);
+						const updateFromX = (x: number) => {
+							const w = self.get_width();
+							if (w <= 8) return;
+							const pad = 4;
+							const norm = (x - pad) / (w - pad * 2);
+							setBrightness(norm, connector);
+						};
+
+						let dragStartX = 0;
+						const drag = new Gtk.GestureDrag();
+						drag.connect("drag-begin", (_g, startX) => {
+							dragStartX = startX;
+							updateFromX(startX);
+						});
+						drag.connect("drag-update", (_g, offsetX) => {
+							updateFromX(dragStartX + offsetX);
+						});
+						self.add_controller(drag);
+
+						self.set_draw_func((_area, cr: any, w: number, h: number) => {
+							const pad = 4;
+							const barH = 4;
+							const r = barH / 2;
+							const y = (h - barH) / 2;
+							const trackW = Math.max(1, w - pad * 2);
+							const val = Math.max(0, Math.min(1, brightness()));
+							const fillW = Math.max(barH, trackW * val);
+
+							const drawPill = (px: number, py: number, pw: number, ph: number, pr: number) => {
+								cr.newSubPath();
+								cr.arc(px + pw - pr, py + pr, pr, -Math.PI / 2, Math.PI / 2);
+								cr.arc(px + pr, py + pr, pr, Math.PI / 2, (3 * Math.PI) / 2);
+								cr.closePath();
+							};
+
+							// Track
+							cr.setSourceRGBA(1, 1, 1, 0.10);
+							drawPill(pad, y, trackW, barH, r);
+							cr.fill();
+
+							// Active fill
+							if (val > 0.005) {
+								cr.setSourceRGBA(196 / 255, 67 / 255, 86 / 255, 0.65);
+								drawPill(pad, y, fillW, barH, r);
+								cr.fill();
+							}
 						});
 
 						createEffect(() => {
-							const pct = Math.round(brightness() * 100);
-							if (scaleRef && Math.abs(scaleRef.get_value() - pct) > 0.5) {
-								updatingFromState = true;
-								scaleRef.set_value(pct);
-								updatingFromState = false;
-							}
+							brightness();
+							if (dragAreaRef) dragAreaRef.queue_draw();
 						});
 					}}
 				/>
