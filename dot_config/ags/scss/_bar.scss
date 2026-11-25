@@ -188,6 +188,10 @@ centerbox {
       }
     }
 
+    &.leaving {
+      opacity: 0;
+    }
+
     &.urgent {
       color: $accent-urgent;
       background-color: rgba($accent-urgent, 0.2);
