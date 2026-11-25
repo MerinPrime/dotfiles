@@ -11,6 +11,7 @@ hl.on("hyprland.start", function()
     hl.dispatch(hl.dsp.focus({ workspace = 1 }))
 
     -- Core UI components
+    hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/startup-brightness.sh")
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
     -- Wallpapers are rendered directly by AGS WallpaperBackground widget
     -- hl.exec_cmd("awww-daemon")
