@@ -24,6 +24,14 @@ centerbox {
   min-height: 34px;
 }
 
+#left {
+  transition: border-color 0.25s $ease-smooth;
+
+  &:hover {
+    border-color: $border-active;
+  }
+}
+
 #center {
   transition:
     border-color 0.45s $ease-smooth,
@@ -98,10 +106,10 @@ centerbox {
     min-height: 34px;
     min-width: 34px;
     border-radius: 9999px;
-    background-color: rgba($bg-main, 0.45);
-    border: 2px solid rgba(255, 255, 255, 0.05);
+    background-color: $surface-bar;
+    border: 2px solid $border-subtle;
     box-shadow: none;
-    transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+    transition: all 0.25s $ease-smooth;
 
     .progress-circle-overlay {
       min-width: 34px;
@@ -118,6 +126,7 @@ centerbox {
 
     &.hovered {
       padding-right: 10px;
+      border-color: $border-active;
     }
 
     .hw-pill-label {
@@ -259,7 +268,7 @@ centerbox {
 
   .vpn-pill-box {
     &:hover {
-      border-color: $border-control;
+      border-color: $border-active;
     }
 
     &.active {
