@@ -216,7 +216,7 @@ export default function Workspaces() {
 	createEffect(() => {
 		const targetList = workspaces();
 		const targetSet = new Set(targetList);
-		const currentRendered = renderedWs();
+		const currentRendered = renderedWs.peek();
 
 		// Cancel leave timers for workspaces that came back
 		for (const id of targetList) {
@@ -241,7 +241,7 @@ export default function Workspaces() {
 				if (btn) btn.add_css_class("leaving");
 				if (rev) rev.set_reveal_child(false);
 
-				const tid = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 230, () => {
+				const tid = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 320, () => {
 					leaveTimers.delete(id);
 					if (!new Set(workspaces()).has(id)) {
 						buttonMap.delete(id);
@@ -338,8 +338,8 @@ export default function Workspaces() {
 						const startRevealed = !hasMounted;
 						return (
 							<revealer
-								transitionType={Gtk.RevealerTransitionType.SLIDE_RIGHT}
-								transitionDuration={220}
+								transitionType={Gtk.RevealerTransitionType.SLIDE_LEFT}
+								transitionDuration={300}
 								revealChild={startRevealed}
 								onRealize={(rev: Gtk.Revealer) => {
 									revealerMap.set(wsId, rev);

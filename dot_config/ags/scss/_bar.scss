@@ -190,6 +190,7 @@ centerbox {
 
     &.leaving {
       opacity: 0;
+      transition: opacity 0.26s $ease-smooth;
     }
 
     &.urgent {
