@@ -113,8 +113,8 @@ if __name__ == "__main__":
 
     out = "/home/merin/.config/ags/assets"
 
-    # Primary DP-1: 3440x1440
-    generate_wallpapers(src, out, width=3440, height=1440, top_border=54, gaps_out=12, radius=24, prefix="")
+    # Primary DP-1: 3440x1440 (bar 46 + gaps_out.top 8 + border_size 3 = 57)
+    generate_wallpapers(src, out, width=3440, height=1440, top_border=57, gaps_out=12, radius=24, prefix="")
     # Secondary HDMI-A-1: 1920x1080
-    generate_wallpapers(src, out, width=1920, height=1080, top_border=54, gaps_out=12, radius=24, prefix="1080_")
+    generate_wallpapers(src, out, width=1920, height=1080, top_border=57, gaps_out=12, radius=24, prefix="1080_")
     print("Wallpapers generated successfully.")
