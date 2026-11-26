@@ -197,7 +197,7 @@ window.Wallpaper {
   min-width: 100%;
 
   .launcher-scroll-content {
-    padding-right: 12px;
+    padding-right: 0;
   }
 }
 
@@ -286,7 +286,7 @@ scrollbar {
   border: none;
 
   &.vertical {
-    margin-right: -4px;
+    margin-right: -9px;
     min-width: 4px;
   }
 
