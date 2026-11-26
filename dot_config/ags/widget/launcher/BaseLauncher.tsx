@@ -37,7 +37,6 @@ export interface BaseLauncherProps<T> {
 		selectedIndex: Accessor<number>,
 		selectIndex: (index: number) => void,
 		onLaunch: (item: T) => void,
-		query: Accessor<string>,
 	) => any;
 }
 
@@ -522,7 +521,6 @@ export default function BaseLauncher<T>({
 											selectedIndex,
 											selectByPointer,
 											handleLaunch,
-											query,
 										);
 									}
 									const entryClass = createMemo(() =>

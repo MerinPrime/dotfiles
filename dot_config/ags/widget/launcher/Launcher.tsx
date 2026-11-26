@@ -198,14 +198,13 @@ export default function Launcher() {
 				recordAppLaunch(item.id);
 				item.launch();
 			}}
-			renderItem={(item, index, selectedIndex, selectIndex, handleLaunch, query) => (
+			renderItem={(item, index, selectedIndex, selectIndex, handleLaunch) => (
 				<AppItem
 					item={item}
 					index={index}
 					selectedIndex={selectedIndex}
 					onSelect={selectIndex}
 					onLaunch={handleLaunch}
-					query={query}
 				/>
 			)}
 		/>
