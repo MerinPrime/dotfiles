@@ -24,7 +24,7 @@ export default function ProgressCircle({
 	color = "#ff3c5c",
 	bgColor = "transparent",
 	showArc = () => true,
-	minPip = 0.018,
+	minPip = 0,
 	iconSize = 14,
 }: ProgressCircleProps) {
 	let currentVal = progress() || 0;
@@ -91,8 +91,8 @@ export default function ProgressCircle({
 							cr.stroke();
 						}
 
-						// 2. Draw progress arc (with minimum pip if specified so it never disappears on 0% load)
-						const effectiveVal = Math.max(minPip, currentVal);
+						// 2. Draw progress arc (hidden completely when value is 0)
+						const effectiveVal = currentVal > 0.002 ? Math.max(minPip, currentVal) : 0;
 						if (showArc() && effectiveVal > 0) {
 							cr.setLineWidth(strokeWidth);
 							cr.setSourceRGBA(fgR, fgG, fgB, fgA);

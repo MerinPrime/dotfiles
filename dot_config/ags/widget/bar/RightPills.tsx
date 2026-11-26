@@ -62,7 +62,7 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 			const dt = Math.min(0.1, (now - lastTime) / 1000);
 			lastTime = now;
 
-			const target = hovered() ? Math.max(0.02, brightness()) : 0;
+			const target = hovered() ? brightness() : 0;
 			const diff = target - currentVal;
 
 			if (Math.abs(diff) < 0.002) {
