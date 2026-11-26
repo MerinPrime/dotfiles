@@ -19,10 +19,8 @@ export default function AppItem({
 	onLaunch,
 }: AppItemProps) {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
-	const isSelected = createMemo(() => selectedIndex() === index());
-	const isCalc = item.id.startsWith("calculator-result-");
 	const entryClass = createMemo(() =>
-		`${isSelected() ? "selected" : ""}${isCalc ? " calc-entry" : ""}`.trim(),
+		selectedIndex() === index() ? "selected" : "",
 	);
 
 	return (
@@ -40,29 +38,11 @@ export default function AppItem({
 			}}
 		>
 			<box
-				spacing={16}
+				spacing={item.icon ? 16 : 0}
 				valign={Gtk.Align.CENTER}
 				hexpand={true}
 			>
-				{item.icon ? (
-					<image class="app-icon" icon_name={item.icon} pixel_size={36} />
-				) : isCalc ? (
-					<box
-						class="calc-badge"
-						width_request={36}
-						height_request={36}
-						valign={Gtk.Align.CENTER}
-						halign={Gtk.Align.CENTER}
-					>
-						<label
-							label="="
-							hexpand={true}
-							vexpand={true}
-							halign={Gtk.Align.CENTER}
-							valign={Gtk.Align.CENTER}
-						/>
-					</box>
-				) : null}
+				{item.icon ? <image icon_name={item.icon} pixel_size={36} /> : null}
 				<box
 					orientation={Gtk.Orientation.VERTICAL}
 					spacing={2}
@@ -87,11 +67,6 @@ export default function AppItem({
 						/>
 					) : null}
 				</box>
-				<label
-					class="entry-hint"
-					label={isCalc ? "Copy ↵" : "↵"}
-					valign={Gtk.Align.CENTER}
-				/>
 			</box>
 		</button>
 	);
