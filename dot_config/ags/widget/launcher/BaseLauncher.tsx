@@ -63,6 +63,7 @@ export default function BaseLauncher<T>({
 	const [selectedIndex, setSelectedIndex] = createState(0);
 	const [typedChars, setTypedChars] = createState<TypedChar[]>([]);
 	const [overlayAllowed, setOverlayAllowed] = createState(true);
+	const [hasSelection, setHasSelection] = createState(false);
 
 	const scroller = new SmoothScroller();
 	let searchEntry: Gtk.Entry | null = null;
@@ -81,6 +82,10 @@ export default function BaseLauncher<T>({
 		const q = query();
 		return overlayAllowed() && q.length <= 32;
 	});
+
+	const showSmoothCaret = createMemo(
+		() => useAnimatedOverlay() && !hasSelection(),
+	);
 
 	function syncCaret(entry: Gtk.Entry | null) {
 		if (caretTimer !== null) {
@@ -117,13 +122,15 @@ export default function BaseLauncher<T>({
 	function updateOverlayAllowed(entry: Gtk.Entry | null) {
 		if (!entry) {
 			setOverlayAllowed(false);
+			setHasSelection(false);
 			return;
 		}
 		const txt = entry.get_text() ?? "";
 		const [hasSel] = entry.get_selection_bounds();
-		const allowed = !hasSel && txt.length <= 32;
+		const allowed = txt.length <= 32;
+		setHasSelection(hasSel);
 		setOverlayAllowed(allowed);
-		if (allowed) syncCaret(entry);
+		if (allowed && !hasSel) syncCaret(entry);
 	}
 
 	function triggerIconPulse() {
@@ -328,7 +335,7 @@ export default function BaseLauncher<T>({
 							searchIconRef = self;
 						}}
 					/>
-					<overlay class="entry-overlay-wrap" hexpand={true} valign={Gtk.Align.CENTER}>
+					<overlay class="entry-overlay-wrap" height_request={24} hexpand={true} valign={Gtk.Align.CENTER}>
 						<entry
 							hexpand={true}
 							class={createMemo(() => (useAnimatedOverlay() ? "overlay-active" : ""))}
@@ -392,7 +399,7 @@ export default function BaseLauncher<T>({
 							can_target={false}
 							halign={Gtk.Align.START}
 							valign={Gtk.Align.CENTER}
-							visible={useAnimatedOverlay}
+							visible={showSmoothCaret}
 							onRealize={(self) => {
 								caretRef = self;
 								self.get_style_context().add_provider(

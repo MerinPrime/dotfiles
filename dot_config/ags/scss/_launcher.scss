@@ -58,12 +58,13 @@ window.Wallpaper {
   }
 
   .entry-overlay-wrap {
-    min-height: 20px;
+    min-height: 24px;
   }
 
   .typed-chars-box {
     margin: 0;
     padding: 0;
+    min-height: 24px;
   }
 
   .typed-char {
@@ -113,6 +114,7 @@ window.Wallpaper {
     border: none;
     outline: none;
     box-shadow: none;
+    min-height: 24px;
     font-family: $font-ui;
     font-size: 13.5px;
     font-weight: 450;
@@ -124,6 +126,11 @@ window.Wallpaper {
 
       text {
         color: transparent;
+
+        selection {
+          background-color: rgba($accent-active, 0.28);
+          color: transparent;
+        }
       }
     }
 
