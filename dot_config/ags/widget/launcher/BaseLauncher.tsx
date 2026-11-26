@@ -1,6 +1,8 @@
 import { Astal, Gdk, Gtk } from "ags/gtk4";
 import app from "ags/gtk4/app";
+import AstalHyprland from "gi://AstalHyprland";
 import GLib from "gi://GLib?version=2.0";
+import Gtk4LayerShell from "gi://Gtk4LayerShell?version=1.0";
 import Pango from "gi://Pango?version=1.0";
 import { type Accessor, createEffect, createMemo, createState, For } from "gnim";
 import { closeModal, type ModalWindow } from "../../services/modal";
@@ -442,10 +444,12 @@ export default function BaseLauncher<T>({
 				self.connect("notify::visible", () => {
 					if (self.visible) {
 						try {
-							const surface = self.get_surface?.();
-							const mon = surface ? self.get_display?.()?.get_monitor_at_surface?.(surface) : null;
-							const monH = mon?.get_geometry?.()?.height ?? 1440;
-							self.set_margin_top?.(Math.max(120, Math.round((monH - 427) / 2)));
+							const hypr = AstalHyprland.get_default();
+							const fm = hypr?.get_focused_monitor?.();
+							const scale = fm?.scale && fm.scale > 0 ? fm.scale : 1;
+							const monH = fm?.height ? Math.round(fm.height / scale) : 1440;
+							const topMargin = Math.max(100, Math.round((monH - 428) / 2));
+							Gtk4LayerShell.set_margin(self, Gtk4LayerShell.Edge.TOP, topMargin);
 						} catch {}
 						lastMouseX = -1;
 						lastMouseY = -1;
