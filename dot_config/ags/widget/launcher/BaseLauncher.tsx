@@ -317,10 +317,14 @@ export default function BaseLauncher<T>({
 				windowRef = self;
 				const windowMotion = new Gtk.EventControllerMotion();
 				windowMotion.connect("motion", (_ctrl, x, y) => {
+					if (lastMouseX < 0) {
+						lastMouseX = x;
+						lastMouseY = y;
+						return;
+					}
 					if (
-						lastMouseX < 0 ||
-						Math.abs(x - lastMouseX) > 0.5 ||
-						Math.abs(y - lastMouseY) > 0.5
+						Math.abs(x - lastMouseX) > 1.5 ||
+						Math.abs(y - lastMouseY) > 1.5
 					) {
 						lastMouseX = x;
 						lastMouseY = y;
@@ -348,6 +352,13 @@ export default function BaseLauncher<T>({
 				});
 				self.connect("notify::visible", () => {
 					if (self.visible) {
+						lastMouseX = -1;
+						lastMouseY = -1;
+						mouseMoved = false;
+						if (mouseIdleTimer !== null) {
+							GLib.source_remove(mouseIdleTimer);
+							mouseIdleTimer = null;
+						}
 						if (onOpen) onOpen();
 						setQuery("");
 						syncTypedChars("");
@@ -390,6 +401,7 @@ export default function BaseLauncher<T>({
 								self.connect("notify::selection-bound", () => updateSelectionAndCaret(self));
 							}}
 							onChanged={(self) => {
+								mouseMoved = false;
 								const txt = self.get_text() ?? "";
 								setQuery(txt);
 								syncTypedChars(txt);
