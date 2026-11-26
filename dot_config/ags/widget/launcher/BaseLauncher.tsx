@@ -2,7 +2,7 @@ import { Astal, Gdk, Gtk } from "ags/gtk4";
 import app from "ags/gtk4/app";
 import GLib from "gi://GLib?version=2.0";
 import Pango from "gi://Pango?version=1.0";
-import { type Accessor, createMemo, createState, For } from "gnim";
+import { type Accessor, createEffect, createMemo, createState, For } from "gnim";
 import { closeModal, type ModalWindow } from "../../services/modal";
 import { SmoothScroller } from "./scroll";
 
@@ -268,6 +268,71 @@ export default function BaseLauncher<T>({
 	const isEmpty = createMemo(() => filteredItems().length === 0);
 	const hasItems = createMemo(() => filteredItems().length > 0);
 
+	let scrollWindowRef: Gtk.ScrolledWindow | null = null;
+	let currentScrollHeight = heightRequest;
+	let targetScrollHeight = heightRequest;
+	let heightTickId: number | null = null;
+
+	function computeTargetScrollHeight(count: number): number {
+		if (count <= 0) return 180;
+		const rows = Math.min(5, count);
+		return Math.min(heightRequest, rows * 64 + Math.max(0, rows - 1) * 5);
+	}
+
+	function setScrollHeightImmediate(h: number) {
+		if (heightTickId !== null && scrollWindowRef) {
+			scrollWindowRef.remove_tick_callback(heightTickId);
+			heightTickId = null;
+		}
+		currentScrollHeight = h;
+		targetScrollHeight = h;
+		if (scrollWindowRef) {
+			scrollWindowRef.set_size_request(widthRequest - 28, Math.round(h));
+		}
+	}
+
+	function animateScrollHeight(nextTarget: number) {
+		targetScrollHeight = nextTarget;
+		if (!scrollWindowRef) {
+			currentScrollHeight = nextTarget;
+			return;
+		}
+		if (Math.abs(targetScrollHeight - currentScrollHeight) < 0.5) {
+			setScrollHeightImmediate(targetScrollHeight);
+			return;
+		}
+		if (heightTickId !== null) return;
+
+		let lastTimeUs = GLib.get_monotonic_time();
+		heightTickId = scrollWindowRef.add_tick_callback((sw) => {
+			const nowUs = GLib.get_monotonic_time();
+			const dt = Math.min(0.05, Math.max(0.001, (nowUs - lastTimeUs) / 1_000_000));
+			lastTimeUs = nowUs;
+
+			const diff = targetScrollHeight - currentScrollHeight;
+			if (Math.abs(diff) < 0.75) {
+				currentScrollHeight = targetScrollHeight;
+				sw.set_size_request(widthRequest - 28, Math.round(targetScrollHeight));
+				heightTickId = null;
+				return GLib.SOURCE_REMOVE;
+			}
+
+			currentScrollHeight += diff * (1 - Math.exp(-dt * 18.0));
+			sw.set_size_request(widthRequest - 28, Math.round(currentScrollHeight));
+			return GLib.SOURCE_CONTINUE;
+		});
+	}
+
+	createEffect(() => {
+		const count = filteredItems().length;
+		const nextH = computeTargetScrollHeight(count);
+		if (windowRef?.visible) {
+			animateScrollHeight(nextH);
+		} else {
+			setScrollHeightImmediate(nextH);
+		}
+	});
+
 	function handleLaunch(item: T) {
 		onLaunch(item);
 		try {
@@ -325,6 +390,7 @@ export default function BaseLauncher<T>({
 			namespace="ags-launcher"
 			class={className}
 			visible={false}
+			anchor={Astal.WindowAnchor.TOP}
 			exclusivity={Astal.Exclusivity.IGNORE}
 			keymode={Astal.Keymode.ON_DEMAND}
 			application={app}
@@ -367,6 +433,12 @@ export default function BaseLauncher<T>({
 				});
 				self.connect("notify::visible", () => {
 					if (self.visible) {
+						try {
+							const surface = self.get_surface?.();
+							const mon = surface ? self.get_display?.()?.get_monitor_at_surface?.(surface) : null;
+							const monH = mon?.get_geometry?.()?.height ?? 1440;
+							self.set_margin_top?.(Math.max(120, Math.round((monH - 427) / 2)));
+						} catch {}
 						lastMouseX = -1;
 						lastMouseY = -1;
 						mouseMoved = false;
@@ -380,6 +452,7 @@ export default function BaseLauncher<T>({
 						setHasSelection(false);
 						setSelectedIndex(0);
 						scroller.reset();
+						setScrollHeightImmediate(computeTargetScrollHeight(filteredItems().length));
 						if (searchEntry) {
 							searchEntry.set_text("");
 							searchEntry.grab_focus();
@@ -483,7 +556,9 @@ export default function BaseLauncher<T>({
 					vscrollbar_policy={Gtk.PolicyType.AUTOMATIC}
 					kinetic_scrolling={false}
 					onRealize={(self) => {
+						scrollWindowRef = self;
 						scroller.setScrollWindow(self);
+						setScrollHeightImmediate(computeTargetScrollHeight(filteredItems().length));
 					}}
 				>
 					<box class="launcher-scroll-content" orientation={Gtk.Orientation.VERTICAL} hexpand={true}>
