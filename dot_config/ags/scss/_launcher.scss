@@ -101,6 +101,10 @@ window.Wallpaper {
   margin: 0;
   padding: 0;
   min-width: 100%;
+
+  > box {
+    padding-right: 12px;
+  }
 }
 
 undershoot.top,
