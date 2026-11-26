@@ -75,6 +75,15 @@ export default function BaseLauncher<T>({
 	let prevText = "";
 	let pulseTimer: number | null = null;
 	let caretTimer: number | null = null;
+	let lastMouseX = -1;
+	let lastMouseY = -1;
+	let mouseMoved = false;
+	let mouseIdleTimer: number | null = null;
+
+	function selectByPointer(idx: number) {
+		if (!mouseMoved) return;
+		setSelectedIndex(idx);
+	}
 
 	const showSmoothCaret = createMemo(() => !hasSelection());
 
@@ -306,9 +315,28 @@ export default function BaseLauncher<T>({
 			application={app}
 			onRealize={(self: any) => {
 				windowRef = self;
+				const windowMotion = new Gtk.EventControllerMotion();
+				windowMotion.connect("motion", (_ctrl, x, y) => {
+					if (
+						lastMouseX < 0 ||
+						Math.abs(x - lastMouseX) > 0.5 ||
+						Math.abs(y - lastMouseY) > 0.5
+					) {
+						lastMouseX = x;
+						lastMouseY = y;
+						mouseMoved = true;
+						if (mouseIdleTimer !== null) GLib.source_remove(mouseIdleTimer);
+						mouseIdleTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 80, () => {
+							mouseIdleTimer = null;
+							mouseMoved = false;
+							return GLib.SOURCE_REMOVE;
+						});
+					}
+				});
 				if (self?.add_controller) {
 					self.add_controller(keyController);
 					self.add_controller(scrollController);
+					self.add_controller(windowMotion);
 				}
 				self.connect("notify::is-active", () => {
 					if (self.is_active) {
@@ -464,7 +492,7 @@ export default function BaseLauncher<T>({
 											item,
 											index,
 											selectedIndex,
-											selectIndex,
+											selectByPointer,
 											handleLaunch,
 										);
 									}
@@ -482,7 +510,7 @@ export default function BaseLauncher<T>({
 											onClicked={() => handleLaunch(item)}
 											onRealize={(btn: Gtk.Button) => {
 												const motion = new Gtk.EventControllerMotion();
-												motion.connect("enter", () => selectIndex(index()));
+												motion.connect("motion", () => selectByPointer(index()));
 												btn.add_controller(motion);
 											}}
 										>

@@ -33,7 +33,7 @@ export default function AppItem({
 			onClicked={() => onLaunch(item)}
 			onRealize={(btn: Gtk.Button) => {
 				const motion = new Gtk.EventControllerMotion();
-				motion.connect("enter", () => onSelect(index()));
+				motion.connect("motion", () => onSelect(index()));
 				btn.add_controller(motion);
 			}}
 		>

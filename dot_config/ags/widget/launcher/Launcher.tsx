@@ -2,11 +2,49 @@ import { execAsync } from "ags/process";
 import {
 	type AppItem as AppItemType,
 	desktopApps,
+	getAppUsage,
+	recordAppLaunch,
 	refreshDesktopApps,
 } from "../../services/apps";
 import { evaluateMath } from "../../services/calc";
 import AppItem from "./AppItem";
 import BaseLauncher from "./BaseLauncher";
+
+function fuzzyScore(text: string, query: string): number {
+	if (query.length < 2 || query.length > text.length) return 0;
+
+	let qi = 0;
+	let firstIdx = -1;
+	let lastIdx = -1;
+	let consecutive = 0;
+	let score = 0;
+
+	for (let ti = 0; ti < text.length && qi < query.length; ti++) {
+		if (text[ti] === query[qi]) {
+			if (firstIdx === -1) firstIdx = ti;
+			lastIdx = ti;
+
+			consecutive++;
+			score += 10 + consecutive * 6;
+
+			// Word boundary bonus
+			if (ti === 0 || /[\s\-_.]/.test(text[ti - 1])) {
+				score += 12;
+			}
+			qi++;
+		} else {
+			consecutive = 0;
+		}
+	}
+
+	if (qi !== query.length) return 0;
+
+	const span = Math.max(1, lastIdx - firstIdx + 1);
+	const compactness = (query.length / span) * 25;
+	const gapPenalty = (span - query.length) * 1.5;
+
+	return Math.max(10, Math.min(95, Math.round(score + compactness - gapPenalty)));
+}
 
 function getAppScore(app: AppItemType, query: string): number {
 	const name = app.name.toLowerCase();
@@ -31,7 +69,8 @@ function getAppScore(app: AppItemType, query: string): number {
 	// 6. Описание содержит запрос (например, "private" с буквами "te")
 	if (desc.includes(query)) return 100;
 
-	return 0;
+	// 7. Fuzzy-совпадение по имени (ранжирование по сходству 10..95)
+	return fuzzyScore(name, query);
 }
 
 export default function Launcher() {
@@ -65,6 +104,9 @@ export default function Launcher() {
 			.filter((item) => item.score > 0)
 			.sort((a, b) => {
 				if (b.score !== a.score) return b.score - a.score;
+				const bUsage = getAppUsage(b.app.id);
+				const aUsage = getAppUsage(a.app.id);
+				if (bUsage !== aUsage) return bUsage - aUsage;
 				if (a.app.name.length !== b.app.name.length) {
 					return a.app.name.length - b.app.name.length;
 				}
@@ -88,7 +130,10 @@ export default function Launcher() {
 			onOpen={refreshDesktopApps}
 			getId={(item) => item.id}
 			filterItems={filterApps}
-			onLaunch={(item) => item.launch()}
+			onLaunch={(item) => {
+				recordAppLaunch(item.id);
+				item.launch();
+			}}
 			renderItem={(item, index, selectedIndex, selectIndex, handleLaunch) => (
 				<AppItem
 					item={item}

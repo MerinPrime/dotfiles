@@ -10,6 +10,53 @@ export interface AppItem {
 	launch: () => void;
 }
 
+interface AppUsageEntry {
+	count: number;
+	lastUsed: number;
+}
+
+const USAGE_DIR = `${GLib.get_user_data_dir()}/ags`;
+const USAGE_FILE = `${USAGE_DIR}/app-usage.json`;
+
+function loadUsageMap(): Record<string, AppUsageEntry> {
+	try {
+		if (!GLib.file_test(USAGE_FILE, GLib.FileTest.EXISTS)) return {};
+		const [ok, bytes] = GLib.file_get_contents(USAGE_FILE);
+		if (!ok || !bytes) return {};
+		const text = new TextDecoder().decode(bytes);
+		const parsed = JSON.parse(text);
+		return parsed && typeof parsed === "object" ? parsed : {};
+	} catch {
+		return {};
+	}
+}
+
+let usageMap: Record<string, AppUsageEntry> = loadUsageMap();
+
+function saveUsageMap(): void {
+	try {
+		GLib.mkdir_with_parents(USAGE_DIR, 0o755);
+		GLib.file_set_contents(USAGE_FILE, JSON.stringify(usageMap));
+	} catch (e) {
+		console.error("Failed to save app usage:", e);
+	}
+}
+
+export function getAppUsage(appId: string): number {
+	return usageMap[appId]?.count ?? 0;
+}
+
+export function recordAppLaunch(appId: string): void {
+	if (!appId || appId.startsWith("calculator-result-")) return;
+	const prev = usageMap[appId];
+	usageMap[appId] = {
+		count: (prev?.count ?? 0) + 1,
+		lastUsed: Date.now(),
+	};
+	saveUsageMap();
+	refreshDesktopApps();
+}
+
 const POPULAR_APPS = [
 	"zen",
 	"telegram",
@@ -69,6 +116,16 @@ export function loadDesktopApps(): AppItem[] {
 		}
 
 		result.sort((a, b) => {
+			const aUsage = usageMap[a.id]?.count ?? 0;
+			const bUsage = usageMap[b.id]?.count ?? 0;
+			if (bUsage !== aUsage) return bUsage - aUsage;
+
+			if (aUsage > 0 && bUsage > 0) {
+				const aLast = usageMap[a.id]?.lastUsed ?? 0;
+				const bLast = usageMap[b.id]?.lastUsed ?? 0;
+				if (bLast !== aLast) return bLast - aLast;
+			}
+
 			const aLower = a.name.toLowerCase();
 			const bLower = b.name.toLowerCase();
 
