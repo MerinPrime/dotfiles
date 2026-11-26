@@ -71,6 +71,7 @@ window.Wallpaper {
     font-family: $font-ui;
     font-size: 13.5px;
     font-weight: 450;
+    font-feature-settings: "kern" 0, "liga" 0, "clig" 0;
     color: $text-main;
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -118,6 +119,7 @@ window.Wallpaper {
     font-family: $font-ui;
     font-size: 13.5px;
     font-weight: 450;
+    font-feature-settings: "kern" 0, "liga" 0, "clig" 0;
     color: $text-main;
     caret-color: $text-main;
 
