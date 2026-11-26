@@ -113,6 +113,11 @@ window.Wallpaper {
       transform 0.08s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.12s ease;
     animation: caretBlink 1.1s steps(2, start) infinite;
+
+    &.active {
+      animation: none;
+      opacity: 1;
+    }
   }
 
   @keyframes caretBlink {
@@ -120,7 +125,7 @@ window.Wallpaper {
       opacity: 1;
     }
     50%, 100% {
-      opacity: 0.2;
+      opacity: 0;
     }
   }
 
@@ -146,6 +151,7 @@ window.Wallpaper {
       > text,
       > text:focus {
         caret-color: rgba(0, 0, 0, 0);
+        -gtk-secondary-caret-color: rgba(0, 0, 0, 0);
         color: rgba(0, 0, 0, 0);
 
         selection {

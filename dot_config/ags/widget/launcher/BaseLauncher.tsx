@@ -75,6 +75,7 @@ export default function BaseLauncher<T>({
 	let prevText = "";
 	let pulseTimer: number | null = null;
 	let caretTimer: number | null = null;
+	let caretBlinkTimer: number | null = null;
 	let lastMouseX = -1;
 	let lastMouseY = -1;
 	let mouseMoved = false;
@@ -87,7 +88,21 @@ export default function BaseLauncher<T>({
 
 	const showSmoothCaret = createMemo(() => !hasSelection());
 
+	function pauseCaretBlink() {
+		if (!caretRef) return;
+		caretRef.add_css_class("active");
+		if (caretBlinkTimer !== null) {
+			GLib.source_remove(caretBlinkTimer);
+		}
+		caretBlinkTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 450, () => {
+			caretBlinkTimer = null;
+			caretRef?.remove_css_class("active");
+			return GLib.SOURCE_REMOVE;
+		});
+	}
+
 	function syncCaret(entry: Gtk.Entry | null) {
+		pauseCaretBlink();
 		if (caretTimer !== null) {
 			GLib.source_remove(caretTimer);
 			caretTimer = null;
