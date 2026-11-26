@@ -1,9 +1,16 @@
 import { Astal, Gdk, Gtk } from "ags/gtk4";
 import app from "ags/gtk4/app";
+import GLib from "gi://GLib?version=2.0";
 import Pango from "gi://Pango?version=1.0";
 import { type Accessor, createMemo, createState, For } from "gnim";
 import { closeModal, type ModalWindow } from "../../services/modal";
 import { SmoothScroller } from "./scroll";
+
+interface TypedChar {
+	id: number;
+	ch: string;
+	entering: boolean;
+}
 
 export interface BaseLauncherProps<T> {
 	name: string;
@@ -42,7 +49,7 @@ export default function BaseLauncher<T>({
 	emptyTitle = "No items found",
 	emptySubtitle,
 	widthRequest = 520,
-	heightRequest = 320,
+	heightRequest = 340,
 	items,
 	getId,
 	getItemLabel,
@@ -54,11 +61,65 @@ export default function BaseLauncher<T>({
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
 	const [query, setQuery] = createState("");
 	const [selectedIndex, setSelectedIndex] = createState(0);
+	const [typedChars, setTypedChars] = createState<TypedChar[]>([]);
 
 	const scroller = new SmoothScroller();
 	let searchEntry: Gtk.Entry | null = null;
+	let outerBoxRef: Gtk.Box | null = null;
+	let searchIconRef: Gtk.Image | null = null;
 	let windowRef: any = null;
 	let wasActive = false;
+	let charSeq = 0;
+	let prevText = "";
+	let pulseTimer: number | null = null;
+	let openTimer: number | null = null;
+
+	const useAnimatedOverlay = createMemo(() => {
+		const q = query();
+		return q.length > 0 && q.length <= 36;
+	});
+
+	function triggerIconPulse() {
+		if (!searchIconRef) return;
+		searchIconRef.add_css_class("pulse");
+		if (pulseTimer !== null) GLib.source_remove(pulseTimer);
+		pulseTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 140, () => {
+			pulseTimer = null;
+			searchIconRef?.remove_css_class("pulse");
+			return GLib.SOURCE_REMOVE;
+		});
+	}
+
+	function syncTypedChars(nextText: string) {
+		if (nextText.length === 0 || nextText.length > 36) {
+			prevText = nextText;
+			setTypedChars([]);
+			return;
+		}
+
+		const isAppend = nextText.startsWith(prevText) && nextText.length > prevText.length;
+		const existing = typedChars();
+		const nextChars: TypedChar[] = [];
+		const addedIds: number[] = [];
+
+		for (let i = 0; i < nextText.length; i++) {
+			if (isAppend && i < prevText.length && existing[i]) {
+				nextChars.push(existing[i]);
+			} else {
+				const id = ++charSeq;
+				const entering = isAppend && i >= prevText.length;
+				nextChars.push({ id, ch: nextText[i], entering });
+				if (entering) addedIds.push(id);
+			}
+		}
+
+		prevText = nextText;
+		setTypedChars(nextChars);
+
+		if (addedIds.length > 0) {
+			triggerIconPulse();
+		}
+	}
 
 	function selectIndex(idx: number) {
 		setSelectedIndex(idx);
@@ -168,65 +229,126 @@ export default function BaseLauncher<T>({
 						self.set_visible(false);
 					}
 				});
-				self.connect("notify::visible", () => {
-					if (self.visible) {
+				function handleVisibility(isVisible: boolean) {
+					if (openTimer !== null) {
+						GLib.source_remove(openTimer);
+						openTimer = null;
+					}
+					if (isVisible) {
 						if (onOpen) onOpen();
 						setQuery("");
+						syncTypedChars("");
 						setSelectedIndex(0);
 						scroller.reset();
 						if (searchEntry) {
 							searchEntry.set_text("");
 							searchEntry.grab_focus();
 						}
+						openTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+							openTimer = null;
+							outerBoxRef?.add_css_class("open");
+							return GLib.SOURCE_REMOVE;
+						});
 					} else {
 						wasActive = false;
+						outerBoxRef?.remove_css_class("open");
 					}
+				}
+
+				self.connect("notify::visible", () => {
+					handleVisibility(self.visible);
 				});
+
+				if (self.visible) {
+					handleVisibility(true);
+				}
 			}}
 		>
 			<box
 				name="outer-box"
 				orientation={Gtk.Orientation.VERTICAL}
 				width_request={widthRequest}
+				onRealize={(self) => {
+					outerBoxRef = self;
+				}}
 			>
-				<box name="input" spacing={6} valign={Gtk.Align.CENTER}>
+				<box name="input" spacing={8} valign={Gtk.Align.CENTER}>
 					<image
 						icon_name={searchIcon}
 						pixel_size={16}
 						class="search-icon"
-					/>
-					<entry
-						hexpand={true}
-						placeholder_text={placeholder}
 						onRealize={(self) => {
-							searchEntry = self;
-						}}
-						onChanged={(self) => {
-							setQuery(self.get_text() ?? "");
-							setSelectedIndex(0);
-							scroller.reset();
-						}}
-						onActivate={() => {
-							const current = filteredItems();
-							const sel = selectedIndex();
-							if (current[sel]) {
-								handleLaunch(current[sel]);
-							} else if (current.length > 0) {
-								handleLaunch(current[0]);
-							}
+							searchIconRef = self;
 						}}
 					/>
-					{query() ? (
-						<button
-							class="clear-btn"
-							cursor={pointerCursor}
-							onClicked={() => {
-								if (searchEntry) searchEntry.set_text("");
+					<overlay class="entry-overlay-wrap" hexpand={true} valign={Gtk.Align.CENTER}>
+						<entry
+							hexpand={true}
+							class={createMemo(() => (useAnimatedOverlay() ? "overlay-active" : ""))}
+							placeholder_text={placeholder}
+							onRealize={(self) => {
+								searchEntry = self;
 							}}
+							onChanged={(self) => {
+								const txt = self.get_text() ?? "";
+								setQuery(txt);
+								syncTypedChars(txt);
+								setSelectedIndex(0);
+								scroller.reset();
+							}}
+							onActivate={() => {
+								const current = filteredItems();
+								const sel = selectedIndex();
+								if (current[sel]) {
+									handleLaunch(current[sel]);
+								} else if (current.length > 0) {
+									handleLaunch(current[0]);
+								}
+							}}
+						/>
+						<box
+							$type="overlay"
+							class="typed-chars-box"
+							can_target={false}
+							halign={Gtk.Align.START}
+							valign={Gtk.Align.CENTER}
+							spacing={0}
+							visible={useAnimatedOverlay}
 						>
-							<image icon_name="edit-clear-symbolic" pixel_size={14} />
-						</button>
-					) : null}
+							<For each={typedChars} id={(c: TypedChar) => String(c.id)}>
+								{(c: TypedChar) => (
+									<label
+										class={c.entering ? "typed-char entering" : "typed-char"}
+										label={c.ch}
+										valign={Gtk.Align.CENTER}
+										onRealize={(lbl: Gtk.Label) => {
+											if (c.entering) {
+												GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+													lbl.remove_css_class("entering");
+													return GLib.SOURCE_REMOVE;
+												});
+											}
+										}}
+									/>
+								)}
+							</For>
+						</box>
+					</overlay>
+					<button
+						class="clear-btn"
+						cursor={pointerCursor}
+						visible={createMemo(() => query().length > 0)}
+						onClicked={() => {
+							if (searchEntry) searchEntry.set_text("");
+						}}
+					>
+						<image icon_name="edit-clear-symbolic" pixel_size={14} />
+					</button>
+					<label
+						class="search-hint"
+						label="Esc"
+						visible={createMemo(() => query().length === 0)}
+					/>
 				</box>
 
 				<scrolledwindow

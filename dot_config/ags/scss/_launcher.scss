@@ -18,6 +18,16 @@ window.Wallpaper {
   border-radius: $radius-popup;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
   padding: 14px;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.97);
+  transition:
+    opacity 0.18s $ease-smooth,
+    transform 0.22s $ease-smooth;
+
+  &.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 #input {
@@ -46,7 +56,43 @@ window.Wallpaper {
     font-family: $font-mono;
     margin-right: 2px;
     color: rgba($text-main, 0.5);
-    transition: color 0.2s ease;
+    transform: scale(1);
+    transition:
+      color 0.2s ease,
+      transform 0.16s $ease-smooth;
+
+    &.pulse {
+      transform: scale(1.14);
+      color: $accent-active;
+    }
+  }
+
+  .entry-overlay-wrap {
+    min-height: 20px;
+  }
+
+  .typed-chars-box {
+    margin: 0;
+    padding: 0;
+  }
+
+  .typed-char {
+    font-family: $font-ui;
+    font-size: 13.5px;
+    font-weight: 450;
+    color: $text-main;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity 0.16s $ease-smooth,
+      transform 0.2s $ease-smooth,
+      color 0.24s $ease-smooth;
+
+    &.entering {
+      opacity: 0;
+      color: $accent-active;
+      transform: translateY(6px) scale(0.75);
+    }
   }
 
   entry {
@@ -60,6 +106,10 @@ window.Wallpaper {
     font-weight: 450;
     color: $text-main;
     caret-color: $text-main;
+
+    &.overlay-active text {
+      color: transparent;
+    }
 
     &:focus,
     &:focus-within {
@@ -81,6 +131,17 @@ window.Wallpaper {
     placeholder {
       color: rgba($text-main, 0.45);
     }
+  }
+
+  .search-hint {
+    font-family: $font-mono;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba($text-muted, 0.55);
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 6px;
+    padding: 2px 7px;
   }
 }
 
@@ -122,17 +183,54 @@ overshoot.bottom {
   min-height: 60px;
   min-width: 100%;
   background-color: transparent;
+  background: transparent;
   border: 2px solid transparent;
   transition:
-    background-color 0.18s cubic-bezier(0.2, 0, 0, 1),
-    border-color 0.18s cubic-bezier(0.2, 0, 0, 1),
-    box-shadow 0.18s cubic-bezier(0.2, 0, 0, 1);
+    background-color 0.18s $ease-smooth,
+    border-color 0.18s $ease-smooth,
+    box-shadow 0.18s $ease-smooth;
+
+  .app-icon {
+    opacity: 0.92;
+    transition: opacity 0.18s $ease-smooth;
+  }
+
+  .calc-badge {
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba($accent-active, 0.22), rgba($accent-active, 0.08));
+    border: 1px solid rgba($accent-active, 0.42);
+    color: $accent-active;
+    font-family: $font-mono;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .entry-hint {
+    font-family: $font-mono;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba($text-main, 0.85);
+    background-color: rgba($accent-active, 0.14);
+    border: 1px solid rgba($accent-active, 0.28);
+    border-radius: 7px;
+    padding: 3px 8px;
+    opacity: 0;
+    transition: opacity 0.15s $ease-smooth;
+  }
 
   &.selected,
   &:selected {
-    background-color: rgba($accent-active, 0.12);
-    border-color: rgba($accent-active, 0.28);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    background: linear-gradient(90deg, rgba($accent-active, 0.16) 0%, rgba($accent-active, 0.04) 100%);
+    border-color: rgba($accent-active, 0.30);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+    .app-icon {
+      opacity: 1;
+    }
+
+    .entry-hint {
+      opacity: 1;
+    }
 
     .app-title {
       color: #ffffff;
