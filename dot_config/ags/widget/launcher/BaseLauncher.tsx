@@ -279,6 +279,15 @@ export default function BaseLauncher<T>({
 		return Math.min(heightRequest, rows * 64 + Math.max(0, rows - 1) * 5);
 	}
 
+	function applyScrollHeight(h: number) {
+		if (!scrollWindowRef) return;
+		const rounded = Math.round(h);
+		scrollWindowRef.set_size_request(widthRequest - 28, rounded);
+		scrollWindowRef.set_min_content_height(rounded);
+		scrollWindowRef.set_max_content_height(rounded);
+		scrollWindowRef.queue_resize();
+	}
+
 	function setScrollHeightImmediate(h: number) {
 		if (heightTickId !== null && scrollWindowRef) {
 			scrollWindowRef.remove_tick_callback(heightTickId);
@@ -286,9 +295,7 @@ export default function BaseLauncher<T>({
 		}
 		currentScrollHeight = h;
 		targetScrollHeight = h;
-		if (scrollWindowRef) {
-			scrollWindowRef.set_size_request(widthRequest - 28, Math.round(h));
-		}
+		applyScrollHeight(h);
 	}
 
 	function animateScrollHeight(nextTarget: number) {
@@ -304,7 +311,7 @@ export default function BaseLauncher<T>({
 		if (heightTickId !== null) return;
 
 		let lastTimeUs = GLib.get_monotonic_time();
-		heightTickId = scrollWindowRef.add_tick_callback((sw) => {
+		heightTickId = scrollWindowRef.add_tick_callback(() => {
 			const nowUs = GLib.get_monotonic_time();
 			const dt = Math.min(0.05, Math.max(0.001, (nowUs - lastTimeUs) / 1_000_000));
 			lastTimeUs = nowUs;
@@ -312,13 +319,13 @@ export default function BaseLauncher<T>({
 			const diff = targetScrollHeight - currentScrollHeight;
 			if (Math.abs(diff) < 0.75) {
 				currentScrollHeight = targetScrollHeight;
-				sw.set_size_request(widthRequest - 28, Math.round(targetScrollHeight));
+				applyScrollHeight(targetScrollHeight);
 				heightTickId = null;
 				return GLib.SOURCE_REMOVE;
 			}
 
 			currentScrollHeight += diff * (1 - Math.exp(-dt * 18.0));
-			sw.set_size_request(widthRequest - 28, Math.round(currentScrollHeight));
+			applyScrollHeight(currentScrollHeight);
 			return GLib.SOURCE_CONTINUE;
 		});
 	}
@@ -390,6 +397,7 @@ export default function BaseLauncher<T>({
 			namespace="ags-launcher"
 			class={className}
 			visible={false}
+			resizable={false}
 			anchor={Astal.WindowAnchor.TOP}
 			exclusivity={Astal.Exclusivity.IGNORE}
 			keymode={Astal.Keymode.ON_DEMAND}
