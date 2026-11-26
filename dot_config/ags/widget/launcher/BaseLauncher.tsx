@@ -61,9 +61,7 @@ export default function BaseLauncher<T>({
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
 	const [query, setQuery] = createState("");
 	const [selectedIndex, setSelectedIndex] = createState(0);
-	const [typedChars, setTypedChars] = createState<TypedChar[]>([]);
-	const [overlayAllowed, setOverlayAllowed] = createState(true);
-	const [selectionRange, setSelectionRange] = createState<[number, number] | null>(null);
+	const [hasSelection, setHasSelection] = createState(false);
 
 	const scroller = new SmoothScroller();
 	let searchEntry: Gtk.Entry | null = null;
@@ -73,19 +71,12 @@ export default function BaseLauncher<T>({
 	const caretCss = new Gtk.CssProvider();
 	let windowRef: any = null;
 	let wasActive = false;
-	let charSeq = 0;
+	let charNodes: Gtk.Label[] = [];
 	let prevText = "";
 	let pulseTimer: number | null = null;
 	let caretTimer: number | null = null;
 
-	const useAnimatedOverlay = createMemo(() => {
-		const q = query();
-		return overlayAllowed() && q.length <= 32;
-	});
-
-	const showSmoothCaret = createMemo(
-		() => useAnimatedOverlay() && selectionRange() === null,
-	);
+	const showSmoothCaret = createMemo(() => !hasSelection());
 
 	function syncCaret(entry: Gtk.Entry | null) {
 		if (caretTimer !== null) {
@@ -99,16 +90,10 @@ export default function BaseLauncher<T>({
 			const pos = Math.max(0, Math.min(entry.get_position(), txt.length));
 
 			let x = 0;
-			if (pos > 0) {
-				let child = charsBoxRef.get_first_child();
-				for (let i = 0; i < pos - 1 && child; i++) {
-					child = child.get_next_sibling();
-				}
-				if (child) {
-					const [ok, bounds] = child.compute_bounds(charsBoxRef);
-					if (ok && bounds) {
-						x = Math.round((bounds.get_x() + bounds.get_width()) * 10) / 10;
-					}
+			if (pos > 0 && charNodes[pos - 1]) {
+				const [ok, bounds] = charNodes[pos - 1].compute_bounds(charsBoxRef);
+				if (ok && bounds) {
+					x = Math.round((bounds.get_x() + bounds.get_width()) * 10) / 10;
 				}
 			}
 
@@ -119,18 +104,25 @@ export default function BaseLauncher<T>({
 		});
 	}
 
-	function updateOverlayAllowed(entry: Gtk.Entry | null) {
+	function updateSelectionAndCaret(entry: Gtk.Entry | null) {
 		if (!entry) {
-			setOverlayAllowed(false);
-			setSelectionRange(null);
+			setHasSelection(false);
 			return;
 		}
-		const txt = entry.get_text() ?? "";
 		const [hasSel, selStart, selEnd] = entry.get_selection_bounds();
-		const allowed = txt.length <= 32;
-		setSelectionRange(hasSel ? [Math.min(selStart, selEnd), Math.max(selStart, selEnd)] : null);
-		setOverlayAllowed(allowed);
-		if (allowed && !hasSel) syncCaret(entry);
+		const minSel = Math.min(selStart, selEnd);
+		const maxSel = Math.max(selStart, selEnd);
+		setHasSelection(hasSel);
+
+		for (let i = 0; i < charNodes.length; i++) {
+			if (hasSel && i >= minSel && i < maxSel) {
+				charNodes[i].add_css_class("selected");
+			} else {
+				charNodes[i].remove_css_class("selected");
+			}
+		}
+
+		if (!hasSel) syncCaret(entry);
 	}
 
 	function triggerIconPulse() {
@@ -145,9 +137,8 @@ export default function BaseLauncher<T>({
 	}
 
 	function syncTypedChars(nextText: string) {
-		if (nextText.length > 32) {
+		if (!charsBoxRef) {
 			prevText = nextText;
-			setTypedChars([]);
 			return;
 		}
 
@@ -172,24 +163,35 @@ export default function BaseLauncher<T>({
 			endNext--;
 		}
 
-		const existing = typedChars();
-		const prefix = existing.slice(0, start);
-		const suffixCount = Math.max(0, prevText.length - 1 - endPrev);
-		const suffix = suffixCount > 0 ? existing.slice(existing.length - suffixCount) : [];
+		const removeCount = Math.max(0, endPrev - start + 1);
+		if (removeCount > 0) {
+			const removed = charNodes.splice(start, removeCount);
+			for (const node of removed) {
+				charsBoxRef.remove(node);
+			}
+		}
 
-		const inserted: TypedChar[] = [];
+		let insertedCount = 0;
 		for (let i = start; i <= endNext; i++) {
-			inserted.push({
-				id: ++charSeq,
-				ch: nextText[i],
-				entering: true,
+			const lbl = new Gtk.Label({
+				label: nextText[i],
+				valign: Gtk.Align.CENTER,
+			});
+			lbl.add_css_class("typed-char");
+			lbl.add_css_class("entering");
+			const prevSibling = i > 0 ? charNodes[i - 1] ?? null : null;
+			charsBoxRef.insert_child_after(lbl, prevSibling);
+			charNodes.splice(i, 0, lbl);
+			insertedCount++;
+
+			GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+				lbl.remove_css_class("entering");
+				return GLib.SOURCE_REMOVE;
 			});
 		}
 
 		prevText = nextText;
-		setTypedChars([...prefix, ...inserted, ...suffix]);
-
-		if (inserted.length > 0) {
+		if (insertedCount > 0) {
 			triggerIconPulse();
 		}
 	}
@@ -307,7 +309,7 @@ export default function BaseLauncher<T>({
 						if (onOpen) onOpen();
 						setQuery("");
 						syncTypedChars("");
-						setOverlayAllowed(true);
+						setHasSelection(false);
 						setSelectedIndex(0);
 						scroller.reset();
 						if (searchEntry) {
@@ -338,18 +340,18 @@ export default function BaseLauncher<T>({
 					<overlay class="entry-overlay-wrap" height_request={24} hexpand={true} valign={Gtk.Align.CENTER}>
 						<entry
 							hexpand={true}
-							class={createMemo(() => (useAnimatedOverlay() ? "overlay-active" : ""))}
+							class="overlay-active"
 							placeholder_text={placeholder}
 							onRealize={(self) => {
 								searchEntry = self;
-								self.connect("notify::cursor-position", () => updateOverlayAllowed(self));
-								self.connect("notify::selection-bound", () => updateOverlayAllowed(self));
+								self.connect("notify::cursor-position", () => updateSelectionAndCaret(self));
+								self.connect("notify::selection-bound", () => updateSelectionAndCaret(self));
 							}}
 							onChanged={(self) => {
 								const txt = self.get_text() ?? "";
 								setQuery(txt);
 								syncTypedChars(txt);
-								updateOverlayAllowed(self);
+								updateSelectionAndCaret(self);
 								setSelectedIndex(0);
 								scroller.reset();
 							}}
@@ -370,40 +372,10 @@ export default function BaseLauncher<T>({
 							halign={Gtk.Align.START}
 							valign={Gtk.Align.CENTER}
 							spacing={0}
-							visible={useAnimatedOverlay}
 							onRealize={(self) => {
 								charsBoxRef = self;
 							}}
-						>
-							<For each={typedChars} id={(c: TypedChar) => String(c.id)}>
-								{(c: TypedChar, idx) => {
-									const isCharSelected = createMemo(() => {
-										const range = selectionRange();
-										if (!range) return false;
-										const i = idx();
-										return i >= range[0] && i < range[1];
-									});
-									return (
-										<label
-											class={createMemo(() =>
-												`typed-char${isCharSelected() ? " selected" : ""}`,
-											)}
-											label={c.ch}
-											valign={Gtk.Align.CENTER}
-											onRealize={(lbl: Gtk.Label) => {
-												if (c.entering) {
-													lbl.add_css_class("entering");
-													GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
-														lbl.remove_css_class("entering");
-														return GLib.SOURCE_REMOVE;
-													});
-												}
-											}}
-										/>
-									);
-								}}
-							</For>
-						</box>
+						/>
 						<box
 							$type="overlay"
 							class="smooth-caret"
