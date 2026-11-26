@@ -241,7 +241,7 @@ export default function BaseLauncher<T>({
 						scroller.setScrollWindow(self);
 					}}
 				>
-					<box orientation={Gtk.Orientation.VERTICAL} hexpand={true}>
+					<box class="launcher-scroll-content" orientation={Gtk.Orientation.VERTICAL} hexpand={true}>
 						<box
 							orientation={Gtk.Orientation.VERTICAL}
 							valign={Gtk.Align.CENTER}
