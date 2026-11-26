@@ -60,7 +60,7 @@ function buildHighlightedMarkup(name: string, rawQuery: string): string {
 		if (!chunk) return;
 		const escaped = GLib.markup_escape_text(chunk, -1);
 		out += inHighlight
-			? `<span foreground="#ff5d62">${escaped}</span>`
+			? `<span foreground="#e09096">${escaped}</span>`
 			: escaped;
 		chunk = "";
 	};
