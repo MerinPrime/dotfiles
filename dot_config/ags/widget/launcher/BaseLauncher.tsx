@@ -62,21 +62,57 @@ export default function BaseLauncher<T>({
 	const [query, setQuery] = createState("");
 	const [selectedIndex, setSelectedIndex] = createState(0);
 	const [typedChars, setTypedChars] = createState<TypedChar[]>([]);
-	const [overlayAllowed, setOverlayAllowed] = createState(false);
+	const [overlayAllowed, setOverlayAllowed] = createState(true);
 
 	const scroller = new SmoothScroller();
 	let searchEntry: Gtk.Entry | null = null;
 	let searchIconRef: Gtk.Image | null = null;
+	let charsBoxRef: Gtk.Box | null = null;
+	let caretRef: Gtk.Box | null = null;
+	const caretCss = new Gtk.CssProvider();
 	let windowRef: any = null;
 	let wasActive = false;
 	let charSeq = 0;
 	let prevText = "";
 	let pulseTimer: number | null = null;
+	let caretTimer: number | null = null;
 
 	const useAnimatedOverlay = createMemo(() => {
 		const q = query();
-		return overlayAllowed() && q.length > 0 && q.length <= 32;
+		return overlayAllowed() && q.length <= 32;
 	});
+
+	function syncCaret(entry: Gtk.Entry | null) {
+		if (caretTimer !== null) {
+			GLib.source_remove(caretTimer);
+			caretTimer = null;
+		}
+		caretTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+			caretTimer = null;
+			if (!entry || !caretRef || !charsBoxRef) return GLib.SOURCE_REMOVE;
+			const txt = entry.get_text() ?? "";
+			const pos = Math.max(0, Math.min(entry.get_position(), txt.length));
+
+			let x = 0;
+			if (pos > 0) {
+				let child = charsBoxRef.get_first_child();
+				for (let i = 0; i < pos - 1 && child; i++) {
+					child = child.get_next_sibling();
+				}
+				if (child) {
+					const [ok, bounds] = child.compute_bounds(charsBoxRef);
+					if (ok && bounds) {
+						x = Math.round((bounds.get_x() + bounds.get_width()) * 10) / 10;
+					}
+				}
+			}
+
+			caretCss.load_from_string(
+				`.smooth-caret { transform: translateX(${x}px); }`,
+			);
+			return GLib.SOURCE_REMOVE;
+		});
+	}
 
 	function updateOverlayAllowed(entry: Gtk.Entry | null) {
 		if (!entry) {
@@ -84,9 +120,10 @@ export default function BaseLauncher<T>({
 			return;
 		}
 		const txt = entry.get_text() ?? "";
-		const pos = entry.get_position();
 		const [hasSel] = entry.get_selection_bounds();
-		setOverlayAllowed(!hasSel && pos === txt.length && txt.length > 0 && txt.length <= 32);
+		const allowed = !hasSel && txt.length <= 32;
+		setOverlayAllowed(allowed);
+		if (allowed) syncCaret(entry);
 	}
 
 	function triggerIconPulse() {
@@ -101,32 +138,51 @@ export default function BaseLauncher<T>({
 	}
 
 	function syncTypedChars(nextText: string) {
-		if (nextText.length === 0 || nextText.length > 36) {
+		if (nextText.length > 32) {
 			prevText = nextText;
 			setTypedChars([]);
 			return;
 		}
 
-		const isAppend = nextText.startsWith(prevText) && nextText.length > prevText.length;
-		const existing = typedChars();
-		const nextChars: TypedChar[] = [];
-		const addedIds: number[] = [];
+		// Common prefix + suffix diff so existing characters never re-animate
+		let start = 0;
+		while (
+			start < prevText.length &&
+			start < nextText.length &&
+			prevText[start] === nextText[start]
+		) {
+			start++;
+		}
 
-		for (let i = 0; i < nextText.length; i++) {
-			if (isAppend && i < prevText.length && existing[i]) {
-				nextChars.push(existing[i]);
-			} else {
-				const id = ++charSeq;
-				const entering = isAppend && i >= prevText.length;
-				nextChars.push({ id, ch: nextText[i], entering });
-				if (entering) addedIds.push(id);
-			}
+		let endPrev = prevText.length - 1;
+		let endNext = nextText.length - 1;
+		while (
+			endPrev >= start &&
+			endNext >= start &&
+			prevText[endPrev] === nextText[endNext]
+		) {
+			endPrev--;
+			endNext--;
+		}
+
+		const existing = typedChars();
+		const prefix = existing.slice(0, start);
+		const suffixCount = Math.max(0, prevText.length - 1 - endPrev);
+		const suffix = suffixCount > 0 ? existing.slice(existing.length - suffixCount) : [];
+
+		const inserted: TypedChar[] = [];
+		for (let i = start; i <= endNext; i++) {
+			inserted.push({
+				id: ++charSeq,
+				ch: nextText[i],
+				entering: true,
+			});
 		}
 
 		prevText = nextText;
-		setTypedChars(nextChars);
+		setTypedChars([...prefix, ...inserted, ...suffix]);
 
-		if (addedIds.length > 0) {
+		if (inserted.length > 0) {
 			triggerIconPulse();
 		}
 	}
@@ -244,12 +300,13 @@ export default function BaseLauncher<T>({
 						if (onOpen) onOpen();
 						setQuery("");
 						syncTypedChars("");
-						setOverlayAllowed(false);
+						setOverlayAllowed(true);
 						setSelectedIndex(0);
 						scroller.reset();
 						if (searchEntry) {
 							searchEntry.set_text("");
 							searchEntry.grab_focus();
+							syncCaret(searchEntry);
 						}
 					} else {
 						wasActive = false;
@@ -307,6 +364,9 @@ export default function BaseLauncher<T>({
 							valign={Gtk.Align.CENTER}
 							spacing={0}
 							visible={useAnimatedOverlay}
+							onRealize={(self) => {
+								charsBoxRef = self;
+							}}
 						>
 							<For each={typedChars} id={(c: TypedChar) => String(c.id)}>
 								{(c: TypedChar) => (
@@ -325,8 +385,23 @@ export default function BaseLauncher<T>({
 									/>
 								)}
 							</For>
-							<box class="typed-caret" valign={Gtk.Align.CENTER} />
 						</box>
+						<box
+							$type="overlay"
+							class="smooth-caret"
+							can_target={false}
+							halign={Gtk.Align.START}
+							valign={Gtk.Align.CENTER}
+							visible={useAnimatedOverlay}
+							onRealize={(self) => {
+								caretRef = self;
+								self.get_style_context().add_provider(
+									caretCss,
+									Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+								);
+								syncCaret(searchEntry);
+							}}
+						/>
 					</overlay>
 					<button
 						class="clear-btn"
