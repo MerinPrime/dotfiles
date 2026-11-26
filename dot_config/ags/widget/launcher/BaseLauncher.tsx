@@ -63,7 +63,7 @@ export default function BaseLauncher<T>({
 	const [selectedIndex, setSelectedIndex] = createState(0);
 	const [typedChars, setTypedChars] = createState<TypedChar[]>([]);
 	const [overlayAllowed, setOverlayAllowed] = createState(true);
-	const [hasSelection, setHasSelection] = createState(false);
+	const [selectionRange, setSelectionRange] = createState<[number, number] | null>(null);
 
 	const scroller = new SmoothScroller();
 	let searchEntry: Gtk.Entry | null = null;
@@ -84,7 +84,7 @@ export default function BaseLauncher<T>({
 	});
 
 	const showSmoothCaret = createMemo(
-		() => useAnimatedOverlay() && !hasSelection(),
+		() => useAnimatedOverlay() && selectionRange() === null,
 	);
 
 	function syncCaret(entry: Gtk.Entry | null) {
@@ -122,13 +122,13 @@ export default function BaseLauncher<T>({
 	function updateOverlayAllowed(entry: Gtk.Entry | null) {
 		if (!entry) {
 			setOverlayAllowed(false);
-			setHasSelection(false);
+			setSelectionRange(null);
 			return;
 		}
 		const txt = entry.get_text() ?? "";
-		const [hasSel] = entry.get_selection_bounds();
+		const [hasSel, selStart, selEnd] = entry.get_selection_bounds();
 		const allowed = txt.length <= 32;
-		setHasSelection(hasSel);
+		setSelectionRange(hasSel ? [Math.min(selStart, selEnd), Math.max(selStart, selEnd)] : null);
 		setOverlayAllowed(allowed);
 		if (allowed && !hasSel) syncCaret(entry);
 	}
@@ -376,21 +376,32 @@ export default function BaseLauncher<T>({
 							}}
 						>
 							<For each={typedChars} id={(c: TypedChar) => String(c.id)}>
-								{(c: TypedChar) => (
-									<label
-										class={c.entering ? "typed-char entering" : "typed-char"}
-										label={c.ch}
-										valign={Gtk.Align.CENTER}
-										onRealize={(lbl: Gtk.Label) => {
-											if (c.entering) {
-												GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
-													lbl.remove_css_class("entering");
-													return GLib.SOURCE_REMOVE;
-												});
-											}
-										}}
-									/>
-								)}
+								{(c: TypedChar, idx) => {
+									const isCharSelected = createMemo(() => {
+										const range = selectionRange();
+										if (!range) return false;
+										const i = idx();
+										return i >= range[0] && i < range[1];
+									});
+									return (
+										<label
+											class={createMemo(() =>
+												`typed-char${isCharSelected() ? " selected" : ""}`,
+											)}
+											label={c.ch}
+											valign={Gtk.Align.CENTER}
+											onRealize={(lbl: Gtk.Label) => {
+												if (c.entering) {
+													lbl.add_css_class("entering");
+													GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+														lbl.remove_css_class("entering");
+														return GLib.SOURCE_REMOVE;
+													});
+												}
+											}}
+										/>
+									);
+								}}
 							</For>
 						</box>
 						<box

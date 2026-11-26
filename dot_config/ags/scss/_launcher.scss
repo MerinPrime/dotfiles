@@ -85,6 +85,11 @@ window.Wallpaper {
       color: $accent-active;
       transform: translateY(5px) scale(0.88);
     }
+
+    &.selected {
+      background-color: rgba($accent-active, 0.28);
+      color: #ffffff;
+    }
   }
 
   .smooth-caret {
@@ -130,7 +135,7 @@ window.Wallpaper {
         color: transparent;
 
         selection {
-          background-color: rgba($accent-active, 0.28);
+          background-color: transparent;
           color: transparent;
         }
       }
