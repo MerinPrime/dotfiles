@@ -43,7 +43,67 @@ function fuzzyScore(text: string, query: string): number {
 	const compactness = (query.length / span) * 25;
 	const gapPenalty = (span - query.length) * 1.5;
 
-	return Math.max(10, Math.min(95, Math.round(score + compactness - gapPenalty)));
+	return Math.max(50, Math.min(95, Math.round(score + compactness - gapPenalty)));
+}
+
+function damerauLevenshtein(a: string, b: string): number {
+	const m = a.length;
+	const n = b.length;
+	const dp: number[][] = Array.from({ length: m + 1 }, () =>
+		new Array<number>(n + 1).fill(0),
+	);
+
+	for (let i = 0; i <= m; i++) dp[i][0] = i;
+	for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+	for (let i = 1; i <= m; i++) {
+		for (let j = 1; j <= n; j++) {
+			const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+			let val = Math.min(
+				dp[i - 1][j] + 1,
+				dp[i][j - 1] + 1,
+				dp[i - 1][j - 1] + cost,
+			);
+			if (
+				i > 1 &&
+				j > 1 &&
+				a[i - 1] === b[j - 2] &&
+				a[i - 2] === b[j - 1]
+			) {
+				val = Math.min(val, dp[i - 2][j - 2] + cost);
+			}
+			dp[i][j] = val;
+		}
+	}
+	return dp[m][n];
+}
+
+function typoScore(name: string, query: string): number {
+	if (query.length < 3) return 0;
+	const maxDist = query.length <= 4 ? 1 : query.length <= 8 ? 2 : 3;
+
+	const candidates = [name, ...name.split(/[\s\-_]+/).filter(Boolean)];
+	let best = 0;
+
+	for (const word of candidates) {
+		const targets =
+			word.length > query.length
+				? [word, word.slice(0, query.length)]
+				: [word];
+
+		for (const target of targets) {
+			if (Math.abs(target.length - query.length) > maxDist) continue;
+			const dist = damerauLevenshtein(query, target);
+			if (dist <= maxDist) {
+				const base = 45 - dist * 12;
+				const firstBonus = word[0] === query[0] ? 6 : 0;
+				const lenBonus = target === word ? 2 : 0;
+				best = Math.max(best, base + firstBonus + lenBonus);
+			}
+		}
+	}
+
+	return best;
 }
 
 function getAppScore(app: AppItemType, query: string): number {
@@ -69,8 +129,12 @@ function getAppScore(app: AppItemType, query: string): number {
 	// 6. Описание содержит запрос (например, "private" с буквами "te")
 	if (desc.includes(query)) return 100;
 
-	// 7. Fuzzy-совпадение по имени (ранжирование по сходству 10..95)
-	return fuzzyScore(name, query);
+	// 7. Fuzzy-совпадение по подпоследовательности (50..95)
+	const subseq = fuzzyScore(name, query);
+	if (subseq > 0) return subseq;
+
+	// 8. Опечатки / перестановки букв (Damerau-Levenshtein, 5..45)
+	return typoScore(name, query);
 }
 
 export default function Launcher() {
