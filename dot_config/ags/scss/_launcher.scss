@@ -76,14 +76,24 @@ window.Wallpaper {
     opacity: 1;
     transform: translateY(0) scale(1);
     transition:
-      opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-      color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 
     &.entering {
       opacity: 0;
       color: $accent-active;
-      transform: translateY(5px) scale(0.88);
+      transform: translateY(4px) scale(0.88);
+    }
+
+    &.exiting {
+      opacity: 0;
+      color: $accent-active;
+      transform: translateY(-4px) scale(0.78);
+      transition:
+        opacity 0.11s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.11s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.11s ease;
     }
 
     &.selected {
@@ -100,8 +110,8 @@ window.Wallpaper {
     box-shadow: 0 0 8px rgba($accent-active, 0.75);
     opacity: 0.95;
     transition:
-      transform 0.11s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.15s ease;
+      transform 0.08s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.12s ease;
     animation: caretBlink 1.1s steps(2, start) infinite;
   }
 
@@ -128,12 +138,15 @@ window.Wallpaper {
     color: $text-main;
     caret-color: $text-main;
 
-    &.overlay-active {
-      caret-color: transparent;
+    &.overlay-active,
+    &.overlay-active:focus,
+    &.overlay-active:focus-within {
+      caret-color: rgba(0, 0, 0, 0);
 
-      text {
-        caret-color: transparent;
-        color: transparent;
+      > text,
+      > text:focus {
+        caret-color: rgba(0, 0, 0, 0);
+        color: rgba(0, 0, 0, 0);
 
         selection {
           background-color: transparent;

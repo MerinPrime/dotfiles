@@ -129,7 +129,7 @@ export default function BaseLauncher<T>({
 		if (!searchIconRef) return;
 		searchIconRef.add_css_class("pulse");
 		if (pulseTimer !== null) GLib.source_remove(pulseTimer);
-		pulseTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 140, () => {
+		pulseTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
 			pulseTimer = null;
 			searchIconRef?.remove_css_class("pulse");
 			return GLib.SOURCE_REMOVE;
@@ -166,8 +166,22 @@ export default function BaseLauncher<T>({
 		const removeCount = Math.max(0, endPrev - start + 1);
 		if (removeCount > 0) {
 			const removed = charNodes.splice(start, removeCount);
-			for (const node of removed) {
-				charsBoxRef.remove(node);
+			const box = charsBoxRef;
+			if (removeCount <= 4 && nextText.length > 0) {
+				for (const node of removed) {
+					node.remove_css_class("selected");
+					node.add_css_class("exiting");
+					GLib.timeout_add(GLib.PRIORITY_DEFAULT, 115, () => {
+						try {
+							if (node.get_parent() === box) box.remove(node);
+						} catch {}
+						return GLib.SOURCE_REMOVE;
+					});
+				}
+			} else {
+				for (const node of removed) {
+					box.remove(node);
+				}
 			}
 		}
 
