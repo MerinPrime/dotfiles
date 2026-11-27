@@ -367,8 +367,8 @@ window.ObsidianHub {
     border-color 0.16s $ease-smooth;
 
   &:hover {
-    background-color: $surface-control;
-    border-color: rgba($accent-active, 0.25);
+    background-color: rgba($accent-active, 0.12);
+    border-color: rgba($accent-active, 0.28);
 
     .obsidian-note-icon {
       color: $accent-active;
