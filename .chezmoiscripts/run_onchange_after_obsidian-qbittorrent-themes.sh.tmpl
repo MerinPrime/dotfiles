@@ -63,3 +63,20 @@ if not found_prefs:
 conf_path.write_text("\n".join(out) + "\n")
 PY
 fi
+
+# Ensure Vesktop enables obsidian-crimson.theme.css
+VESKTOP_SET="$HOME/.config/vesktop/settings/settings.json"
+if [ -f "$VESKTOP_SET" ] && [ -f "$HOME/.config/vesktop/themes/obsidian-crimson.theme.css" ]; then
+    python3 - "$VESKTOP_SET" <<'PY'
+import json, pathlib, sys
+p = pathlib.Path(sys.argv[1])
+data = json.loads(p.read_text())
+themes = data.get("enabledThemes", [])
+if not isinstance(themes, list):
+    themes = []
+if "obsidian-crimson.theme.css" not in themes:
+    themes.append("obsidian-crimson.theme.css")
+    data["enabledThemes"] = themes
+    p.write_text(json.dumps(data, indent=4) + "\n")
+PY
+fi

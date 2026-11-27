@@ -1,0 +1,152 @@
+/**
+ * @name Obsidian Crimson
+ * @description Deep obsidian (#0e0e11) with muted crimson (#ff5d62 / #c44356) accents matching AGS & Hyprland
+ * @author merin
+ * @version 1.0.0
+ */
+
+:root,
+.theme-dark {
+  --font-primary: "Geist", "JetBrainsMono Nerd Font", sans-serif;
+  --font-display: "Geist", "JetBrainsMono Nerd Font", sans-serif;
+  --font-code: "Geist Mono", "JetBrainsMono Nerd Font", monospace;
+
+  /* Core backgrounds */
+  --background-primary: #0e0e11;
+  --background-secondary: #101014;
+  --background-secondary-alt: #131318;
+  --background-tertiary: #0b0b0e;
+  --background-accent: #1c1a20;
+  --background-floating: #141418;
+  --background-nested-floating: #141418;
+  --background-mobile-primary: #0e0e11;
+  --background-mobile-secondary: #101014;
+
+  /* Discord Visual Refresh / modern tokens */
+  --bg-base-primary: #0e0e11;
+  --bg-base-secondary: #101014;
+  --bg-base-tertiary: #0b0b0e;
+  --bg-surface-overlay: #141418;
+  --bg-surface-raised: #141418;
+  --background-base-low: #0e0e11;
+  --background-base-lower: #0b0b0e;
+  --background-base-lowest: #09090b;
+  --background-surface-high: #141418;
+  --background-surface-higher: #18181e;
+  --background-surface-highest: #1e1c24;
+
+  /* Interactive states */
+  --background-modifier-hover: rgba(255, 255, 255, 0.045);
+  --background-modifier-active: rgba(255, 93, 98, 0.14);
+  --background-modifier-selected: rgba(255, 93, 98, 0.16);
+  --background-modifier-accent: rgba(255, 255, 255, 0.06);
+  --channeltextarea-background: #15151a;
+  --input-background: #15151a;
+  --modal-background: #121216;
+  --modal-footer-background: #0e0e11;
+  --card-primary-bg: #131318;
+  --card-secondary-bg: #16161c;
+  --home-background: #0e0e11;
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-normal: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.12);
+
+  /* Typography */
+  --text-normal: #dfd1d4;
+  --text-muted: #9e9699;
+  --text-faint: #645d61;
+  --text-link: #ff5d62;
+  --header-primary: #ffffff;
+  --header-secondary: #b9aeb1;
+  --channels-default: #9e9699;
+  --channel-icon: #8d8488;
+  --interactive-normal: #c7bcc0;
+  --interactive-hover: #ffffff;
+  --interactive-active: #ffffff;
+  --interactive-muted: #554f53;
+
+  /* Crimson brand & accents */
+  --brand-experiment: #c44356;
+  --brand-experiment-560: #ff5d62;
+  --brand-experiment-600: #b2384b;
+  --brand-500: #c44356;
+  --brand-560: #ff5d62;
+  --brand-600: #a83345;
+  --mention-foreground: #ff5d62;
+  --mention-background: rgba(255, 93, 98, 0.14);
+  --background-mentioned: rgba(255, 93, 98, 0.09);
+  --background-mentioned-hover: rgba(255, 93, 98, 0.15);
+  --info-warning-foreground: #f08589;
+  --status-danger: #ff3c5c;
+  --status-positive: #f08589;
+
+  /* Scrollbars */
+  --scrollbar-thin-thumb: rgba(255, 255, 255, 0.12);
+  --scrollbar-thin-track: transparent;
+  --scrollbar-auto-thumb: rgba(255, 255, 255, 0.14);
+  --scrollbar-auto-track: transparent;
+}
+
+/* Active channel pill & crimson highlight */
+[class*="modeSelected_"] [class*="link_"] {
+  background-color: rgba(255, 93, 98, 0.14) !important;
+  border: 1px solid rgba(255, 93, 98, 0.25);
+  border-radius: 10px;
+}
+
+[class*="modeSelected_"] [class*="name_"],
+[class*="modeSelected_"] [class*="icon_"] {
+  color: #ff5d62 !important;
+}
+
+/* Unread pill */
+[class*="unread_"] {
+  background-color: #ff5d62 !important;
+}
+
+/* Chat input bar */
+[class*="scrollableContainer_"] {
+  background-color: #15151a !important;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+}
+
+[class*="scrollableContainer_"]:focus-within {
+  border-color: rgba(255, 93, 98, 0.38);
+}
+
+/* Popouts, menus & modals */
+[class*="menu_"],
+[class*="popout_"],
+[class*="root_"][role="dialog"] {
+  background-color: #141418 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 14px !important;
+}
+
+/* Code blocks */
+code,
+pre,
+.hljs {
+  background-color: #141419 !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  border-radius: 8px;
+}
+
+/* Scrollbar hover */
+::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border-radius: 999px !important;
+  border: none !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 93, 98, 0.65) !important;
+}
