@@ -99,7 +99,16 @@ for i = 1, 10 do
     hl.bind(mainMod .. " + CTRL + " .. key, hl.dsp.window.move({ workspace = i }))
 
     -- Move active window to workspace silently
-    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i, silent = true }))
+    hl.bind(mainMod .. " + SHIFT + " .. key, function()
+        local win = hl.get_active_window()
+        local cur = hl.get_active_workspace()
+        if not win or not cur or cur.id == i then return end
+        hl.dispatch(hl.dsp.window.move({ workspace = i }))
+        local now = hl.get_active_workspace()
+        if now and now.id ~= cur.id then
+            hl.dispatch(hl.dsp.focus({ workspace = cur.id }))
+        end
+    end)
 
     -- Switch to workspace
     hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
