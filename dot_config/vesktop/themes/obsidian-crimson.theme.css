@@ -89,40 +89,40 @@
   --scrollbar-auto-track: transparent;
 }
 
-/* Active channel pill & crimson highlight */
+/* Active channel pill & muted crimson highlight */
 [class*="modeSelected_"] [class*="link_"] {
-  background-color: rgba(255, 93, 98, 0.14) !important;
-  border: 1px solid rgba(255, 93, 98, 0.25);
+  background-color: rgba(196, 67, 86, 0.10) !important;
+  border: 1px solid rgba(196, 67, 86, 0.16);
   border-radius: 10px;
 }
 
 [class*="modeSelected_"] [class*="name_"],
 [class*="modeSelected_"] [class*="icon_"] {
-  color: #ff5d62 !important;
+  color: #e0b4ba !important;
 }
 
 /* Unread pill */
 [class*="unread_"] {
-  background-color: #ff5d62 !important;
+  background-color: #c44356 !important;
 }
 
 /* Chat input bar */
 [class*="scrollableContainer_"] {
-  background-color: #15151a !important;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: #0e0e13 !important;
+  border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 14px;
 }
 
 [class*="scrollableContainer_"]:focus-within {
-  border-color: rgba(255, 93, 98, 0.38);
+  border-color: rgba(196, 67, 86, 0.30);
 }
 
 /* Popouts, menus & modals */
 [class*="menu_"],
 [class*="popout_"],
 [class*="root_"][role="dialog"] {
-  background-color: #141418 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background-color: #0d0d11 !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
   border-radius: 14px !important;
 }
 
@@ -130,8 +130,8 @@
 code,
 pre,
 .hljs {
-  background-color: #141419 !important;
-  border-color: rgba(255, 255, 255, 0.06) !important;
+  background-color: #0c0c10 !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
   border-radius: 8px;
 }
 
