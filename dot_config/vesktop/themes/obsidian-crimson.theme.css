@@ -12,41 +12,41 @@
   --font-code: "Geist Mono", "JetBrainsMono Nerd Font", monospace;
 
   /* Core backgrounds */
-  --background-primary: #0e0e11;
-  --background-secondary: #101014;
-  --background-secondary-alt: #131318;
-  --background-tertiary: #0b0b0e;
-  --background-accent: #1c1a20;
-  --background-floating: #141418;
-  --background-nested-floating: #141418;
-  --background-mobile-primary: #0e0e11;
-  --background-mobile-secondary: #101014;
+  --background-primary: #0a0a0d;
+  --background-secondary: #08080a;
+  --background-secondary-alt: #0c0c10;
+  --background-tertiary: #060608;
+  --background-accent: #141318;
+  --background-floating: #0d0d11;
+  --background-nested-floating: #0d0d11;
+  --background-mobile-primary: #0a0a0d;
+  --background-mobile-secondary: #08080a;
 
   /* Discord Visual Refresh / modern tokens */
-  --bg-base-primary: #0e0e11;
-  --bg-base-secondary: #101014;
-  --bg-base-tertiary: #0b0b0e;
-  --bg-surface-overlay: #141418;
-  --bg-surface-raised: #141418;
-  --background-base-low: #0e0e11;
-  --background-base-lower: #0b0b0e;
-  --background-base-lowest: #09090b;
-  --background-surface-high: #141418;
-  --background-surface-higher: #18181e;
-  --background-surface-highest: #1e1c24;
+  --bg-base-primary: #0a0a0d;
+  --bg-base-secondary: #08080a;
+  --bg-base-tertiary: #060608;
+  --bg-surface-overlay: #0d0d11;
+  --bg-surface-raised: #0d0d11;
+  --background-base-low: #0a0a0d;
+  --background-base-lower: #070709;
+  --background-base-lowest: #050507;
+  --background-surface-high: #0e0e12;
+  --background-surface-higher: #121217;
+  --background-surface-highest: #17161c;
 
   /* Interactive states */
-  --background-modifier-hover: rgba(255, 255, 255, 0.045);
-  --background-modifier-active: rgba(255, 93, 98, 0.14);
-  --background-modifier-selected: rgba(255, 93, 98, 0.16);
-  --background-modifier-accent: rgba(255, 255, 255, 0.06);
-  --channeltextarea-background: #15151a;
-  --input-background: #15151a;
-  --modal-background: #121216;
-  --modal-footer-background: #0e0e11;
-  --card-primary-bg: #131318;
-  --card-secondary-bg: #16161c;
-  --home-background: #0e0e11;
+  --background-modifier-hover: rgba(255, 255, 255, 0.035);
+  --background-modifier-active: rgba(196, 67, 86, 0.10);
+  --background-modifier-selected: rgba(196, 67, 86, 0.11);
+  --background-modifier-accent: rgba(255, 255, 255, 0.05);
+  --channeltextarea-background: #0e0e13;
+  --input-background: #0e0e13;
+  --modal-background: #0c0c10;
+  --modal-footer-background: #08080a;
+  --card-primary-bg: #0c0c10;
+  --card-secondary-bg: #101015;
+  --home-background: #0a0a0d;
 
   /* Borders */
   --border-subtle: rgba(255, 255, 255, 0.06);
