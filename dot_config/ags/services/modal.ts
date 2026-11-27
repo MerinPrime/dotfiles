@@ -10,6 +10,7 @@ export const MODAL_WINDOWS = [
 	"spotify",
 	"powermenu",
 	"controlcenter",
+	"obsidian",
 ] as const;
 export type ModalWindow = (typeof MODAL_WINDOWS)[number];
 

@@ -250,3 +250,12 @@ hl.layer_rule({
     match = { namespace = "ags-controlcenter" }
 })
 
+hl.layer_rule({
+    name = "ags-obsidian-rule",
+    dim_around = true,
+    blur = true,
+    ignore_alpha = 0.2,
+    animation = "fade",
+    match = { namespace = "ags-obsidian" }
+})
+

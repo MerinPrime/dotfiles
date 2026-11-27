@@ -8,6 +8,7 @@ import ControlCenter, {
 } from "./widget/controlcenter/ControlCenter";
 import Launcher from "./widget/launcher/Launcher";
 import NotificationPopups from "./widget/notifications/NotificationPopups";
+import ObsidianHub, { ObsidianBackdrop } from "./widget/obsidian/ObsidianHub";
 import PowerMenu from "./widget/powermenu/PowerMenu";
 import SpotifyPopup, { SpotifyBackdrop } from "./widget/spotify/SpotifyPopup";
 import Wallpaper from "./widget/wallpaper/Wallpaper";
@@ -30,6 +31,8 @@ app.start({
 		PowerMenu();
 		ControlCenterBackdrop();
 		ControlCenter();
+		ObsidianBackdrop();
+		ObsidianHub();
 	},
 	requestHandler(args, res) {
 		if (!args || args.length === 0) {
@@ -100,6 +103,13 @@ app.start({
 		) {
 			try {
 				toggleModal("controlcenter");
+				res("ok");
+			} catch (err: any) {
+				res(err?.message ?? "error");
+			}
+		} else if (cmd === "obsidian" || cmd === "toggle-obsidian") {
+			try {
+				toggleModal("obsidian");
 				res("ok");
 			} catch (err: any) {
 				res(err?.message ?? "error");

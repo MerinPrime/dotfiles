@@ -27,6 +27,7 @@ hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd('loginctl terminate-user ""')
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(applauncher))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(wallpaperchanger))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(clipbuffer))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("ags request obsidian"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd(powermenu))
 
