@@ -16,7 +16,7 @@ window.Wallpaper {
   background-color: $surface-popup;
   border: 2px solid $border-subtle;
   border-radius: $radius-popup;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+  box-shadow: none;
   padding: 14px;
 }
 
