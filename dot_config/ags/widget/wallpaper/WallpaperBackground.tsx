@@ -50,7 +50,7 @@ async function startMpvpaper(videoPath: string, forceRestart = false): Promise<v
 	await execAsync([
 		"bash",
 		"-c",
-		`if [ "$2" != "1" ] && pgrep -x mpvpaper >/dev/null && [ "$(cat /tmp/ags_mpvpaper_path 2>/dev/null)" = "$1" ]; then exit 0; fi; printf '%s' "$1" > /tmp/ags_mpvpaper_path; pkill -x mpvpaper 2>/dev/null || true; sleep 0.05; mpvpaper -f -o "no-audio loop-file=inf hwdec=auto panscan=1.0" "*" "$1"`,
+		`if [ "$2" != "1" ] && pgrep -x mpvpaper >/dev/null && [ "$(cat /tmp/ags_mpvpaper_path 2>/dev/null)" = "$1" ]; then exit 0; fi; printf '%s' "$1" > /tmp/ags_mpvpaper_path; pkill -x mpvpaper 2>/dev/null || true; sleep 0.05; mpvpaper -f -o "config=no profile=fast vf= glsl-shaders= deband=no interpolation=no no-audio loop-file=inf hwdec=nvdec panscan=1.0" "*" "$1"`,
 		"--",
 		videoPath,
 		forceRestart ? "1" : "0",
