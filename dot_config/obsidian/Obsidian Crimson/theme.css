@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Obsidian Crimson — Custom Obsidian Theme
+   Matches ~/.config/ags/scss/_colors.scss & _variables.scss
+   ========================================================================== */
+
+.theme-dark {
+  --font-interface-theme: "Geist", "JetBrainsMono Nerd Font", sans-serif;
+  --font-text-theme: "Geist", "JetBrainsMono Nerd Font", sans-serif;
+  --font-monospace-theme: "Geist Mono", "JetBrainsMono Nerd Font", monospace;
+
+  /* Core surfaces */
+  --background-primary: #0e0e11;
+  --background-primary-alt: #131318;
+  --background-secondary: #101014;
+  --background-secondary-alt: #16161c;
+  --background-modifier-form-field: #16161c;
+  --background-modifier-cover: rgba(14, 14, 17, 0.85);
+
+  /* Hover & selection */
+  --background-modifier-hover: rgba(255, 255, 255, 0.05);
+  --background-modifier-active-hover: rgba(255, 93, 98, 0.14);
+  --background-modifier-border: rgba(255, 255, 255, 0.06);
+  --background-modifier-border-hover: rgba(255, 255, 255, 0.12);
+  --background-modifier-border-focus: rgba(255, 93, 98, 0.45);
+  --background-modifier-box-shadow: rgba(0, 0, 0, 0.45);
+  --text-selection: rgba(255, 93, 98, 0.26);
+
+  /* Typography */
+  --text-normal: #dfd1d4;
+  --text-muted: #9e9699;
+  --text-faint: #645d61;
+  --text-on-accent: #ffffff;
+  --text-on-accent-inverted: #0e0e11;
+
+  /* Crimson accents */
+  --accent-h: 358;
+  --accent-s: 100%;
+  --accent-l: 68%;
+  --color-accent: #ff5d62;
+  --color-accent-1: #ff5d62;
+  --color-accent-2: #f08589;
+  --interactive-accent: #c44356;
+  --interactive-accent-hsl: 351, 52%, 52%;
+  --interactive-accent-hover: #ff5d62;
+  --text-accent: #ff5d62;
+  --text-accent-hover: #f08589;
+  --text-error: #ff3c5c;
+
+  /* Controls & chrome */
+  --interactive-normal: rgba(255, 255, 255, 0.05);
+  --interactive-hover: rgba(255, 255, 255, 0.09);
+  --titlebar-background: #0e0e11;
+  --titlebar-background-focused: #0e0e11;
+  --ribbon-background: #0e0e11;
+  --ribbon-background-collapsed: #0e0e11;
+  --status-bar-background: #0e0e11;
+  --tab-container-background: #0e0e11;
+  --tab-background-active: #141418;
+  --modal-background: #121216;
+  --modal-border-color: rgba(255, 255, 255, 0.08);
+  --prompt-border-color: rgba(255, 255, 255, 0.08);
+
+  /* Radii */
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+  --radius-xl: 18px;
+  --checkbox-radius: 5px;
+  --tab-radius: 8px;
+  --tab-radius-active: 8px;
+
+  /* Headings & code */
+  --h1-color: #ffffff;
+  --h2-color: #f3e6e8;
+  --h3-color: #f08589;
+  --h4-color: #dfd1d4;
+  --h5-color: #c5b8bb;
+  --h6-color: #9e9699;
+
+  --code-background: #16161b;
+  --code-normal: #dfd1d4;
+  --blockquote-border-color: #c44356;
+  --blockquote-background-color: rgba(255, 93, 98, 0.05);
+  --tag-background: rgba(255, 93, 98, 0.12);
+  --tag-color: #f08589;
+  --tag-background-hover: rgba(255, 93, 98, 0.22);
+  --checkbox-color: #ff5d62;
+  --checkbox-color-hover: #f08589;
+  --checkbox-border-color: rgba(204, 204, 204, 0.35);
+
+  /* Scrollbars */
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: rgba(255, 255, 255, 0.12);
+  --scrollbar-active-thumb-bg: rgba(255, 93, 98, 0.55);
+}
+
+/* Active file in explorer */
+.nav-file-title.is-active {
+  background-color: rgba(255, 93, 98, 0.14) !important;
+  color: #ffffff !important;
+}
+
+.nav-file-title.is-active .nav-file-title-content {
+  color: #ff5d62;
+  font-weight: 600;
+}
+
+/* Command palette / quick switcher */
+.prompt {
+  border-radius: 16px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+}
+
+.suggestion-item.is-selected {
+  background-color: rgba(255, 93, 98, 0.14);
+  border-radius: 8px;
+}
+
+/* Clean rounded tabs */
+.workspace-tab-header.is-active {
+  box-shadow: inset 0 -2px 0 #ff5d62;
+}
+
+/* Subtle crimson callout / inline code */
+.cm-s-obsidian span.cm-inline-code,
+.markdown-rendered code {
+  border-radius: 5px;
+  padding: 2px 5px;
+}

@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Sync Obsidian Crimson theme to /data/diary/.obsidian/themes
+VAULT_THEMES="/data/diary/.obsidian/themes/Obsidian Crimson"
+SRC_THEME="$HOME/.config/obsidian/Obsidian Crimson"
+if [ -d "/data/diary/.obsidian" ] && [ -d "$SRC_THEME" ]; then
+    mkdir -p "$VAULT_THEMES"
+    cp -f "$SRC_THEME/manifest.json" "$VAULT_THEMES/manifest.json"
+    cp -f "$SRC_THEME/theme.css" "$VAULT_THEMES/theme.css"
+fi
+
+# Ensure qBittorrent uses obsidian-crimson.qss
+QBIT_CONF="$HOME/.config/qBittorrent/qBittorrent.conf"
+QBIT_THEME="$HOME/.config/qBittorrent/themes/obsidian-crimson.qss"
+if [ -f "$QBIT_CONF" ] && [ -f "$QBIT_THEME" ]; then
+    python3 - "$QBIT_CONF" "$QBIT_THEME" <<'PY'
+import sys, pathlib
+conf_path = pathlib.Path(sys.argv[1])
+theme_path = sys.argv[2]
+lines = conf_path.read_text().splitlines()
+
+out = []
+in_prefs = False
+found_prefs = False
+set_use = False
+set_path = False
+
+for line in lines:
+    if line.startswith("[") and line.endswith("]"):
+        if in_prefs:
+            if not set_use:
+                out.append("General\\UseCustomUITheme=true")
+                set_use = True
+            if not set_path:
+                out.append(f"General\\CustomUIThemePath={theme_path}")
+                set_path = True
+        in_prefs = (line == "[Preferences]")
+        if in_prefs:
+            found_prefs = True
+        out.append(line)
+        continue
+
+    if in_prefs and line.startswith("General\\UseCustomUITheme="):
+        out.append("General\\UseCustomUITheme=true")
+        set_use = True
+    elif in_prefs and line.startswith("General\\CustomUIThemePath="):
+        out.append(f"General\\CustomUIThemePath={theme_path}")
+        set_path = True
+    else:
+        out.append(line)
+
+if in_prefs:
+    if not set_use:
+        out.append("General\\UseCustomUITheme=true")
+    if not set_path:
+        out.append(f"General\\CustomUIThemePath={theme_path}")
+
+if not found_prefs:
+    out.extend(["", "[Preferences]", "General\\UseCustomUITheme=true", f"General\\CustomUIThemePath={theme_path}"])
+
+conf_path.write_text("\n".join(out) + "\n")
+PY
+fi
