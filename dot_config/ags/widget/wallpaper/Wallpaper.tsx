@@ -24,7 +24,11 @@ export default function Wallpaper() {
 					lower.endsWith(".jpg") ||
 					lower.endsWith(".jpeg") ||
 					lower.endsWith(".webp") ||
-					lower.endsWith(".heic")
+					lower.endsWith(".heic") ||
+					lower.endsWith(".mp4") ||
+					lower.endsWith(".webm") ||
+					lower.endsWith(".mkv") ||
+					lower.endsWith(".mov")
 				);
 			});
 			setItems(

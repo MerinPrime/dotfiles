@@ -2,7 +2,10 @@
 import os
 import sys
 import shutil
+import subprocess
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance, ImageChops
+
+VIDEO_EXTS = (".mp4", ".webm", ".mkv", ".mov")
 
 def generate_frosted_noise(width, height, factor=0.12):
     tw, th = 256, 256
@@ -94,6 +97,18 @@ def generate_wallpapers(
     edge_blur = full_blur.copy()
     edge_blur.paste(cropped, (0, 0), mask)
 
+    # Transparent-center edge blur frame overlay for video wallpapers
+    inv_mask = ImageChops.invert(mask)
+    edge_frame = full_blur.copy()
+    edge_frame.putalpha(inv_mask)
+    next_frame = os.path.join(out_dir, f"{prefix}wallpaper_edge_frame_next.png")
+    def_frame = os.path.join(out_dir, f"{prefix}wallpaper_edge_frame.png")
+    edge_frame.save(next_frame, format="PNG", compress_level=1)
+    try:
+        shutil.copyfile(next_frame, def_frame)
+    except Exception:
+        pass
+
     next_edge = os.path.join(out_dir, f"{prefix}wallpaper_edge_blur_next.png")
     def_edge = os.path.join(out_dir, f"{prefix}wallpaper_edge_blur.png")
     edge_blur.convert("RGB").save(next_edge, format="PNG", compress_level=1)
@@ -104,6 +119,19 @@ def generate_wallpapers(
 
     return True
 
+def generate_video_blur(video_path, out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    next_vid = os.path.join(out_dir, "wallpaper_video_full_blur_next.mp4")
+    def_vid = os.path.join(out_dir, "wallpaper_video_full_blur.mp4")
+    cmd = [
+        "ffmpeg", "-y", "-i", video_path,
+        "-vf", "scale=1720:720:flags=bilinear,gblur=sigma=8,eq=saturation=1.14,drawbox=x=0:y=0:w=iw:h=ih:color=black@0.22:t=fill",
+        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-an",
+        next_vid,
+    ]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    shutil.copyfile(next_vid, def_vid)
+
 if __name__ == "__main__":
     src = sys.argv[1] if len(sys.argv) > 1 else "/home/merin/.config/active-theme/wallpaper"
     if os.path.islink(src):
@@ -112,9 +140,28 @@ if __name__ == "__main__":
         src = "/home/merin/Downloads/1d9e944cffa74efd8ac530539fd7130d.png"
 
     out = "/home/merin/.config/ags/assets"
+    is_video = src.lower().endswith(VIDEO_EXTS)
+    img_src = src
+    tmp_frame = None
 
-    # Primary DP-1: 3440x1440 (bar 46 + gaps_out.top 8 + border_size 3 = 57)
-    generate_wallpapers(src, out, width=3440, height=1440, top_border=57, gaps_out=12, radius=24, prefix="")
-    # Secondary HDMI-A-1: 1920x1080
-    generate_wallpapers(src, out, width=1920, height=1080, top_border=57, gaps_out=12, radius=24, prefix="1080_")
+    if is_video:
+        tmp_frame = "/tmp/ags_wallpaper_frame0.png"
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", src, "-vframes", "1", tmp_frame],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        img_src = tmp_frame
+        generate_video_blur(src, out)
+
+    try:
+        # Primary DP-1: 3440x1440 (bar 46 + gaps_out.top 8 + border_size 3 = 57)
+        generate_wallpapers(img_src, out, width=3440, height=1440, top_border=57, gaps_out=12, radius=24, prefix="")
+        # Secondary HDMI-A-1: 1920x1080
+        generate_wallpapers(img_src, out, width=1920, height=1080, top_border=57, gaps_out=12, radius=24, prefix="1080_")
+    finally:
+        if tmp_frame and os.path.exists(tmp_frame):
+            os.remove(tmp_frame)
+
     print("Wallpapers generated successfully.")
