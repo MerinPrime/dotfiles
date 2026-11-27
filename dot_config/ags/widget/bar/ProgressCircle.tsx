@@ -8,8 +8,9 @@ export interface ProgressCircleProps {
 	className?: string;
 	size?: number;
 	strokeWidth?: number;
-	color?: string; // hex or rgb
+	color?: string | (() => string); // hex or rgba
 	bgColor?: string;
+	alpha?: number | (() => number);
 	showArc?: () => boolean;
 	minPip?: number;
 	iconSize?: number;
@@ -21,13 +22,15 @@ export default function ProgressCircle({
 	className = "progress-circle",
 	size = 34,
 	strokeWidth = 2,
-	color = "#ff3c5c",
-	bgColor = "transparent",
+	color = "rgba(235, 78, 98, 0.88)",
+	bgColor = "rgba(255, 255, 255, 0.06)",
+	alpha = 1,
 	showArc = () => true,
 	minPip = 0,
 	iconSize = 14,
 }: ProgressCircleProps) {
 	let currentVal = progress() || 0;
+	let currentAlpha = typeof alpha === "function" ? alpha() : alpha;
 
 	// Parse RGBA colors for Cairo
 	function parseRgba(col: string): [number, number, number, number] {
@@ -60,10 +63,9 @@ export default function ProgressCircle({
 				];
 			}
 		}
-		return [1, 0.24, 0.36, 1.0];
+		return [235 / 255, 78 / 255, 98 / 255, 0.88];
 	}
 
-	const [fgR, fgG, fgB, fgA] = parseRgba(color);
 	const [bgR, bgG, bgB, bgA] = parseRgba(bgColor);
 
 	return (
@@ -81,26 +83,37 @@ export default function ProgressCircle({
 					self.set_draw_func((_area, cr: any, w, h) => {
 						const cx = w / 2;
 						const cy = h / 2;
-						const radius = Math.max(1, Math.min(w, h) / 2 - strokeWidth);
+						const radius = Math.max(1, Math.min(w, h) / 2 - 4);
+						const resolvedColor = typeof color === "function" ? color() : color;
+						const [fgR, fgG, fgB, fgA] = parseRgba(resolvedColor);
 
-						// 1. Draw background track circle if visible
-						if (bgA > 0.01) {
-							cr.setLineWidth(strokeWidth);
+						// 1. Draw subtle background track circle
+						if (bgA > 0.005) {
+							cr.setLineWidth(Math.max(1.4, strokeWidth - 0.5));
 							cr.setSourceRGBA(bgR, bgG, bgB, bgA);
 							cr.arc(cx, cy, radius, 0, 2 * Math.PI);
 							cr.stroke();
 						}
 
-						// 2. Draw progress arc (hidden completely when value is 0)
+						// 2. Draw progress arc with subtle crimson glow (hidden completely when value is 0)
 						const effectiveVal = currentVal > 0.002 ? Math.max(minPip, currentVal) : 0;
-						if (showArc() && effectiveVal > 0) {
-							cr.setLineWidth(strokeWidth);
-							cr.setSourceRGBA(fgR, fgG, fgB, fgA);
+						const arcAlpha = fgA * Math.max(0, Math.min(1, currentAlpha));
+						if (showArc() && effectiveVal > 0 && arcAlpha > 0.005) {
 							try {
 								cr.setLineCap(Cairo.LineCap.ROUND);
 							} catch {}
 							const startAngle = -Math.PI / 2;
 							const endAngle = startAngle + effectiveVal * 2 * Math.PI;
+
+							// Soft outer glow
+							cr.setLineWidth(strokeWidth + 2.5);
+							cr.setSourceRGBA(fgR, fgG, fgB, arcAlpha * 0.22);
+							cr.arc(cx, cy, radius, startAngle, endAngle);
+							cr.stroke();
+
+							// Crisp main arc
+							cr.setLineWidth(strokeWidth);
+							cr.setSourceRGBA(fgR, fgG, fgB, arcAlpha);
 							cr.arc(cx, cy, radius, startAngle, endAngle);
 							cr.stroke();
 						}
@@ -108,6 +121,8 @@ export default function ProgressCircle({
 
 					createEffect(() => {
 						currentVal = Math.max(0, Math.min(1, progress() || 0));
+						currentAlpha = typeof alpha === "function" ? alpha() : alpha;
+						if (typeof color === "function") color();
 						showArc();
 						self.queue_draw();
 					});

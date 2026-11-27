@@ -2,7 +2,7 @@ import GLib from "gi://GLib?version=2.0";
 import { Astal, Gdk, Gtk } from "ags/gtk4";
 import app from "ags/gtk4/app";
 import { createPoll } from "ags/time";
-import { createMemo, createState, For } from "gnim";
+import { createEffect, createMemo, createState, For } from "gnim";
 import Backdrop from "../common/Backdrop";
 import { toggleVpn, vpnStatus } from "../../services/vpn";
 import {
@@ -280,19 +280,79 @@ export default function ControlCenter() {
 						/>
 					</box>
 
-					<Gtk.Scale
-						orientation={Gtk.Orientation.HORIZONTAL}
-						hexpand={true}
-						draw_value={false}
-						round_digits={2}
+					<drawingarea
+						class="cc-volume-canvas"
 						cursor={pointerCursor}
-						class="cc-volume-scale"
-						onRealize={(self: Gtk.Scale) => {
-							self.set_range(0, 1);
-							self.set_increments(0.05, 0.1);
-							self.set_value(volume());
-							self.connect("value-changed", () => {
-								setAudioVolume(self.get_value());
+						contentHeight={18}
+						hexpand={true}
+						onRealize={(self: Gtk.DrawingArea) => {
+							const updateFromX = (x: number) => {
+								const w = self.get_width();
+								if (w <= 0) return;
+								const norm = Math.max(0, Math.min(1, x / w));
+								setAudioVolume(norm);
+							};
+
+							let dragStartX = 0;
+							const drag = new Gtk.GestureDrag();
+							drag.connect("drag-begin", (_g, startX) => {
+								dragStartX = startX;
+								updateFromX(startX);
+							});
+							drag.connect("drag-update", (_g, offsetX) => {
+								updateFromX(dragStartX + offsetX);
+							});
+							self.add_controller(drag);
+
+							const scrollCtrl = new Gtk.EventControllerScroll({
+								flags: Gtk.EventControllerScrollFlags.VERTICAL,
+							});
+							scrollCtrl.connect("scroll", (_c, _dx, dy) => {
+								const step = dy < 0 ? 0.05 : -0.05;
+								setAudioVolume(Math.max(0, Math.min(1, volume() + step)));
+								return true;
+							});
+							self.add_controller(scrollCtrl);
+
+							self.set_draw_func((_area, cr: any, w: number, h: number) => {
+								const barH = 5;
+								const r = barH / 2;
+								const y = (h - barH) / 2;
+								const trackW = Math.max(1, w);
+								const val = Math.max(0, Math.min(1, volume()));
+
+								const drawPill = (
+									px: number,
+									py: number,
+									pw: number,
+									ph: number,
+									pr: number,
+								) => {
+									cr.newSubPath();
+									cr.arc(px + pw - pr, py + pr, pr, -Math.PI / 2, Math.PI / 2);
+									cr.arc(px + pr, py + pr, pr, Math.PI / 2, (3 * Math.PI) / 2);
+									cr.closePath();
+								};
+
+								cr.setSourceRGBA(1, 1, 1, 0.09);
+								drawPill(0, y, trackW, barH, r);
+								cr.fill();
+
+								if (val > 0.004) {
+									const fillW = Math.max(barH, trackW * val);
+									cr.setSourceRGBA(235 / 255, 78 / 255, 98 / 255, 0.22);
+									drawPill(0, y - 1, fillW, barH + 2, r + 1);
+									cr.fill();
+
+									cr.setSourceRGBA(235 / 255, 78 / 255, 98 / 255, 0.85);
+									drawPill(0, y, fillW, barH, r);
+									cr.fill();
+								}
+							});
+
+							createEffect(() => {
+								volume();
+								self.queue_draw();
 							});
 						}}
 					/>

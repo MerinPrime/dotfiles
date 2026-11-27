@@ -45,12 +45,14 @@ function VpnPill() {
 function BrightnessPill({ connector }: { connector: string | null }) {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
 	const [hovered, setHovered] = createState(false);
-	const [displayRing, setDisplayRing] = createState(0);
+	const [displayRing, setDisplayRing] = createState(brightness());
+	const [ringAlpha, setRingAlpha] = createState(0.55);
 
 	let enterTimer: any = null;
 	let leaveTimer: any = null;
 	let animSourceId: any = null;
-	let currentVal = 0;
+	let currentVal = brightness();
+	let currentAlpha = 0.55;
 	let lastTime = Date.now();
 	let dragAreaRef: Gtk.DrawingArea | null = null;
 
@@ -62,18 +64,25 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 			const dt = Math.min(0.1, (now - lastTime) / 1000);
 			lastTime = now;
 
-			const target = hovered() ? brightness() : 0;
+			const target = brightness();
+			const targetAlpha = hovered() ? 1.0 : 0.55;
 			const diff = target - currentVal;
+			const alphaDiff = targetAlpha - currentAlpha;
 
-			if (Math.abs(diff) < 0.002) {
+			if (Math.abs(diff) < 0.002 && Math.abs(alphaDiff) < 0.005) {
 				currentVal = target;
+				currentAlpha = targetAlpha;
 				setDisplayRing(currentVal);
+				setRingAlpha(currentAlpha);
 				animSourceId = null;
 				return GLib.SOURCE_REMOVE;
 			}
 
-			currentVal += diff * (1 - Math.exp(-dt * 9.0));
+			const step = 1 - Math.exp(-dt * 10.0);
+			currentVal += diff * step;
+			currentAlpha += alphaDiff * step;
 			setDisplayRing(currentVal);
+			setRingAlpha(currentAlpha);
 			return GLib.SOURCE_CONTINUE;
 		});
 	};
@@ -191,13 +200,17 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 							};
 
 							// Track
-							cr.setSourceRGBA(1, 1, 1, 0.10);
+							cr.setSourceRGBA(1, 1, 1, 0.08);
 							drawPill(pad, y, trackW, barH, r);
 							cr.fill();
 
-							// Active fill
+							// Active fill with subtle crimson glow
 							if (val > 0.005) {
-								cr.setSourceRGBA(196 / 255, 67 / 255, 86 / 255, 0.65);
+								cr.setSourceRGBA(235 / 255, 78 / 255, 98 / 255, 0.24);
+								drawPill(pad, y - 1, fillW, barH + 2, r + 1);
+								cr.fill();
+
+								cr.setSourceRGBA(235 / 255, 78 / 255, 98 / 255, 0.85);
 								drawPill(pad, y, fillW, barH, r);
 								cr.fill();
 							}
@@ -216,8 +229,9 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 				size={34}
 				iconSize={15}
 				strokeWidth={2}
-				color="rgba(196, 67, 86, 0.48)"
-				bgColor="transparent"
+				color="rgba(235, 78, 98, 0.85)"
+				bgColor="rgba(255, 255, 255, 0.06)"
+				alpha={ringAlpha}
 				minPip={0}
 				showArc={() => displayRing() > 0.005}
 				className="brightness"
