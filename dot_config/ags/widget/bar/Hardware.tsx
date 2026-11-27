@@ -118,9 +118,9 @@ function HardwarePill({
 				progress={displayLoad}
 				icon={icon}
 				size={34}
-				strokeWidth={2}
+				strokeWidth={1.75}
 				color={color}
-				bgColor="rgba(255, 255, 255, 0.06)"
+				bgColor="rgba(255, 255, 255, 0.035)"
 				className={`${className}-circle`}
 			/>
 			<revealer
@@ -165,7 +165,7 @@ export default function Hardware() {
 				temp={cpuTemp}
 				name={cpuName}
 				icon={`${ICONS_DIR}/cpu.svg`}
-				color="rgba(235, 78, 98, 0.82)"
+				color="rgba(196, 67, 86, 0.55)"
 				className="cpu"
 			/>
 			<HardwarePill
@@ -173,7 +173,7 @@ export default function Hardware() {
 				temp={gpuTemp}
 				name={gpuName}
 				icon={`${ICONS_DIR}/gpu.svg`}
-				color="rgba(235, 78, 98, 0.82)"
+				color="rgba(196, 67, 86, 0.55)"
 				className="gpu"
 			/>
 		</box>

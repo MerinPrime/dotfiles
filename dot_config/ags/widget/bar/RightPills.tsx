@@ -46,13 +46,13 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
 	const [hovered, setHovered] = createState(false);
 	const [displayRing, setDisplayRing] = createState(brightness());
-	const [ringAlpha, setRingAlpha] = createState(0.55);
+	const [ringAlpha, setRingAlpha] = createState(0.5);
 
 	let enterTimer: any = null;
 	let leaveTimer: any = null;
 	let animSourceId: any = null;
 	let currentVal = brightness();
-	let currentAlpha = 0.55;
+	let currentAlpha = 0.5;
 	let lastTime = Date.now();
 	let dragAreaRef: Gtk.DrawingArea | null = null;
 
@@ -65,7 +65,7 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 			lastTime = now;
 
 			const target = brightness();
-			const targetAlpha = hovered() ? 1.0 : 0.55;
+			const targetAlpha = hovered() ? 1.0 : 0.5;
 			const diff = target - currentVal;
 			const alphaDiff = targetAlpha - currentAlpha;
 
@@ -204,13 +204,9 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 							drawPill(pad, y, trackW, barH, r);
 							cr.fill();
 
-							// Active fill with subtle crimson glow
+							// Active fill
 							if (val > 0.005) {
-								cr.setSourceRGBA(235 / 255, 78 / 255, 98 / 255, 0.24);
-								drawPill(pad, y - 1, fillW, barH + 2, r + 1);
-								cr.fill();
-
-								cr.setSourceRGBA(235 / 255, 78 / 255, 98 / 255, 0.85);
+								cr.setSourceRGBA(196 / 255, 67 / 255, 86 / 255, 0.65);
 								drawPill(pad, y, fillW, barH, r);
 								cr.fill();
 							}
@@ -228,9 +224,9 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 				icon="display-brightness-symbolic"
 				size={34}
 				iconSize={15}
-				strokeWidth={2}
-				color="rgba(235, 78, 98, 0.85)"
-				bgColor="rgba(255, 255, 255, 0.06)"
+				strokeWidth={1.75}
+				color="rgba(196, 67, 86, 0.55)"
+				bgColor="rgba(255, 255, 255, 0.035)"
 				alpha={ringAlpha}
 				minPip={0}
 				showArc={() => displayRing() > 0.005}

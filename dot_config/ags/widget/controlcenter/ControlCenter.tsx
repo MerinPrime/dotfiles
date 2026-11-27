@@ -340,11 +340,7 @@ export default function ControlCenter() {
 
 								if (val > 0.004) {
 									const fillW = Math.max(barH, trackW * val);
-									cr.setSourceRGBA(235 / 255, 78 / 255, 98 / 255, 0.22);
-									drawPill(0, y - 1, fillW, barH + 2, r + 1);
-									cr.fill();
-
-									cr.setSourceRGBA(235 / 255, 78 / 255, 98 / 255, 0.85);
+									cr.setSourceRGBA(196 / 255, 67 / 255, 86 / 255, 0.72);
 									drawPill(0, y, fillW, barH, r);
 									cr.fill();
 								}

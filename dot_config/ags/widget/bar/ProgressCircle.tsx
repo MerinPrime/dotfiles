@@ -21,9 +21,9 @@ export default function ProgressCircle({
 	icon,
 	className = "progress-circle",
 	size = 34,
-	strokeWidth = 2,
-	color = "rgba(235, 78, 98, 0.88)",
-	bgColor = "rgba(255, 255, 255, 0.06)",
+	strokeWidth = 1.75,
+	color = "rgba(196, 67, 86, 0.55)",
+	bgColor = "rgba(255, 255, 255, 0.035)",
 	alpha = 1,
 	showArc = () => true,
 	minPip = 0,
@@ -89,13 +89,13 @@ export default function ProgressCircle({
 
 						// 1. Draw subtle background track circle
 						if (bgA > 0.005) {
-							cr.setLineWidth(Math.max(1.4, strokeWidth - 0.5));
+							cr.setLineWidth(1.25);
 							cr.setSourceRGBA(bgR, bgG, bgB, bgA);
 							cr.arc(cx, cy, radius, 0, 2 * Math.PI);
 							cr.stroke();
 						}
 
-						// 2. Draw progress arc with subtle crimson glow (hidden completely when value is 0)
+						// 2. Draw progress arc (hidden completely when value is 0)
 						const effectiveVal = currentVal > 0.002 ? Math.max(minPip, currentVal) : 0;
 						const arcAlpha = fgA * Math.max(0, Math.min(1, currentAlpha));
 						if (showArc() && effectiveVal > 0 && arcAlpha > 0.005) {
@@ -105,13 +105,6 @@ export default function ProgressCircle({
 							const startAngle = -Math.PI / 2;
 							const endAngle = startAngle + effectiveVal * 2 * Math.PI;
 
-							// Soft outer glow
-							cr.setLineWidth(strokeWidth + 2.5);
-							cr.setSourceRGBA(fgR, fgG, fgB, arcAlpha * 0.22);
-							cr.arc(cx, cy, radius, startAngle, endAngle);
-							cr.stroke();
-
-							// Crisp main arc
 							cr.setLineWidth(strokeWidth);
 							cr.setSourceRGBA(fgR, fgG, fgB, arcAlpha);
 							cr.arc(cx, cy, radius, startAngle, endAngle);
