@@ -55,6 +55,7 @@ export default function ObsidianHub() {
 	let caretBlinkTimer: number | null = null;
 	let openTimer: number | null = null;
 	let flashTimer: number | null = null;
+	let wasActive = false;
 
 	const showSmoothCaret = createMemo(() => !hasSelection());
 	const [localDoneDelta, setLocalDoneDelta] = createState<Record<string, boolean>>({});
@@ -286,12 +287,21 @@ export default function ObsidianHub() {
 			application={app}
 			onRealize={(self: any) => {
 				self.add_controller?.(keyController);
+				self.connect("notify::is-active", () => {
+					if (self.is_active) {
+						wasActive = true;
+					} else if (wasActive && self.visible) {
+						wasActive = false;
+						closeModal("obsidian");
+					}
+				});
 				self.connect("notify::visible", () => {
 					if (openTimer !== null) {
 						GLib.source_remove(openTimer);
 						openTimer = null;
 					}
 					if (self.visible) {
+						if (self.is_active) wasActive = true;
 						try {
 							const hypr = AstalHyprland.get_default();
 							const fm = hypr?.get_focused_monitor?.();
@@ -322,6 +332,7 @@ export default function ObsidianHub() {
 							return GLib.SOURCE_REMOVE;
 						});
 					} else {
+						wasActive = false;
 						setIsOpen(false);
 					}
 
