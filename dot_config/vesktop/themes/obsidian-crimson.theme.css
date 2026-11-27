@@ -14,49 +14,49 @@
   --font-display: "Geist", "JetBrainsMono Nerd Font", sans-serif;
   --font-code: "Geist Mono", "JetBrainsMono Nerd Font", monospace;
 
-  /* Core backgrounds (deep near-black obsidian) */
-  --background-primary: #070709 !important;
-  --background-primary-alt: #09090c !important;
-  --background-secondary: #050507 !important;
-  --background-secondary-alt: #08080b !important;
-  --background-tertiary: #040406 !important;
-  --background-accent: #100f13 !important;
-  --background-floating: #0a0a0e !important;
-  --background-nested-floating: #0a0a0e !important;
-  --background-mobile-primary: #070709 !important;
-  --background-mobile-secondary: #050507 !important;
+  /* Core backgrounds (ultra-deep near-black obsidian) */
+  --background-primary: #050507 !important;
+  --background-primary-alt: #07070a !important;
+  --background-secondary: #030304 !important;
+  --background-secondary-alt: #060608 !important;
+  --background-tertiary: #010102 !important;
+  --background-accent: #0d0c10 !important;
+  --background-floating: #07070a !important;
+  --background-nested-floating: #07070a !important;
+  --background-mobile-primary: #050507 !important;
+  --background-mobile-secondary: #030304 !important;
 
   /* Discord Visual Refresh surface & overlay tokens */
-  --bg-base-primary: #070709 !important;
-  --bg-base-secondary: #050507 !important;
-  --bg-base-tertiary: #040406 !important;
-  --bg-surface-overlay: #0a0a0e !important;
-  --bg-surface-raised: #0a0a0e !important;
-  --background-base-low: #070709 !important;
-  --background-base-lower: #050507 !important;
-  --background-base-lowest: #030305 !important;
-  --background-surface-high: #0a0a0d !important;
-  --background-surface-higher: #0d0d11 !important;
-  --background-surface-highest: #111116 !important;
-  --bg-overlay-app-frame: #040406 !important;
-  --bg-overlay-chat: #070709 !important;
-  --bg-overlay-1: rgba(255, 255, 255, 0.02) !important;
-  --bg-overlay-2: rgba(255, 255, 255, 0.03) !important;
-  --bg-overlay-3: rgba(255, 255, 255, 0.04) !important;
-  --bg-overlay-4: rgba(255, 255, 255, 0.05) !important;
+  --bg-base-primary: #050507 !important;
+  --bg-base-secondary: #030304 !important;
+  --bg-base-tertiary: #010102 !important;
+  --bg-surface-overlay: #07070a !important;
+  --bg-surface-raised: #07070a !important;
+  --background-base-low: #050507 !important;
+  --background-base-lower: #030304 !important;
+  --background-base-lowest: #010102 !important;
+  --background-surface-high: #07070a !important;
+  --background-surface-higher: #0a0a0e !important;
+  --background-surface-highest: #0e0e13 !important;
+  --bg-overlay-app-frame: #010102 !important;
+  --bg-overlay-chat: #050507 !important;
+  --bg-overlay-1: rgba(255, 255, 255, 0.015) !important;
+  --bg-overlay-2: rgba(255, 255, 255, 0.02) !important;
+  --bg-overlay-3: rgba(255, 255, 255, 0.03) !important;
+  --bg-overlay-4: rgba(255, 255, 255, 0.04) !important;
 
   /* Interactive states */
-  --background-modifier-hover: rgba(255, 255, 255, 0.03) !important;
-  --background-modifier-active: rgba(196, 67, 86, 0.08) !important;
-  --background-modifier-selected: rgba(196, 67, 86, 0.09) !important;
-  --background-modifier-accent: rgba(255, 255, 255, 0.04) !important;
-  --channeltextarea-background: #0b0b0f !important;
-  --input-background: #0b0b0f !important;
-  --modal-background: #09090d !important;
-  --modal-footer-background: #060608 !important;
-  --card-primary-bg: #09090c !important;
-  --card-secondary-bg: #0c0c10 !important;
-  --home-background: #070709 !important;
+  --background-modifier-hover: rgba(255, 255, 255, 0.025) !important;
+  --background-modifier-active: rgba(196, 67, 86, 0.14) !important;
+  --background-modifier-selected: rgba(196, 67, 86, 0.15) !important;
+  --background-modifier-accent: rgba(255, 255, 255, 0.035) !important;
+  --channeltextarea-background: #08080b !important;
+  --input-background: #08080b !important;
+  --modal-background: #060609 !important;
+  --modal-footer-background: #030304 !important;
+  --card-primary-bg: #060608 !important;
+  --card-secondary-bg: #09090d !important;
+  --home-background: #050507 !important;
 
   /* Borders */
   --border-subtle: rgba(255, 255, 255, 0.04) !important;
@@ -99,41 +99,44 @@
   --scrollbar-auto-track: transparent !important;
 }
 
-/* Selected channel — no border, subtle muted crimson background */
+/* Selected channel — no border, clearly visible crimson highlight */
 [class*="modeSelected_"] [class*="link_"] {
-  background-color: rgba(196, 67, 86, 0.08) !important;
+  background-color: rgba(196, 67, 86, 0.16) !important;
   border: none !important;
   box-shadow: none !important;
   border-radius: 10px;
 }
 
-[class*="modeSelected_"] [class*="name_"],
+[class*="modeSelected_"] [class*="name_"] {
+  color: #f5d8dc !important;
+}
+
 [class*="modeSelected_"] [class*="icon_"] {
-  color: #d6aeb4 !important;
+  color: #ff6b78 !important;
 }
 
 /* Unread pill */
 [class*="unread_"] {
-  background-color: #a83849 !important;
+  background-color: #c44356 !important;
 }
 
 /* Chat input bar */
 [class*="scrollableContainer_"] {
-  background-color: #0b0b0f !important;
-  border: 1px solid rgba(255, 255, 255, 0.04) !important;
+  background-color: #08080b !important;
+  border: 1px solid rgba(255, 255, 255, 0.035) !important;
   border-radius: 14px;
 }
 
 [class*="scrollableContainer_"]:focus-within {
-  border-color: rgba(196, 67, 86, 0.22) !important;
+  border-color: rgba(196, 67, 86, 0.24) !important;
 }
 
 /* Popouts, menus & modals */
 [class*="menu_"],
 [class*="popout_"],
 [class*="root_"][role="dialog"] {
-  background-color: #0a0a0e !important;
-  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  background-color: #07070a !important;
+  border: 1px solid rgba(255, 255, 255, 0.045) !important;
   border-radius: 14px !important;
 }
 
@@ -141,8 +144,8 @@
 code,
 pre,
 .hljs {
-  background-color: #09090c !important;
-  border-color: rgba(255, 255, 255, 0.04) !important;
+  background-color: #060608 !important;
+  border-color: rgba(255, 255, 255, 0.035) !important;
   border-radius: 8px;
 }
 
