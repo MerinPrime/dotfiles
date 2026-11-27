@@ -1,0 +1,6 @@
+[Unit]
+Description=Sync Obsidian Crimson theme to all Obsidian vaults
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/obsidian/sync-obsidian-theme.sh

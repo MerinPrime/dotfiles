@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch Obsidian config for new vaults
+
+[Path]
+PathChanged=%h/.config/obsidian/obsidian.json
+
+[Install]
+WantedBy=default.target
