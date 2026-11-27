@@ -151,13 +151,14 @@ export default function BaseLauncher<T>({
 		if (!hasSel) syncCaret(entry);
 	}
 
-	function triggerIconPulse() {
+	function triggerIconAnim(cls: "pulse" | "shrink") {
 		if (!searchIconRef) return;
-		searchIconRef.add_css_class("pulse");
+		searchIconRef.remove_css_class(cls === "pulse" ? "shrink" : "pulse");
+		searchIconRef.add_css_class(cls);
 		if (pulseTimer !== null) GLib.source_remove(pulseTimer);
 		pulseTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
 			pulseTimer = null;
-			searchIconRef?.remove_css_class("pulse");
+			searchIconRef?.remove_css_class(cls);
 			return GLib.SOURCE_REMOVE;
 		});
 	}
@@ -232,7 +233,9 @@ export default function BaseLauncher<T>({
 
 		prevText = nextText;
 		if (insertedCount > 0) {
-			triggerIconPulse();
+			triggerIconAnim("pulse");
+		} else if (removeCount > 0) {
+			triggerIconAnim("shrink");
 		}
 	}
 
@@ -554,16 +557,6 @@ export default function BaseLauncher<T>({
 							}}
 						/>
 					</overlay>
-					<button
-						class="clear-btn"
-						cursor={pointerCursor}
-						visible={createMemo(() => query().length > 0)}
-						onClicked={() => {
-							if (searchEntry) searchEntry.set_text("");
-						}}
-					>
-						<image icon_name="edit-clear-symbolic" pixel_size={14} />
-					</button>
 				</box>
 
 				<scrolledwindow

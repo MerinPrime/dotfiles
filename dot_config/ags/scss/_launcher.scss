@@ -55,6 +55,11 @@ window.Wallpaper {
       transform: scale(1.12);
       color: $accent-active;
     }
+
+    &.shrink {
+      transform: scale(0.86);
+      color: rgba($accent-active, 0.75);
+    }
   }
 
   .entry-overlay-wrap {
@@ -181,19 +186,6 @@ window.Wallpaper {
     placeholder {
       color: rgba($text-main, 0.45);
     }
-  }
-}
-
-.clear-btn {
-  all: unset;
-  color: rgba($text-main, 0.45);
-  padding: 4px;
-  border-radius: 6px;
-  transition: all 0.15s ease;
-
-  &:hover {
-    color: $text-main;
-    background-color: rgba(255, 255, 255, 0.1);
   }
 }
 
