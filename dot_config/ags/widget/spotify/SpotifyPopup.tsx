@@ -234,25 +234,23 @@ export default function SpotifyPopup() {
 					orientation={Gtk.Orientation.HORIZONTAL}
 					halign={Gtk.Align.CENTER}
 					valign={Gtk.Align.CENTER}
-					spacing={24}
-					margin_top={6}
+					spacing={32}
+					margin_top={4}
 				>
 					<button
 						class="spotify-btn"
 						cursor={pointerCursor}
 						onClicked={spotifyPrevious}
 					>
-						<image file={`${ICONS_DIR}/ios-prev.svg`} pixel_size={20} />
+						<image file={`${ICONS_DIR}/ios-prev.svg`} pixel_size={22} />
 					</button>
 
 					<button
-						class={createMemo(() =>
-							`spotify-btn spotify-play-btn ${spotifyIsPlaying() ? "playing" : ""}`,
-						)}
+						class="spotify-btn"
 						cursor={pointerCursor}
 						onClicked={toggleSpotify}
 					>
-						<image file={playIconFile} pixel_size={22} />
+						<image file={playIconFile} pixel_size={28} />
 					</button>
 
 					<button
@@ -260,7 +258,7 @@ export default function SpotifyPopup() {
 						cursor={pointerCursor}
 						onClicked={spotifyNext}
 					>
-						<image file={`${ICONS_DIR}/ios-next.svg`} pixel_size={20} />
+						<image file={`${ICONS_DIR}/ios-next.svg`} pixel_size={22} />
 					</button>
 				</box>
 			</box>

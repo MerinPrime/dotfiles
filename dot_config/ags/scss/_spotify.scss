@@ -101,47 +101,22 @@ popover.SpotifyPopover {
 .spotify-btn {
   all: unset;
   font-family: $font-mono;
-  padding: 8px;
-  border-radius: 12px;
+  padding: 4px 8px;
   background: transparent;
-  border: 1px solid transparent;
+  border: none;
   box-shadow: none;
   opacity: 0.85;
   transition:
     transform 0.16s $ease-smooth,
-    opacity 0.16s ease,
-    background-color 0.18s $ease-smooth,
-    border-color 0.18s $ease-smooth;
+    opacity 0.16s ease;
 
   &:hover {
     opacity: 1;
-    background-color: $surface-control;
-    border-color: $border-subtle;
-    transform: scale(1.06);
+    transform: scale(1.12);
   }
 
   &:active {
-    opacity: 0.75;
-    transform: scale(0.94);
-  }
-}
-
-.spotify-play-btn {
-  min-width: 26px;
-  min-height: 26px;
-  padding: 9px;
-  border-radius: 14px;
-  background-color: $surface-control;
-  border: 1px solid $border-control;
-  opacity: 0.95;
-
-  &.playing {
-    background-color: rgba(196, 67, 86, 0.18);
-    border-color: rgba($accent-active, 0.3);
-  }
-
-  &:hover {
-    background-color: rgba(196, 67, 86, 0.25);
-    border-color: rgba($accent-active, 0.42);
+    opacity: 0.7;
+    transform: scale(0.92);
   }
 }
