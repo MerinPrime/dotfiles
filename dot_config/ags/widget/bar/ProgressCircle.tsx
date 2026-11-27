@@ -23,7 +23,7 @@ export default function ProgressCircle({
 	size = 34,
 	strokeWidth = 1.75,
 	color = "rgba(196, 67, 86, 0.55)",
-	bgColor = "rgba(255, 255, 255, 0.035)",
+	bgColor = "transparent",
 	alpha = 1,
 	showArc = () => true,
 	minPip = 0,

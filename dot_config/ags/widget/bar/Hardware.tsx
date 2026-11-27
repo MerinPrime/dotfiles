@@ -120,7 +120,7 @@ function HardwarePill({
 				size={34}
 				strokeWidth={1.75}
 				color={color}
-				bgColor="rgba(255, 255, 255, 0.035)"
+				bgColor="transparent"
 				className={`${className}-circle`}
 			/>
 			<revealer

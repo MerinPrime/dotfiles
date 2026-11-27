@@ -226,7 +226,7 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 				iconSize={15}
 				strokeWidth={1.75}
 				color="rgba(196, 67, 86, 0.55)"
-				bgColor="rgba(255, 255, 255, 0.035)"
+				bgColor="transparent"
 				alpha={ringAlpha}
 				minPip={0}
 				showArc={() => displayRing() > 0.005}
