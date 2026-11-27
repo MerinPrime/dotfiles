@@ -50,7 +50,7 @@ async function startMpvpaper(videoPath: string): Promise<void> {
 	await execAsync([
 		"bash",
 		"-c",
-		`pkill -x mpvpaper 2>/dev/null || true; sleep 0.05; mpvpaper -f -p -a MAX -o "no-audio loop-file=inf hwdec=auto panscan=1.0" "*" "$1"`,
+		`pkill -x mpvpaper 2>/dev/null || true; sleep 0.05; mpvpaper -f -o "no-audio loop-file=inf hwdec=auto panscan=1.0" "*" "$1"`,
 		"--",
 		videoPath,
 	]).catch((e) => console.error("Failed to start mpvpaper:", e));
