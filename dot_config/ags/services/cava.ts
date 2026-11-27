@@ -1,4 +1,5 @@
 import { Gdk, Gtk } from "ags/gtk4";
+import { execAsync } from "ags/process";
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import { createEffect } from "gnim";
@@ -28,6 +29,35 @@ let cavaProc: Gio.Subprocess | null = null;
 let isStarting = false;
 let lastHeights: number[] = new Array(NUM_BARS).fill(0);
 let decayTimer: any = null;
+let sinkWatchTimer: number | null = null;
+
+function ensureSpotifyOnSink(): void {
+	execAsync([
+		"bash",
+		"-c",
+		`pactl list sink-inputs | awk '/Sink Input #/{id=$3; gsub("#","",id)} /application\\.name = "Spotify"/{system("pactl move-sink-input " id " SpotifySink")}'`,
+	]).catch(() => {});
+}
+
+function stopSinkWatch(): void {
+	if (sinkWatchTimer !== null) {
+		GLib.source_remove(sinkWatchTimer);
+		sinkWatchTimer = null;
+	}
+}
+
+function startSinkWatch(): void {
+	stopSinkWatch();
+	ensureSpotifyOnSink();
+	sinkWatchTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 2500, () => {
+		if (!cavaProc) {
+			sinkWatchTimer = null;
+			return GLib.SOURCE_REMOVE;
+		}
+		ensureSpotifyOnSink();
+		return GLib.SOURCE_CONTINUE;
+	});
+}
 
 const cavaCssProvider = new Gtk.CssProvider();
 const display = Gdk.Display.get_default();
@@ -81,8 +111,8 @@ export function startCava(): void {
 	// Clean up any stale cava process before launching
 	try {
 		GLib.spawn_command_line_async("pkill -9 -f 'cava -p /tmp/ags_cava.conf'");
-		GLib.spawn_command_line_async("bash -c 'pactl list sink-inputs | awk \"/Sink Input #/{id=\\$3} /application.name = \\\"Spotify\\\"/{sub(\\\"#\\\",\\\"\\\",id); system(\\\"pactl move-sink-input \\\" id \\\" SpotifySink\\\")}\"'");
 	} catch {}
+	startSinkWatch();
 
 	GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
 		try {
@@ -135,6 +165,7 @@ export function startCava(): void {
 
 export function stopCava(): void {
 	isStarting = false;
+	stopSinkWatch();
 	if (decayTimer) {
 		GLib.source_remove(decayTimer);
 		decayTimer = null;
