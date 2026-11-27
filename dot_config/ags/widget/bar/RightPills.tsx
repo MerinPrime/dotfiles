@@ -45,14 +45,12 @@ function VpnPill() {
 function BrightnessPill({ connector }: { connector: string | null }) {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
 	const [hovered, setHovered] = createState(false);
-	const [displayRing, setDisplayRing] = createState(brightness());
-	const [ringAlpha, setRingAlpha] = createState(0.5);
+	const [displayRing, setDisplayRing] = createState(0);
 
 	let enterTimer: any = null;
 	let leaveTimer: any = null;
 	let animSourceId: any = null;
-	let currentVal = brightness();
-	let currentAlpha = 0.5;
+	let currentVal = 0;
 	let lastTime = Date.now();
 	let dragAreaRef: Gtk.DrawingArea | null = null;
 
@@ -64,25 +62,18 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 			const dt = Math.min(0.1, (now - lastTime) / 1000);
 			lastTime = now;
 
-			const target = brightness();
-			const targetAlpha = hovered() ? 1.0 : 0.5;
+			const target = hovered() ? brightness() : 0;
 			const diff = target - currentVal;
-			const alphaDiff = targetAlpha - currentAlpha;
 
-			if (Math.abs(diff) < 0.002 && Math.abs(alphaDiff) < 0.005) {
+			if (Math.abs(diff) < 0.002) {
 				currentVal = target;
-				currentAlpha = targetAlpha;
 				setDisplayRing(currentVal);
-				setRingAlpha(currentAlpha);
 				animSourceId = null;
 				return GLib.SOURCE_REMOVE;
 			}
 
-			const step = 1 - Math.exp(-dt * 10.0);
-			currentVal += diff * step;
-			currentAlpha += alphaDiff * step;
+			currentVal += diff * (1 - Math.exp(-dt * 9.0));
 			setDisplayRing(currentVal);
-			setRingAlpha(currentAlpha);
 			return GLib.SOURCE_CONTINUE;
 		});
 	};
@@ -227,7 +218,6 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 				strokeWidth={1.75}
 				color="rgba(196, 67, 86, 0.55)"
 				bgColor="transparent"
-				alpha={ringAlpha}
 				minPip={0}
 				showArc={() => displayRing() > 0.005}
 				className="brightness"
