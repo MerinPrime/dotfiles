@@ -10,9 +10,9 @@ if [ -d "/data/diary/.obsidian" ] && [ -d "$SRC_THEME" ]; then
     cp -f "$SRC_THEME/theme.css" "$VAULT_THEMES/theme.css"
 fi
 
-# Ensure qBittorrent uses obsidian-crimson.qss
+# Ensure qBittorrent uses obsidian-crimson/config.json
 QBIT_CONF="$HOME/.config/qBittorrent/qBittorrent.conf"
-QBIT_THEME="$HOME/.config/qBittorrent/themes/obsidian-crimson.qss"
+QBIT_THEME="$HOME/.config/qBittorrent/themes/obsidian-crimson/config.json"
 if [ -f "$QBIT_CONF" ] && [ -f "$QBIT_THEME" ]; then
     python3 - "$QBIT_CONF" "$QBIT_THEME" <<'PY'
 import sys, pathlib

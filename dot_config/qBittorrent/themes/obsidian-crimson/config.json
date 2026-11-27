@@ -1,0 +1,17 @@
+{
+  "colors": {
+    "Log.Normal": "#dfd1d4",
+    "Log.Info": "#f08589",
+    "Log.Warning": "#f08589",
+    "Log.Critical": "#ff3c5c",
+    "TransferList.Downloading": "#ff5d62",
+    "TransferList.Seeding": "#dfd1d4",
+    "TransferList.Completed": "#9e9699",
+    "TransferList.Paused": "#645d61",
+    "TransferList.StalledDownloading": "#8e7b80",
+    "TransferList.StalledUploading": "#786c70",
+    "TransferList.Checking": "#f08589",
+    "TransferList.Queued": "#8e7b80",
+    "TransferList.Error": "#ff3c5c"
+  }
+}
