@@ -2,7 +2,7 @@ import GLib from "gi://GLib";
 import Pango from "gi://Pango";
 import { Astal, Gdk, Gtk } from "ags/gtk4";
 import app from "ags/gtk4/app";
-import { createEffect, createMemo } from "gnim";
+import { createEffect, createMemo, createState } from "gnim";
 import Backdrop from "../common/Backdrop";
 import {
 	seekSpotify,
@@ -33,7 +33,8 @@ export function SpotifyBackdrop() {
 
 export default function SpotifyPopup() {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
-	let cardRef: Gtk.Box | null = null;
+	const [isOpen, setIsOpen] = createState(false);
+	let openTimer: number | null = null;
 	let progressCanvasRef: Gtk.DrawingArea | null = null;
 
 	const playIconFile = createMemo(() =>
@@ -65,12 +66,17 @@ export default function SpotifyPopup() {
 			application={app}
 			onRealize={(self: any) => {
 				self.connect("notify::visible", () => {
+					if (openTimer !== null) {
+						GLib.source_remove(openTimer);
+						openTimer = null;
+					}
 					if (!self.visible) {
-						cardRef?.remove_css_class("open");
-					} else if (cardRef) {
-						cardRef.remove_css_class("open");
-						GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
-							cardRef?.add_css_class("open");
+						setIsOpen(false);
+					} else {
+						setIsOpen(false);
+						openTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
+							openTimer = null;
+							setIsOpen(true);
 							return GLib.SOURCE_REMOVE;
 						});
 					}
@@ -84,12 +90,11 @@ export default function SpotifyPopup() {
 		>
 			<box
 				name="spotify-card"
-				class={createMemo(() => (spotifyIsPlaying() ? "playing" : ""))}
+				class={createMemo(() =>
+					`${isOpen() ? "open " : ""}${spotifyIsPlaying() ? "playing" : ""}`.trim(),
+				)}
 				orientation={Gtk.Orientation.VERTICAL}
 				width_request={350}
-				onRealize={(self: Gtk.Box) => {
-					cardRef = self;
-				}}
 			>
 				<box orientation={Gtk.Orientation.HORIZONTAL} spacing={14}>
 					<box
