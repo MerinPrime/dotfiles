@@ -44,10 +44,12 @@ export default function ObsidianHub() {
 	const [hasSelection, setHasSelection] = createState(false);
 
 	let entryRef: Gtk.Entry | null = null;
+	let entryWrapRef: Gtk.Overlay | null = null;
 	let inputIconRef: Gtk.Image | null = null;
 	let charsBoxRef: Gtk.Box | null = null;
 	let caretRef: Gtk.Box | null = null;
 	const caretCss = new Gtk.CssProvider();
+	const charsScrollCss = new Gtk.CssProvider();
 	let charNodes: Gtk.Label[] = [];
 	let prevText = "";
 	let pulseTimer: number | null = null;
@@ -105,8 +107,16 @@ export default function ObsidianHub() {
 				}
 			}
 
+			const wrapW = entryWrapRef ? entryWrapRef.get_width() : 420;
+			const maxVisibleX = Math.max(40, wrapW - 4);
+			const scrollOffset = x > maxVisibleX ? x - maxVisibleX : 0;
+			const visibleCaretX = Math.round((x - scrollOffset) * 10) / 10;
+
+			charsScrollCss.load_from_string(
+				`.typed-chars-box { transform: translateX(-${scrollOffset}px); }`,
+			);
 			caretCss.load_from_string(
-				`.smooth-caret { transform: translateX(${x}px); }`,
+				`.smooth-caret { transform: translateX(${visibleCaretX}px); }`,
 			);
 			return GLib.SOURCE_REMOVE;
 		});
@@ -347,7 +357,7 @@ export default function ObsidianHub() {
 				name="obsidian-card"
 				class={createMemo(() => (isOpen() ? "open" : ""))}
 				orientation={Gtk.Orientation.VERTICAL}
-				width_request={490}
+				width_request={520}
 				spacing={14}
 			>
 				{/* Header */}
@@ -389,8 +399,12 @@ export default function ObsidianHub() {
 						<overlay
 							class="entry-overlay-wrap"
 							height_request={24}
+							overflow={Gtk.Overflow.HIDDEN}
 							hexpand={true}
 							valign={Gtk.Align.CENTER}
+							onRealize={(self) => {
+								entryWrapRef = self;
+							}}
 						>
 							<entry
 								hexpand={true}
@@ -421,6 +435,10 @@ export default function ObsidianHub() {
 								spacing={0}
 								onRealize={(self) => {
 									charsBoxRef = self;
+									self.get_style_context().add_provider(
+										charsScrollCss,
+										Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+									);
 								}}
 							/>
 							<box
@@ -553,6 +571,9 @@ export default function ObsidianHub() {
 														halign={Gtk.Align.START}
 														hexpand={true}
 														xalign={0}
+														wrap={true}
+														wrap_mode={Pango.WrapMode.WORD_CHAR}
+														lines={2}
 														ellipsize={Pango.EllipsizeMode.END}
 													/>
 													<label
