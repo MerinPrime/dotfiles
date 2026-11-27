@@ -31,9 +31,9 @@ export function ObsidianBackdrop() {
 }
 
 const MODES: { id: CaptureMode; label: string; placeholder: string }[] = [
-	{ id: "todo", label: "Задача", placeholder: "Новая задача в 0. Черновик/Задачи.md..." },
-	{ id: "daily", label: "Дневник", placeholder: "Запись с временем в сегодняшний дневник..." },
-	{ id: "idea", label: "Идея", placeholder: "Быстрая идея в 0. Черновик/Идеи.md..." },
+	{ id: "todo", label: "Задача", placeholder: "Новая задача..." },
+	{ id: "daily", label: "Дневник", placeholder: "Запись в сегодняшний дневник..." },
+	{ id: "idea", label: "Идея", placeholder: "Быстрая идея..." },
 ];
 
 export default function ObsidianHub() {
@@ -41,11 +41,22 @@ export default function ObsidianHub() {
 	const [isOpen, setIsOpen] = createState(false);
 	const [mode, setMode] = createState<CaptureMode>("todo");
 	const [savedFlash, setSavedFlash] = createState(false);
+	const [hasSelection, setHasSelection] = createState(false);
 
 	let entryRef: Gtk.Entry | null = null;
+	let inputIconRef: Gtk.Image | null = null;
+	let charsBoxRef: Gtk.Box | null = null;
+	let caretRef: Gtk.Box | null = null;
+	const caretCss = new Gtk.CssProvider();
+	let charNodes: Gtk.Label[] = [];
+	let prevText = "";
+	let pulseTimer: number | null = null;
+	let caretTimer: number | null = null;
+	let caretBlinkTimer: number | null = null;
 	let openTimer: number | null = null;
 	let flashTimer: number | null = null;
 
+	const showSmoothCaret = createMemo(() => !hasSelection());
 	const activeCount = createMemo(
 		() => obsidianTodos().filter((t) => !t.done).length,
 	);
@@ -57,12 +68,161 @@ export default function ObsidianHub() {
 		() => MODES.find((m) => m.id === mode())?.placeholder ?? "Quick note...",
 	);
 
+	function pauseCaretBlink() {
+		if (!caretRef) return;
+		caretRef.add_css_class("active");
+		if (caretBlinkTimer !== null) {
+			GLib.source_remove(caretBlinkTimer);
+		}
+		caretBlinkTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 450, () => {
+			caretBlinkTimer = null;
+			caretRef?.remove_css_class("active");
+			return GLib.SOURCE_REMOVE;
+		});
+	}
+
+	function syncCaret(entry: Gtk.Entry | null) {
+		pauseCaretBlink();
+		if (caretTimer !== null) {
+			GLib.source_remove(caretTimer);
+			caretTimer = null;
+		}
+		caretTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+			caretTimer = null;
+			if (!entry || !caretRef || !charsBoxRef) return GLib.SOURCE_REMOVE;
+			const txt = entry.get_text() ?? "";
+			const pos = Math.max(0, Math.min(entry.get_position(), txt.length));
+
+			let x = 0;
+			if (pos > 0 && charNodes[pos - 1]) {
+				const [ok, bounds] = charNodes[pos - 1].compute_bounds(charsBoxRef);
+				if (ok && bounds) {
+					x = Math.round((bounds.get_x() + bounds.get_width()) * 10) / 10;
+				}
+			}
+
+			caretCss.load_from_string(
+				`.smooth-caret { transform: translateX(${x}px); }`,
+			);
+			return GLib.SOURCE_REMOVE;
+		});
+	}
+
+	function updateSelectionAndCaret(entry: Gtk.Entry | null) {
+		if (!entry) {
+			setHasSelection(false);
+			return;
+		}
+		const [hasSel, selStart, selEnd] = entry.get_selection_bounds();
+		const minSel = Math.min(selStart, selEnd);
+		const maxSel = Math.max(selStart, selEnd);
+		setHasSelection(hasSel);
+
+		for (let i = 0; i < charNodes.length; i++) {
+			if (hasSel && i >= minSel && i < maxSel) {
+				charNodes[i].add_css_class("selected");
+			} else {
+				charNodes[i].remove_css_class("selected");
+			}
+		}
+
+		if (!hasSel) syncCaret(entry);
+	}
+
+	function triggerIconAnim(cls: "pulse" | "shrink") {
+		if (!inputIconRef) return;
+		inputIconRef.remove_css_class(cls === "pulse" ? "shrink" : "pulse");
+		inputIconRef.add_css_class(cls);
+		if (pulseTimer !== null) GLib.source_remove(pulseTimer);
+		pulseTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
+			pulseTimer = null;
+			inputIconRef?.remove_css_class(cls);
+			return GLib.SOURCE_REMOVE;
+		});
+	}
+
+	function syncTypedChars(nextText: string) {
+		if (!charsBoxRef) {
+			prevText = nextText;
+			return;
+		}
+
+		let start = 0;
+		while (
+			start < prevText.length &&
+			start < nextText.length &&
+			prevText[start] === nextText[start]
+		) {
+			start++;
+		}
+
+		let endPrev = prevText.length - 1;
+		let endNext = nextText.length - 1;
+		while (
+			endPrev >= start &&
+			endNext >= start &&
+			prevText[endPrev] === nextText[endNext]
+		) {
+			endPrev--;
+			endNext--;
+		}
+
+		const removeCount = Math.max(0, endPrev - start + 1);
+		if (removeCount > 0) {
+			const removed = charNodes.splice(start, removeCount);
+			const box = charsBoxRef;
+			if (removeCount <= 4 && nextText.length > 0) {
+				for (const node of removed) {
+					node.remove_css_class("selected");
+					node.add_css_class("exiting");
+					GLib.timeout_add(GLib.PRIORITY_DEFAULT, 115, () => {
+						try {
+							if (node.get_parent() === box) box.remove(node);
+						} catch {}
+						return GLib.SOURCE_REMOVE;
+					});
+				}
+			} else {
+				for (const node of removed) {
+					box.remove(node);
+				}
+			}
+		}
+
+		let insertedCount = 0;
+		for (let i = start; i <= endNext; i++) {
+			const lbl = new Gtk.Label({
+				label: nextText[i],
+				valign: Gtk.Align.CENTER,
+			});
+			lbl.add_css_class("typed-char");
+			lbl.add_css_class("entering");
+			const prevSibling = i > 0 ? charNodes[i - 1] ?? null : null;
+			charsBoxRef.insert_child_after(lbl, prevSibling);
+			charNodes.splice(i, 0, lbl);
+			insertedCount++;
+
+			GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+				lbl.remove_css_class("entering");
+				return GLib.SOURCE_REMOVE;
+			});
+		}
+
+		prevText = nextText;
+		if (insertedCount > 0) {
+			triggerIconAnim("pulse");
+		} else if (removeCount > 0) {
+			triggerIconAnim("shrink");
+		}
+	}
+
 	function submitCapture() {
 		if (!entryRef) return;
 		const txt = entryRef.get_text() ?? "";
 		if (!txt.trim()) return;
 		if (captureToObsidian(mode(), txt)) {
 			entryRef.set_text("");
+			syncTypedChars("");
 			setSavedFlash(true);
 			if (flashTimer !== null) GLib.source_remove(flashTimer);
 			flashTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 900, () => {
@@ -77,6 +237,14 @@ export default function ObsidianHub() {
 	keyController.connect("key-pressed", (_ctrl, keyval, _keycode, state) => {
 		if (keyval === Gdk.KEY_Escape) {
 			closeModal("obsidian");
+			return true;
+		}
+		if (
+			keyval === Gdk.KEY_ISO_Left_Tab ||
+			(keyval === Gdk.KEY_Tab && (state & Gdk.ModifierType.SHIFT_MASK) !== 0)
+		) {
+			const idx = MODES.findIndex((m) => m.id === mode());
+			setMode(MODES[(idx - 1 + MODES.length) % MODES.length].id);
 			return true;
 		}
 		if (keyval === Gdk.KEY_Tab) {
@@ -134,11 +302,19 @@ export default function ObsidianHub() {
 						} catch {}
 
 						refreshObsidianData();
+						syncTypedChars("");
+						setHasSelection(false);
+						if (entryRef) {
+							entryRef.set_text("");
+						}
 						setIsOpen(false);
 						openTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
 							openTimer = null;
 							setIsOpen(true);
-							entryRef?.grab_focus();
+							if (entryRef) {
+								entryRef.grab_focus();
+								syncCaret(entryRef);
+							}
 							return GLib.SOURCE_REMOVE;
 						});
 					} else {
@@ -168,7 +344,7 @@ export default function ObsidianHub() {
 							class="obsidian-header-icon"
 						/>
 						<label label="Obsidian" class="obsidian-title" />
-						<label label="diary" class="obsidian-vault-pill" />
+						<label label="·  diary" class="obsidian-vault-sub" />
 						<label
 							label="Сохранено"
 							class={createMemo(() =>
@@ -176,21 +352,6 @@ export default function ObsidianHub() {
 							)}
 						/>
 					</box>
-
-					<button
-						class="obsidian-open-btn"
-						cursor={pointerCursor}
-						tooltipText="Открыть вольт в Obsidian"
-						onClicked={() => {
-							openNoteInObsidian();
-							closeModal("obsidian");
-						}}
-					>
-						<box spacing={6} valign={Gtk.Align.CENTER}>
-							<label label="Open" class="obsidian-open-label" />
-							<image icon_name="go-next-symbolic" pixel_size={13} />
-						</box>
-					</button>
 				</box>
 
 				{/* Quick Capture Input + Mode Pills */}
@@ -206,22 +367,64 @@ export default function ObsidianHub() {
 							icon_name="list-add-symbolic"
 							pixel_size={15}
 							class="obsidian-input-icon"
-						/>
-						<entry
-							hexpand={true}
-							placeholder_text={placeholderText}
 							onRealize={(self) => {
-								entryRef = self;
+								inputIconRef = self;
 							}}
-							onActivate={submitCapture}
 						/>
-						<button
-							class="obsidian-submit-btn"
-							cursor={pointerCursor}
-							onClicked={submitCapture}
+						<overlay
+							class="entry-overlay-wrap"
+							height_request={24}
+							hexpand={true}
+							valign={Gtk.Align.CENTER}
 						>
-							<label label="↵" />
-						</button>
+							<entry
+								hexpand={true}
+								class="overlay-active"
+								placeholder_text={placeholderText}
+								onRealize={(self) => {
+									entryRef = self;
+									self.connect("notify::cursor-position", () =>
+										updateSelectionAndCaret(self),
+									);
+									self.connect("notify::selection-bound", () =>
+										updateSelectionAndCaret(self),
+									);
+								}}
+								onChanged={(self) => {
+									const txt = self.get_text() ?? "";
+									syncTypedChars(txt);
+									updateSelectionAndCaret(self);
+								}}
+								onActivate={submitCapture}
+							/>
+							<box
+								$type="overlay"
+								class="typed-chars-box"
+								can_target={false}
+								halign={Gtk.Align.START}
+								valign={Gtk.Align.CENTER}
+								spacing={0}
+								onRealize={(self) => {
+									charsBoxRef = self;
+								}}
+							/>
+							<box
+								$type="overlay"
+								class="smooth-caret"
+								can_target={false}
+								halign={Gtk.Align.START}
+								valign={Gtk.Align.CENTER}
+								visible={showSmoothCaret}
+								onRealize={(self) => {
+									caretRef = self;
+									self.get_style_context().add_provider(
+										caretCss,
+										Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+									);
+									syncCaret(entryRef);
+								}}
+							/>
+						</overlay>
 					</box>
 
 					<box orientation={Gtk.Orientation.HORIZONTAL} spacing={6}>
@@ -239,8 +442,6 @@ export default function ObsidianHub() {
 								<label label={m.label} />
 							</button>
 						))}
-						<box hexpand={true} />
-						<label label="Tab — режим" class="obsidian-hint-text" />
 					</box>
 				</box>
 
@@ -261,6 +462,7 @@ export default function ObsidianHub() {
 
 					<box
 						class="obsidian-empty-box"
+						height_request={170}
 						visible={hasNoTodos}
 						halign={Gtk.Align.CENTER}
 						valign={Gtk.Align.CENTER}
@@ -268,12 +470,14 @@ export default function ObsidianHub() {
 						<label
 							label="Нет задач — добавь первую выше"
 							class="obsidian-empty-label"
+							valign={Gtk.Align.CENTER}
 						/>
 					</box>
 
 					<scrolledwindow
 						class="obsidian-todo-scroll"
 						visible={hasTodos}
+						height_request={170}
 						min_content_height={170}
 						max_content_height={170}
 						hscrollbar_policy={Gtk.PolicyType.NEVER}
@@ -281,57 +485,68 @@ export default function ObsidianHub() {
 					>
 						<box orientation={Gtk.Orientation.VERTICAL} spacing={5}>
 							<For each={obsidianTodos} id={(t: ObsidianTodo) => t.id}>
-								{(todo: ObsidianTodo) => (
-									<box
-										class={`obsidian-todo-row ${todo.done ? "done" : ""}`}
-										spacing={10}
-										valign={Gtk.Align.CENTER}
-									>
-										<button
-											class="obsidian-todo-toggle"
-											cursor={pointerCursor}
-											hexpand={true}
-											onClicked={() => toggleObsidianTodo(todo)}
+								{(todo: ObsidianTodo) => {
+									const liveTodo = createMemo(
+										() => obsidianTodos().find((x) => x.id === todo.id) ?? todo,
+									);
+									const isDone = createMemo(() => liveTodo().done);
+									return (
+										<box
+											class={createMemo(() =>
+												`obsidian-todo-row ${isDone() ? "done" : ""}`,
+											)}
+											spacing={10}
+											valign={Gtk.Align.CENTER}
 										>
-											<box spacing={10} valign={Gtk.Align.CENTER} hexpand={true}>
-												<box
-													class={`obsidian-checkbox ${todo.done ? "checked" : ""}`}
-													width_request={18}
-													height_request={18}
-													valign={Gtk.Align.CENTER}
-												>
-													{todo.done ? (
+											<button
+												class="obsidian-todo-toggle"
+												cursor={pointerCursor}
+												hexpand={true}
+												onClicked={() => toggleObsidianTodo(liveTodo())}
+											>
+												<box spacing={10} valign={Gtk.Align.CENTER} hexpand={true}>
+													<box
+														class={createMemo(() =>
+															`obsidian-checkbox ${isDone() ? "checked" : ""}`,
+														)}
+														width_request={18}
+														height_request={18}
+														valign={Gtk.Align.CENTER}
+													>
 														<image
 															icon_name="object-select-symbolic"
 															pixel_size={12}
+															class={createMemo(() =>
+																`obsidian-check-icon ${isDone() ? "visible" : ""}`,
+															)}
 															hexpand={true}
 															vexpand={true}
 														/>
-													) : null}
+													</box>
+													<label
+														label={createMemo(() => liveTodo().text)}
+														class="obsidian-todo-text"
+														halign={Gtk.Align.START}
+														hexpand={true}
+														xalign={0}
+														ellipsize={Pango.EllipsizeMode.END}
+													/>
+													<label
+														label={todo.sourceLabel}
+														class="obsidian-todo-source"
+													/>
 												</box>
-												<label
-													label={todo.text}
-													class="obsidian-todo-text"
-													halign={Gtk.Align.START}
-													hexpand={true}
-													xalign={0}
-													ellipsize={Pango.EllipsizeMode.END}
-												/>
-												<label
-													label={todo.sourceLabel}
-													class="obsidian-todo-source"
-												/>
-											</box>
-										</button>
-										<button
-											class="obsidian-todo-del"
-											cursor={pointerCursor}
-											onClicked={() => deleteObsidianTodo(todo)}
-										>
-											<image icon_name="window-close-symbolic" pixel_size={12} />
-										</button>
-									</box>
-								)}
+											</button>
+											<button
+												class="obsidian-todo-del"
+												cursor={pointerCursor}
+												onClicked={() => deleteObsidianTodo(liveTodo())}
+											>
+												<image icon_name="window-close-symbolic" pixel_size={12} />
+											</button>
+										</box>
+									);
+								}}
 							</For>
 						</box>
 					</scrolledwindow>
