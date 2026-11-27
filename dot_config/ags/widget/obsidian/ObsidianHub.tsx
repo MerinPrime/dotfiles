@@ -511,6 +511,7 @@ export default function ObsidianHub() {
 														)}
 														width_request={18}
 														height_request={18}
+														halign={Gtk.Align.START}
 														valign={Gtk.Align.CENTER}
 													>
 														<image
@@ -519,8 +520,8 @@ export default function ObsidianHub() {
 															class={createMemo(() =>
 																`obsidian-check-icon ${isDone() ? "visible" : ""}`,
 															)}
-															hexpand={true}
-															vexpand={true}
+															halign={Gtk.Align.CENTER}
+															valign={Gtk.Align.CENTER}
 														/>
 													</box>
 													<label

@@ -288,6 +288,8 @@ window.ObsidianHub {
 }
 
 .obsidian-checkbox {
+  min-width: 18px;
+  min-height: 18px;
   border-radius: 6px;
   border: 1.5px solid rgba($text-muted, 0.35);
   background-color: transparent;
@@ -305,6 +307,8 @@ window.ObsidianHub {
   }
 
   .obsidian-check-icon {
+    min-width: 18px;
+    min-height: 18px;
     opacity: 0;
     transform: scale(0.45);
     transition:

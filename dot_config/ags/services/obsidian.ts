@@ -102,7 +102,7 @@ function ensureDailyNoteExists(dailyPath: string): string {
 	return initial;
 }
 
-export function refreshObsidianData(): void {
+export function refreshObsidianData(sortByDone = true): void {
 	const foundTodos: ObsidianTodo[] = [];
 	const todoSources: { path: string; label: string }[] = [
 		{ path: `${VAULT_PATH}/0. Черновик/Задачи.md`, label: "Задачи" },
@@ -129,8 +129,18 @@ export function refreshObsidianData(): void {
 		}
 	}
 
-	// Uncompleted first, then completed
-	foundTodos.sort((a, b) => Number(a.done) - Number(b.done));
+	// Uncompleted first on initial load; preserve row order during live toggle so CSS animations play smoothly
+	if (sortByDone) {
+		foundTodos.sort((a, b) => Number(a.done) - Number(b.done));
+	} else {
+		const prevOrder = new Map(todos().map((t, idx) => [t.id, idx]));
+		foundTodos.sort((a, b) => {
+			const ia = prevOrder.get(a.id);
+			const ib = prevOrder.get(b.id);
+			if (ia !== undefined && ib !== undefined) return ia - ib;
+			return Number(a.done) - Number(b.done);
+		});
+	}
 	setTodos(foundTodos);
 
 	// Scan recent markdown notes
@@ -216,7 +226,7 @@ export function toggleObsidianTodo(todo: ObsidianTodo): void {
 		lines[todo.lineIndex] = line.replace(/^(\s*-\s+\[)[xX](\])/, "$1 $2");
 	}
 	writeTextFile(todo.filePath, lines.join("\n"));
-	refreshObsidianData();
+	refreshObsidianData(false);
 }
 
 export function deleteObsidianTodo(todo: ObsidianTodo): void {
@@ -226,7 +236,7 @@ export function deleteObsidianTodo(todo: ObsidianTodo): void {
 	if (todo.lineIndex < 0 || todo.lineIndex >= lines.length) return;
 	lines.splice(todo.lineIndex, 1);
 	writeTextFile(todo.filePath, lines.join("\n"));
-	refreshObsidianData();
+	refreshObsidianData(false);
 }
 
 export function openNoteInObsidian(relPath?: string): void {
