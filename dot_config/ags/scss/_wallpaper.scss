@@ -6,6 +6,10 @@ window.WallpaperBackground {
 		opacity: 0;
 		transition: opacity 250ms ease;
 
+		&.video-blur {
+			background-color: rgba(8, 8, 12, 0.28);
+		}
+
 		&.visible {
 			opacity: 1;
 		}

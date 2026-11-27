@@ -101,13 +101,12 @@ export async function applyWallpaper(fullPath: string) {
 			);
 
 			try {
-				const fullFile = `${home}/.config/ags/assets/${prefix}wallpaper_full_blur_next.png`;
-				const fullTex = Gdk.Texture.new_from_filename(fullFile);
-				mb.fullPics[targetSlot].set_paintable(fullTex);
-
 				if (videoMode) {
 					const frameFile = `${home}/.config/ags/assets/${prefix}wallpaper_edge_frame_next.png`;
 					mb.edgePics[targetSlot].set_paintable(null);
+					mb.fullPics[targetSlot].set_paintable(null);
+					mb.fullPics[targetSlot].set_visible(false);
+					mb.fullBoxes[targetSlot].add_css_class("video-blur");
 					if (GLib.file_test(frameFile, GLib.FileTest.EXISTS)) {
 						mb.edgeFramePics[targetSlot].set_paintable(
 							Gdk.Texture.new_from_filename(frameFile),
@@ -115,7 +114,13 @@ export async function applyWallpaper(fullPath: string) {
 						mb.edgeFramePics[targetSlot].set_visible(true);
 					}
 				} else {
+					const fullFile = `${home}/.config/ags/assets/${prefix}wallpaper_full_blur_next.png`;
 					const edgeFile = `${home}/.config/ags/assets/${prefix}wallpaper_edge_blur_next.png`;
+					mb.fullBoxes[targetSlot].remove_css_class("video-blur");
+					mb.fullPics[targetSlot].set_visible(true);
+					mb.fullPics[targetSlot].set_paintable(
+						Gdk.Texture.new_from_filename(fullFile),
+					);
 					mb.edgePics[targetSlot].set_paintable(
 						Gdk.Texture.new_from_filename(edgeFile),
 					);
@@ -217,17 +222,27 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 			vexpand: true,
 		});
 
+		const fullBox = new Gtk.Box({ hexpand: true, vexpand: true });
+		fullBox.add_css_class("wallpaper-full-layer");
+		if (slot === "a" && initialIsVideo) {
+			fullBox.add_css_class("video-blur");
+			fullPic.set_visible(false);
+		}
+		fullBox.append(fullPic);
+
 		try {
-			if (GLib.file_test(fullFile, GLib.FileTest.EXISTS)) {
-				fullPic.set_paintable(Gdk.Texture.new_from_filename(fullFile));
-			}
 			if (slot === "a" && initialIsVideo) {
 				if (GLib.file_test(frameFile, GLib.FileTest.EXISTS)) {
 					edgeFramePic.set_paintable(Gdk.Texture.new_from_filename(frameFile));
 					edgeFramePic.set_visible(true);
 				}
-			} else if (GLib.file_test(edgeFile, GLib.FileTest.EXISTS)) {
-				edgePic.set_paintable(Gdk.Texture.new_from_filename(edgeFile));
+			} else {
+				if (GLib.file_test(fullFile, GLib.FileTest.EXISTS)) {
+					fullPic.set_paintable(Gdk.Texture.new_from_filename(fullFile));
+				}
+				if (GLib.file_test(edgeFile, GLib.FileTest.EXISTS)) {
+					edgePic.set_paintable(Gdk.Texture.new_from_filename(edgeFile));
+				}
 			}
 		} catch (e) {
 			console.error("Initial wallpaper texture load error:", e);
@@ -236,10 +251,6 @@ export default function WallpaperBackground(gdkmonitor: Gdk.Monitor) {
 		const edgeOverlay = new Gtk.Overlay({ hexpand: true, vexpand: true });
 		edgeOverlay.set_child(edgePic);
 		edgeOverlay.add_overlay(edgeFramePic);
-
-		const fullBox = new Gtk.Box({ hexpand: true, vexpand: true });
-		fullBox.add_css_class("wallpaper-full-layer");
-		fullBox.append(fullPic);
 
 		const overlay = new Gtk.Overlay({ hexpand: true, vexpand: true });
 		overlay.set_child(edgeOverlay);

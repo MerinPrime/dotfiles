@@ -237,6 +237,8 @@ hl.layer_rule({
 hl.layer_rule({
     name = "ags-wallpaper-bg-rule",
     no_anim = true,
+    blur = true,
+    ignore_alpha = 0.05,
     match = { namespace = "ags-wallpaper-bg" }
 })
 
