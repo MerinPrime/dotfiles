@@ -57,9 +57,12 @@ export default function ObsidianHub() {
 	let flashTimer: number | null = null;
 
 	const showSmoothCaret = createMemo(() => !hasSelection());
-	const activeCount = createMemo(
-		() => obsidianTodos().filter((t) => !t.done).length,
-	);
+	const [localDoneDelta, setLocalDoneDelta] = createState<Record<string, boolean>>({});
+
+	const activeCount = createMemo(() => {
+		const deltas = localDoneDelta();
+		return obsidianTodos().filter((t) => !(deltas[t.id] ?? t.done)).length;
+	});
 	const hasTodos = createMemo(() => obsidianTodos().length > 0);
 	const hasNoTodos = createMemo(() => obsidianTodos().length === 0);
 	const hasNotes = createMemo(() => obsidianRecentNotes().length > 0);
@@ -302,6 +305,7 @@ export default function ObsidianHub() {
 						} catch {}
 
 						refreshObsidianData();
+						setLocalDoneDelta({});
 						syncTypedChars("");
 						setHasSelection(false);
 						if (entryRef) {
@@ -433,6 +437,7 @@ export default function ObsidianHub() {
 								class={createMemo(() =>
 									`obsidian-mode-pill ${mode() === m.id ? "active" : ""}`,
 								)}
+								focusable={false}
 								cursor={pointerCursor}
 								onClicked={() => {
 									setMode(m.id);
@@ -486,10 +491,7 @@ export default function ObsidianHub() {
 						<box orientation={Gtk.Orientation.VERTICAL} spacing={5}>
 							<For each={obsidianTodos} id={(t: ObsidianTodo) => t.id}>
 								{(todo: ObsidianTodo) => {
-									const liveTodo = createMemo(
-										() => obsidianTodos().find((x) => x.id === todo.id) ?? todo,
-									);
-									const isDone = createMemo(() => liveTodo().done);
+									const [isDone, setIsDone] = createState(todo.done);
 									return (
 										<box
 											class={createMemo(() =>
@@ -500,9 +502,19 @@ export default function ObsidianHub() {
 										>
 											<button
 												class="obsidian-todo-toggle"
+												focusable={false}
 												cursor={pointerCursor}
 												hexpand={true}
-												onClicked={() => toggleObsidianTodo(liveTodo())}
+												onClicked={() => {
+													const next = !isDone();
+													setIsDone(next);
+													setLocalDoneDelta((prev) => ({
+														...prev,
+														[todo.id]: next,
+													}));
+													toggleObsidianTodo(todo, false);
+													entryRef?.grab_focus();
+												}}
 											>
 												<box spacing={10} valign={Gtk.Align.CENTER} hexpand={true}>
 													<box
@@ -525,7 +537,7 @@ export default function ObsidianHub() {
 														/>
 													</box>
 													<label
-														label={createMemo(() => liveTodo().text)}
+														label={todo.text}
 														class="obsidian-todo-text"
 														halign={Gtk.Align.START}
 														hexpand={true}
@@ -540,8 +552,12 @@ export default function ObsidianHub() {
 											</button>
 											<button
 												class="obsidian-todo-del"
+												focusable={false}
 												cursor={pointerCursor}
-												onClicked={() => deleteObsidianTodo(liveTodo())}
+												onClicked={() => {
+													deleteObsidianTodo(todo);
+													entryRef?.grab_focus();
+												}}
 											>
 												<image icon_name="window-close-symbolic" pixel_size={12} />
 											</button>
@@ -569,6 +585,7 @@ export default function ObsidianHub() {
 							{(note: ObsidianNote) => (
 								<button
 									class="obsidian-note-row"
+									focusable={false}
 									cursor={pointerCursor}
 									onClicked={() => {
 										openNoteInObsidian(note.relPath);

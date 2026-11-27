@@ -213,7 +213,7 @@ export function captureToObsidian(mode: CaptureMode, rawText: string): boolean {
 	return ok;
 }
 
-export function toggleObsidianTodo(todo: ObsidianTodo): void {
+export function toggleObsidianTodo(todo: ObsidianTodo, refresh = true): void {
 	const content = readTextFile(todo.filePath);
 	if (content === null) return;
 	const lines = content.split("\n");
@@ -226,7 +226,7 @@ export function toggleObsidianTodo(todo: ObsidianTodo): void {
 		lines[todo.lineIndex] = line.replace(/^(\s*-\s+\[)[xX](\])/, "$1 $2");
 	}
 	writeTextFile(todo.filePath, lines.join("\n"));
-	refreshObsidianData(false);
+	if (refresh) refreshObsidianData(false);
 }
 
 export function deleteObsidianTodo(todo: ObsidianTodo): void {
