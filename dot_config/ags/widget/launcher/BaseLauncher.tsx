@@ -477,10 +477,17 @@ export default function BaseLauncher<T>({
 			}}
 		>
 			<box
-				name="outer-box"
 				orientation={Gtk.Orientation.VERTICAL}
 				width_request={widthRequest}
+				height_request={heightRequest + 90}
+				valign={Gtk.Align.START}
 			>
+				<box
+					name="outer-box"
+					orientation={Gtk.Orientation.VERTICAL}
+					width_request={widthRequest}
+					valign={Gtk.Align.START}
+				>
 				<box name="input" spacing={6} valign={Gtk.Align.CENTER}>
 					<image
 						icon_name={searchIcon}
@@ -644,6 +651,7 @@ export default function BaseLauncher<T>({
 						</box>
 					</box>
 				</scrolledwindow>
+				</box>
 			</box>
 		</window>
 	);
