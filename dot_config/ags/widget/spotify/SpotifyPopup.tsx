@@ -14,9 +14,6 @@ import {
 	spotifyProgress,
 	spotifyTrackAlbum,
 	spotifyTrackArtist,
-	spotifyTrackBgColor,
-	spotifyTrackBgCover,
-	spotifyTrackColor,
 	spotifyTrackCover,
 	spotifyTrackTitle,
 	toggleSpotify,
@@ -34,67 +31,10 @@ export function SpotifyBackdrop() {
 	);
 }
 
-function hexToRgba(hex: string, alpha: number = 0.65): string {
-	if (!hex || !hex.startsWith("#")) return `rgba(26, 26, 36, ${alpha})`;
-	const cleanHex = hex.replace("#", "");
-	if (cleanHex.length === 6) {
-		const r = parseInt(cleanHex.substring(0, 2), 16);
-		const g = parseInt(cleanHex.substring(2, 4), 16);
-		const b = parseInt(cleanHex.substring(4, 6), 16);
-		return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-	}
-	return `rgba(26, 26, 36, ${alpha})`;
-}
-
 export default function SpotifyPopup() {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
-	const cardProvider = new Gtk.CssProvider();
-	let windowRef: any = null;
 	let cardRef: Gtk.Box | null = null;
-	let progressBarRef: Gtk.ProgressBar | null = null;
-
-	const display = Gdk.Display.get_default();
-	if (display) {
-		Gtk.StyleContext.add_provider_for_display(
-			display,
-			cardProvider,
-			800,
-		);
-	}
-
-	createEffect(() => {
-		const color = spotifyTrackColor();
-		const bgColor = hexToRgba(spotifyTrackBgColor(), 0.80);
-		const bgCover = spotifyTrackBgCover();
-		const bgCss = bgCover
-			? `
-        background-color: transparent;
-        background-image: url('file://${bgCover}');
-        background-size: 100% 100%;
-        background-position: center;
-        background-repeat: no-repeat;
-      `
-			: `
-        background-color: ${bgColor};
-        background-image: none;
-      `;
-
-		cardProvider.load_from_string(`
-      #spotify-card {
-        ${bgCss}
-      }
-      progressbar.spotify-progress progress,
-      .spotify-progress progress,
-      #spotify-card progressbar progress,
-      #spotify-card progress {
-        background-color: ${color};
-        background-image: none;
-        background: ${color};
-        border-radius: 3px;
-        min-height: 5px;
-      }
-    `);
-	});
+	let progressCanvasRef: Gtk.DrawingArea | null = null;
 
 	const playIconFile = createMemo(() =>
 		spotifyIsPlaying()
@@ -111,16 +51,6 @@ export default function SpotifyPopup() {
 	const hasCover = createMemo(() => spotifyTrackCover().length > 0);
 	const hasNoCover = createMemo(() => spotifyTrackCover().length === 0);
 
-	const progressClick = new Gtk.GestureClick();
-	progressClick.connect("pressed", (_gesture, _n, x) => {
-		if (progressBarRef) {
-			const width = progressBarRef.get_width();
-			if (width > 0) {
-				seekSpotify(x / width);
-			}
-		}
-	});
-
 	return (
 		<window
 			name="spotify"
@@ -131,22 +61,16 @@ export default function SpotifyPopup() {
 			exclusivity={Astal.Exclusivity.IGNORE}
 			keymode={Astal.Keymode.NONE}
 			anchor={Astal.WindowAnchor.TOP}
-			margin_top={68}
+			margin_top={60}
 			application={app}
 			onRealize={(self: any) => {
-				windowRef = self;
-				Gtk.StyleContext.add_provider_for_display(
-					Gdk.Display.get_default()!,
-					cardProvider,
-					Gtk.STYLE_PROVIDER_PRIORITY_USER + 10,
-				);
 				self.connect("notify::visible", () => {
 					if (!self.visible) {
-						if (cardRef) cardRef.remove_css_class("open");
+						cardRef?.remove_css_class("open");
 					} else if (cardRef) {
 						cardRef.remove_css_class("open");
 						GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
-							if (cardRef) cardRef.add_css_class("open");
+							cardRef?.add_css_class("open");
 							return GLib.SOURCE_REMOVE;
 						});
 					}
@@ -160,38 +84,44 @@ export default function SpotifyPopup() {
 		>
 			<box
 				name="spotify-card"
+				class={createMemo(() => (spotifyIsPlaying() ? "playing" : ""))}
 				orientation={Gtk.Orientation.VERTICAL}
-				width_request={360}
+				width_request={350}
 				onRealize={(self: Gtk.Box) => {
 					cardRef = self;
-					self
-						.get_style_context()
-						.add_provider(cardProvider, Gtk.STYLE_PROVIDER_PRIORITY_USER);
 				}}
 			>
 				<box orientation={Gtk.Orientation.HORIZONTAL} spacing={14}>
-					<image
-						file={spotifyTrackCover}
-						pixel_size={96}
-						class="spotify-popup-cover"
+					<box
+						class="spotify-cover-wrap"
+						width_request={88}
+						height_request={88}
+						overflow={Gtk.Overflow.HIDDEN}
+						valign={Gtk.Align.CENTER}
 						visible={hasCover}
-					/>
+					>
+						<image
+							file={spotifyTrackCover}
+							pixel_size={88}
+							class="spotify-popup-cover"
+						/>
+					</box>
 
 					<box
 						name="spotify-fallback-cover"
-						width_request={96}
-						height_request={96}
+						width_request={88}
+						height_request={88}
 						valign={Gtk.Align.CENTER}
 						halign={Gtk.Align.CENTER}
 						visible={hasNoCover}
 					>
-						<image icon_name="media-optical-audio-symbolic" pixel_size={36} />
+						<image icon_name="media-optical-audio-symbolic" pixel_size={34} />
 					</box>
 
 					<box
 						orientation={Gtk.Orientation.VERTICAL}
 						valign={Gtk.Align.CENTER}
-						spacing={4}
+						spacing={3}
 						hexpand={true}
 					>
 						<label
@@ -199,36 +129,89 @@ export default function SpotifyPopup() {
 							class="spotify-popup-title"
 							halign={Gtk.Align.START}
 							ellipsize={Pango.EllipsizeMode.END}
-							max_width_chars={20}
+							max_width_chars={21}
 						/>
 						<label
 							label={spotifyTrackArtist}
 							class="spotify-popup-artist"
 							halign={Gtk.Align.START}
 							ellipsize={Pango.EllipsizeMode.END}
-							max_width_chars={22}
+							max_width_chars={24}
 						/>
 						<label
 							label={spotifyTrackAlbum}
 							class="spotify-popup-album"
 							halign={Gtk.Align.START}
 							ellipsize={Pango.EllipsizeMode.END}
-							max_width_chars={24}
+							max_width_chars={26}
 							visible={hasAlbum}
 						/>
 					</box>
 				</box>
 
 				<box orientation={Gtk.Orientation.VERTICAL} spacing={4} margin_top={14}>
-					<Gtk.ProgressBar
-						fraction={spotifyProgress}
-						class="spotify-progress"
-						hexpand={true}
+					<drawingarea
+						class="spotify-progress-canvas"
 						cursor={pointerCursor}
-						onRealize={(self: Gtk.ProgressBar) => {
-							progressBarRef = self;
-							self.get_style_context().add_provider(cardProvider, 800);
-							self.add_controller(progressClick);
+						contentHeight={16}
+						hexpand={true}
+						onRealize={(self: Gtk.DrawingArea) => {
+							progressCanvasRef = self;
+
+							const seekFromX = (x: number) => {
+								const w = self.get_width();
+								if (w <= 0) return;
+								const norm = Math.max(0, Math.min(1, x / w));
+								seekSpotify(norm);
+							};
+
+							let dragStartX = 0;
+							const drag = new Gtk.GestureDrag();
+							drag.connect("drag-begin", (_g, startX) => {
+								dragStartX = startX;
+								seekFromX(startX);
+							});
+							drag.connect("drag-update", (_g, offsetX) => {
+								seekFromX(dragStartX + offsetX);
+							});
+							self.add_controller(drag);
+
+							self.set_draw_func((_area, cr: any, w: number, h: number) => {
+								const barH = 4;
+								const r = barH / 2;
+								const y = (h - barH) / 2;
+								const trackW = Math.max(1, w);
+								const val = Math.max(0, Math.min(1, spotifyProgress()));
+
+								const drawPill = (
+									px: number,
+									py: number,
+									pw: number,
+									ph: number,
+									pr: number,
+								) => {
+									cr.newSubPath();
+									cr.arc(px + pw - pr, py + pr, pr, -Math.PI / 2, Math.PI / 2);
+									cr.arc(px + pr, py + pr, pr, Math.PI / 2, (3 * Math.PI) / 2);
+									cr.closePath();
+								};
+
+								cr.setSourceRGBA(1, 1, 1, 0.1);
+								drawPill(0, y, trackW, barH, r);
+								cr.fill();
+
+								if (val > 0.004) {
+									const fillW = Math.max(barH, trackW * val);
+									cr.setSourceRGBA(196 / 255, 67 / 255, 86 / 255, 0.78);
+									drawPill(0, y, fillW, barH, r);
+									cr.fill();
+								}
+							});
+
+							createEffect(() => {
+								spotifyProgress();
+								progressCanvasRef?.queue_draw();
+							});
 						}}
 					/>
 
@@ -250,23 +233,26 @@ export default function SpotifyPopup() {
 				<box
 					orientation={Gtk.Orientation.HORIZONTAL}
 					halign={Gtk.Align.CENTER}
-					spacing={36}
-					margin_top={2}
+					valign={Gtk.Align.CENTER}
+					spacing={24}
+					margin_top={6}
 				>
 					<button
 						class="spotify-btn"
 						cursor={pointerCursor}
 						onClicked={spotifyPrevious}
 					>
-						<image file={`${ICONS_DIR}/ios-prev.svg`} pixel_size={24} />
+						<image file={`${ICONS_DIR}/ios-prev.svg`} pixel_size={20} />
 					</button>
 
 					<button
-						class="spotify-btn"
+						class={createMemo(() =>
+							`spotify-btn spotify-play-btn ${spotifyIsPlaying() ? "playing" : ""}`,
+						)}
 						cursor={pointerCursor}
 						onClicked={toggleSpotify}
 					>
-						<image file={playIconFile} pixel_size={30} />
+						<image file={playIconFile} pixel_size={22} />
 					</button>
 
 					<button
@@ -274,7 +260,7 @@ export default function SpotifyPopup() {
 						cursor={pointerCursor}
 						onClicked={spotifyNext}
 					>
-						<image file={`${ICONS_DIR}/ios-next.svg`} pixel_size={24} />
+						<image file={`${ICONS_DIR}/ios-next.svg`} pixel_size={20} />
 					</button>
 				</box>
 			</box>
