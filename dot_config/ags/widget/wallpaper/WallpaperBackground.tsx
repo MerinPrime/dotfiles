@@ -46,13 +46,14 @@ let currentSlot: "a" | "b" = "a";
 let isSwitching = false;
 let mpvpaperBootstrapped = false;
 
-async function startMpvpaper(videoPath: string): Promise<void> {
+async function startMpvpaper(videoPath: string, forceRestart = false): Promise<void> {
 	await execAsync([
 		"bash",
 		"-c",
-		`pkill -x mpvpaper 2>/dev/null || true; sleep 0.05; mpvpaper -f -o "no-audio loop-file=inf hwdec=auto panscan=1.0" "*" "$1"`,
+		`if [ "$2" != "1" ] && pgrep -x mpvpaper >/dev/null && [ "$(cat /tmp/ags_mpvpaper_path 2>/dev/null)" = "$1" ]; then exit 0; fi; printf '%s' "$1" > /tmp/ags_mpvpaper_path; pkill -x mpvpaper 2>/dev/null || true; sleep 0.05; mpvpaper -f -o "no-audio loop-file=inf hwdec=auto panscan=1.0" "*" "$1"`,
 		"--",
 		videoPath,
+		forceRestart ? "1" : "0",
 	]).catch((e) => console.error("Failed to start mpvpaper:", e));
 }
 
@@ -84,7 +85,7 @@ export async function applyWallpaper(fullPath: string) {
 
 		// 3. Start or stop mpvpaper
 		if (videoMode) {
-			await startMpvpaper(fullPath);
+			await startMpvpaper(fullPath, true);
 		} else {
 			await stopMpvpaper();
 		}
