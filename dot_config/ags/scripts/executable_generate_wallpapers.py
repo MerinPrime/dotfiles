@@ -97,10 +97,11 @@ def generate_wallpapers(
     edge_blur = full_blur.copy()
     edge_blur.paste(cropped, (0, 0), mask)
 
-    # Transparent-center edge blur frame overlay for video wallpapers
+    # Transparent-center tinted edge overlay for real-time Hyprland blur over video wallpapers
     inv_mask = ImageChops.invert(mask)
-    edge_frame = full_blur.copy()
-    edge_frame.putalpha(inv_mask)
+    edge_alpha = inv_mask.point(lambda a: int(round(a * 0.28)))
+    edge_frame = Image.new("RGBA", (width, height), (8, 8, 12, 0))
+    edge_frame.putalpha(edge_alpha)
     next_frame = os.path.join(out_dir, f"{prefix}wallpaper_edge_frame_next.png")
     def_frame = os.path.join(out_dir, f"{prefix}wallpaper_edge_frame.png")
     edge_frame.save(next_frame, format="PNG", compress_level=1)
