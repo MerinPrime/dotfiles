@@ -149,7 +149,7 @@ function HardwarePill({
 							};
 
 							// Subtle background track
-							cr.setSourceRGBA(1, 1, 1, 0.08);
+							cr.setSourceRGBA(1, 1, 1, 0.06);
 							drawRoundedRect(0, 0, w, h, r);
 							cr.fill();
 
@@ -160,9 +160,9 @@ function HardwarePill({
 								const fillY = h - fillH;
 								const isHigh = clamped > 0.8;
 								if (isHigh) {
-									cr.setSourceRGBA(235 / 255, 78 / 255, 98 / 255, 0.92);
+									cr.setSourceRGBA(210 / 255, 72 / 255, 90 / 255, 0.62);
 								} else {
-									cr.setSourceRGBA(196 / 255, 67 / 255, 86 / 255, 0.78);
+									cr.setSourceRGBA(180 / 255, 62 / 255, 78 / 255, 0.45);
 								}
 								drawRoundedRect(0, fillY, w, fillH, r);
 								cr.fill();
