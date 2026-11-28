@@ -11,17 +11,17 @@ centerbox {
   margin-top: 8px;
   margin-left: 12px;
   margin-right: 12px;
-  min-height: 34px;
+  min-height: 36px;
 }
 
 #left,
 #center,
 #right {
   background-color: $surface-bar;
-  border: 2px solid $border-subtle;
+  border: 1px solid $border-subtle;
   box-shadow: none;
   border-radius: $radius-bar;
-  min-height: 34px;
+  min-height: 36px;
 }
 
 #left {
@@ -103,11 +103,11 @@ centerbox {
   .hw-pill-box {
     margin: 0 4px;
     padding: 0;
-    min-height: 34px;
-    min-width: 34px;
+    min-height: 36px;
+    min-width: 36px;
     border-radius: 9999px;
     background-color: $surface-bar;
-    border: 2px solid $border-subtle;
+    border: 1px solid $border-subtle;
     box-shadow: none;
     transition: all 0.25s $ease-smooth;
 
@@ -251,11 +251,11 @@ centerbox {
     all: unset;
     margin: 0 4px;
     padding: 0;
-    min-height: 34px;
-    min-width: 34px;
+    min-height: 36px;
+    min-width: 36px;
     border-radius: 9999px;
     background-color: $surface-bar;
-    border: 2px solid $border-subtle;
+    border: 1px solid $border-subtle;
     box-shadow: none;
     transition:
       border-color 0.35s $ease-smooth,
@@ -309,11 +309,11 @@ centerbox {
   .power-pill-box {
     margin: 0;
     padding: 0;
-    min-height: 34px;
-    min-width: 34px;
+    min-height: 36px;
+    min-width: 36px;
     border-radius: 9999px;
     background-color: $surface-bar;
-    border: 2px solid $border-subtle;
+    border: 1px solid $border-subtle;
     box-shadow: none;
     transition:
       border-color 0.28s $ease-smooth,
