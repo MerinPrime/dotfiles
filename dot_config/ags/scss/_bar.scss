@@ -102,30 +102,30 @@ centerbox {
 
   .hw-pill-box {
     margin: 0 4px;
-    padding: 0;
+    padding: 0 9px;
     min-height: 34px;
-    min-width: 34px;
-    border-radius: 9999px;
+    border-radius: 12px;
     background-color: $surface-bar;
     border: 2px solid $border-subtle;
     box-shadow: none;
     transition: all 0.25s $ease-smooth;
 
-    .progress-circle-overlay {
-      min-width: 34px;
+    .hw-pill-main {
       min-height: 34px;
     }
 
-    .progress-circle-icon {
-      font-family: $font-mono;
-      font-size: 13px;
+    .hw-pill-icon {
       color: $text-main;
       margin: 0;
       padding: 0;
     }
 
+    .hw-meter {
+      margin-left: 6px;
+    }
+
     &.hovered {
-      padding-right: 10px;
+      padding-right: 11px;
       border-color: $border-active;
     }
 
@@ -134,8 +134,8 @@ centerbox {
       font-size: 12px;
       font-weight: 600;
       color: $text-main;
-      margin-left: 4px;
-      margin-right: 2px;
+      margin-left: 7px;
+      margin-right: 1px;
     }
   }
 }

@@ -2,7 +2,6 @@ import { Gtk } from "ags/gtk4";
 import GLib from "gi://GLib";
 import { createEffect, createMemo, createState } from "gnim";
 import { cpuInfo, gpuInfo, hardwarePoll } from "../../services/hardware";
-import ProgressCircle from "./ProgressCircle";
 
 interface HardwarePillProps {
 	load: () => number; // 0 to 1
@@ -114,15 +113,69 @@ function HardwarePill({
 				});
 			}}
 		>
-			<ProgressCircle
-				progress={displayLoad}
-				icon={icon}
-				size={34}
-				strokeWidth={1.75}
-				color={color}
-				bgColor="transparent"
-				className={`${className}-circle`}
-			/>
+			<box class="hw-pill-main" valign={Gtk.Align.CENTER}>
+				<image
+					class="hw-pill-icon"
+					file={icon}
+					pixelSize={14}
+					valign={Gtk.Align.CENTER}
+					halign={Gtk.Align.CENTER}
+				/>
+				<drawingarea
+					class="hw-meter"
+					contentWidth={3}
+					contentHeight={14}
+					valign={Gtk.Align.CENTER}
+					onRealize={(self: Gtk.DrawingArea) => {
+						let currentMeterVal = Math.max(0, Math.min(1, displayLoad() || 0));
+
+						self.set_draw_func((_area, cr: any, w, h) => {
+							const r = w / 2;
+
+							const drawRoundedRect = (
+								x: number,
+								y: number,
+								rw: number,
+								rh: number,
+								rad: number,
+							) => {
+								const crRad = Math.min(rad, rw / 2, rh / 2);
+								cr.newPath();
+								cr.arc(x + rw - crRad, y + crRad, crRad, -Math.PI / 2, 0);
+								cr.arc(x + rw - crRad, y + rh - crRad, crRad, 0, Math.PI / 2);
+								cr.arc(x + crRad, y + rh - crRad, crRad, Math.PI / 2, Math.PI);
+								cr.arc(x + crRad, y + crRad, crRad, Math.PI, (3 * Math.PI) / 2);
+								cr.closePath();
+							};
+
+							// Subtle background track
+							cr.setSourceRGBA(1, 1, 1, 0.08);
+							drawRoundedRect(0, 0, w, h, r);
+							cr.fill();
+
+							// Bottom-up load fill
+							const clamped = Math.max(0, Math.min(1, currentMeterVal));
+							if (clamped > 0.005) {
+								const fillH = Math.max(w, clamped * h);
+								const fillY = h - fillH;
+								const isHigh = clamped > 0.8;
+								if (isHigh) {
+									cr.setSourceRGBA(235 / 255, 78 / 255, 98 / 255, 0.92);
+								} else {
+									cr.setSourceRGBA(196 / 255, 67 / 255, 86 / 255, 0.78);
+								}
+								drawRoundedRect(0, fillY, w, fillH, r);
+								cr.fill();
+							}
+						});
+
+						createEffect(() => {
+							currentMeterVal = Math.max(0, Math.min(1, displayLoad() || 0));
+							self.queue_draw();
+						});
+					}}
+				/>
+			</box>
 			<revealer
 				transitionType={Gtk.RevealerTransitionType.SLIDE_RIGHT}
 				transitionDuration={250}
