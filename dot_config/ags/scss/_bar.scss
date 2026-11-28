@@ -363,10 +363,14 @@ centerbox {
       background-color 0.28s $ease-smooth,
       padding 0.24s $ease-smooth;
 
+    &:hover,
+    &.hovered {
+      border-color: $border-active;
+      background-color: rgba(36, 13, 18, 0.28);
+    }
+
     &.hovered {
       padding-left: 6px;
-      border-color: rgba($accent-active, 0.25);
-      background-color: rgba(36, 13, 18, 0.30);
 
       .power-main-btn {
         transform: scale(1.1);
