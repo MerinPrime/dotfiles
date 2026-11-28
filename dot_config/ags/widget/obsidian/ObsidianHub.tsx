@@ -280,6 +280,10 @@ export default function ObsidianHub() {
 				return true;
 			}
 		}
+		if (keyval === Gdk.KEY_Up || keyval === Gdk.KEY_Down) {
+			entryRef?.grab_focus();
+			return true;
+		}
 		return false;
 	});
 
