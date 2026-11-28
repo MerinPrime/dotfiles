@@ -40,20 +40,23 @@ function VpnPill() {
 	);
 }
 
-function BrightnessPill({ connector }: { connector: string | null }) {
+function BrightnessPill({
+	connector,
+	panelHovered,
+}: {
+	connector: string | null;
+	panelHovered: () => boolean;
+}) {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
 	const [hovered, setHovered] = createState(false);
 
+	let selfHovered = false;
 	let enterTimer: any = null;
-	let leaveTimer: any = null;
 	let dragAreaRef: Gtk.DrawingArea | null = null;
 
 	const motion = new Gtk.EventControllerMotion();
 	motion.connect("enter", () => {
-		if (leaveTimer) {
-			clearTimeout(leaveTimer);
-			leaveTimer = null;
-		}
+		selfHovered = true;
 		if (!hovered() && !enterTimer) {
 			enterTimer = setTimeout(() => {
 				setHovered(true);
@@ -63,15 +66,16 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 	});
 
 	motion.connect("leave", () => {
+		selfHovered = false;
 		if (enterTimer) {
 			clearTimeout(enterTimer);
 			enterTimer = null;
 		}
-		if (hovered() && !leaveTimer) {
-			leaveTimer = setTimeout(() => {
-				setHovered(false);
-				leaveTimer = null;
-			}, 180);
+	});
+
+	createEffect(() => {
+		if (!panelHovered() && !selfHovered && hovered()) {
+			setHovered(false);
 		}
 	});
 
@@ -193,10 +197,35 @@ export default function RightPills({
 	const connector = gdkmonitor?.get_connector?.() ?? null;
 	initBrightnessService(connector);
 
+	const [panelHovered, setPanelHovered] = createState(false);
+	let panelLeaveTimer: any = null;
+	const panelMotion = new Gtk.EventControllerMotion();
+	panelMotion.connect("enter", () => {
+		if (panelLeaveTimer) {
+			clearTimeout(panelLeaveTimer);
+			panelLeaveTimer = null;
+		}
+		setPanelHovered(true);
+	});
+	panelMotion.connect("leave", () => {
+		if (!panelLeaveTimer) {
+			panelLeaveTimer = setTimeout(() => {
+				setPanelHovered(false);
+				panelLeaveTimer = null;
+			}, 180);
+		}
+	});
+
 	return (
-		<box class="right-pills-standalone" valign={Gtk.Align.CENTER}>
+		<box
+			class="right-pills-standalone"
+			valign={Gtk.Align.CENTER}
+			onRealize={(self: Gtk.Box) => {
+				self.add_controller(panelMotion);
+			}}
+		>
 			<VpnPill />
-			<BrightnessPill connector={connector} />
+			<BrightnessPill connector={connector} panelHovered={panelHovered} />
 		</box>
 	);
 }

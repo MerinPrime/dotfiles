@@ -10,6 +10,7 @@ interface HardwarePillProps {
 	icon: string;
 	color: string;
 	className: string;
+	panelHovered: () => boolean;
 }
 
 function HardwarePill({
@@ -19,12 +20,13 @@ function HardwarePill({
 	icon,
 	color,
 	className,
+	panelHovered,
 }: HardwarePillProps) {
 	const [hovered, setHovered] = createState(false);
 	const [displayLoad, setDisplayLoad] = createState(load() || 0);
 
+	let selfHovered = false;
 	let enterTimer: any = null;
-	let leaveTimer: any = null;
 	let animSourceId: any = null;
 
 	let currentVal = load() || 0;
@@ -62,10 +64,7 @@ function HardwarePill({
 
 	const motion = new Gtk.EventControllerMotion();
 	motion.connect("enter", () => {
-		if (leaveTimer) {
-			clearTimeout(leaveTimer);
-			leaveTimer = null;
-		}
+		selfHovered = true;
 		if (!hovered() && !enterTimer) {
 			enterTimer = setTimeout(() => {
 				setHovered(true);
@@ -75,15 +74,16 @@ function HardwarePill({
 	});
 
 	motion.connect("leave", () => {
+		selfHovered = false;
 		if (enterTimer) {
 			clearTimeout(enterTimer);
 			enterTimer = null;
 		}
-		if (hovered() && !leaveTimer) {
-			leaveTimer = setTimeout(() => {
-				setHovered(false);
-				leaveTimer = null;
-			}, 180);
+	});
+
+	createEffect(() => {
+		if (!panelHovered() && !selfHovered && hovered()) {
+			setHovered(false);
 		}
 	});
 
@@ -211,8 +211,33 @@ export default function Hardware() {
 	const gpuTemp = createMemo(() => gpuInfo().temp);
 	const gpuName = createMemo(() => gpuInfo().name);
 
+	const [panelHovered, setPanelHovered] = createState(false);
+	let panelLeaveTimer: any = null;
+	const panelMotion = new Gtk.EventControllerMotion();
+	panelMotion.connect("enter", () => {
+		if (panelLeaveTimer) {
+			clearTimeout(panelLeaveTimer);
+			panelLeaveTimer = null;
+		}
+		setPanelHovered(true);
+	});
+	panelMotion.connect("leave", () => {
+		if (!panelLeaveTimer) {
+			panelLeaveTimer = setTimeout(() => {
+				setPanelHovered(false);
+				panelLeaveTimer = null;
+			}, 180);
+		}
+	});
+
 	return (
-		<box class="hardware-standalone" valign={Gtk.Align.CENTER}>
+		<box
+			class="hardware-standalone"
+			valign={Gtk.Align.CENTER}
+			onRealize={(self: Gtk.Box) => {
+				self.add_controller(panelMotion);
+			}}
+		>
 			<HardwarePill
 				load={cpuLoad}
 				temp={cpuTemp}
@@ -220,6 +245,7 @@ export default function Hardware() {
 				icon={`${ICONS_DIR}/cpu.svg`}
 				color="rgba(196, 67, 86, 0.55)"
 				className="cpu"
+				panelHovered={panelHovered}
 			/>
 			<HardwarePill
 				load={gpuLoad}
@@ -228,6 +254,7 @@ export default function Hardware() {
 				icon={`${ICONS_DIR}/gpu.svg`}
 				color="rgba(196, 67, 86, 0.55)"
 				className="gpu"
+				panelHovered={panelHovered}
 			/>
 		</box>
 	);
