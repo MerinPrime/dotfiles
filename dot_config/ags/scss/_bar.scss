@@ -25,10 +25,13 @@ centerbox {
 }
 
 #left {
-  transition: border-color 0.25s $ease-smooth;
+  transition:
+    border-color 0.25s $ease-smooth,
+    background-color 0.25s $ease-smooth;
 
   &:hover {
     border-color: $border-active;
+    background-color: rgba(36, 13, 18, 0.28);
   }
 }
 
@@ -37,9 +40,18 @@ centerbox {
     border-color 0.45s $ease-smooth,
     background-color 0.45s $ease-smooth;
 
+  &:hover {
+    border-color: $border-active;
+    background-color: rgba(36, 13, 18, 0.28);
+  }
+
   &.playing {
     border-color: $border-active;
     background-color: rgba(36, 13, 18, 0.28);
+
+    &:hover {
+      background-color: rgba(36, 13, 18, 0.34);
+    }
   }
 }
 
@@ -124,9 +136,14 @@ centerbox {
       margin-left: 6px;
     }
 
+    &:hover,
+    &.hovered {
+      border-color: $border-active;
+      background-color: rgba(36, 13, 18, 0.28);
+    }
+
     &.hovered {
       padding-right: 11px;
-      border-color: $border-active;
     }
 
     .hw-pill-label {
@@ -219,10 +236,13 @@ centerbox {
 }
 
 #right {
-  transition: border-color 0.25s $ease-smooth;
+  transition:
+    border-color 0.25s $ease-smooth,
+    background-color 0.25s $ease-smooth;
 
   &:hover {
     border-color: $border-active;
+    background-color: rgba(36, 13, 18, 0.28);
   }
 
   .clock-btn {
@@ -279,6 +299,7 @@ centerbox {
   .vpn-pill-box {
     &:hover {
       border-color: $border-active;
+      background-color: rgba(36, 13, 18, 0.28);
     }
 
     &.active {
@@ -292,9 +313,14 @@ centerbox {
   }
 
   .brightness-pill-box {
+    &:hover,
+    &.hovered {
+      border-color: $border-active;
+      background-color: rgba(36, 13, 18, 0.28);
+    }
+
     &.hovered {
       padding-left: 10px;
-      border-color: $border-active;
     }
 
     .brightness-slider-canvas {
