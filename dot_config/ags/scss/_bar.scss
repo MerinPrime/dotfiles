@@ -110,20 +110,34 @@ centerbox {
 }
 
 .hardware-standalone {
-  margin-left: 10px;
+  margin-left: 8px;
+  padding: 2px 4px;
+  min-height: 34px;
+  border-radius: $radius-bar;
+  background-color: $surface-bar;
+  border: 2px solid $border-subtle;
+  box-shadow: none;
+  transition:
+    border-color 0.25s $ease-smooth,
+    background-color 0.25s $ease-smooth;
+
+  &:hover {
+    border-color: $border-active;
+    background-color: rgba(36, 13, 18, 0.28);
+  }
 
   .hw-pill-box {
-    margin: 0 4px;
-    padding: 0 9px;
-    min-height: 34px;
-    border-radius: 12px;
-    background-color: $surface-bar;
-    border: 2px solid $border-subtle;
+    margin: 0 2px;
+    padding: 0 6px;
+    min-height: 26px;
+    border-radius: 10px;
+    background-color: transparent;
+    border: none;
     box-shadow: none;
-    transition: all 0.25s $ease-smooth;
+    transition: all 0.2s $ease-smooth;
 
     .hw-pill-main {
-      min-height: 34px;
+      min-height: 26px;
     }
 
     .hw-pill-icon {
@@ -138,12 +152,11 @@ centerbox {
 
     &:hover,
     &.hovered {
-      border-color: $border-active;
-      background-color: rgba(36, 13, 18, 0.28);
+      background-color: rgba($accent-active, 0.08);
     }
 
     &.hovered {
-      padding-right: 11px;
+      padding-right: 8px;
     }
 
     .hw-pill-label {
@@ -265,46 +278,51 @@ centerbox {
 }
 
 .right-pills-standalone {
-  margin-right: 10px;
+  margin-right: 8px;
+  padding: 2px 4px;
+  min-height: 34px;
+  border-radius: $radius-bar;
+  background-color: $surface-bar;
+  border: 2px solid $border-subtle;
+  box-shadow: none;
+  transition:
+    border-color 0.25s $ease-smooth,
+    background-color 0.25s $ease-smooth;
+
+  &:hover {
+    border-color: $border-active;
+    background-color: rgba(36, 13, 18, 0.28);
+  }
 
   .right-pill-box {
     all: unset;
-    margin: 0 4px;
-    padding: 0;
-    min-height: 34px;
-    min-width: 34px;
-    border-radius: 9999px;
-    background-color: $surface-bar;
-    border: 2px solid $border-subtle;
+    margin: 0 2px;
+    padding: 0 6px;
+    min-height: 26px;
+    min-width: 24px;
+    border-radius: 10px;
+    background-color: transparent;
+    border: none;
     box-shadow: none;
     transition:
-      border-color 0.35s $ease-smooth,
-      background-color 0.35s $ease-smooth,
-      padding 0.25s $ease-smooth;
+      background-color 0.2s $ease-smooth,
+      padding 0.22s $ease-smooth;
 
-    .right-pill-icon,
-    .progress-circle-icon {
+    .right-pill-icon {
       color: $text-main;
       margin: 0;
       padding: 0;
-      transition: color 0.35s $ease-smooth;
-    }
-
-    .progress-circle-overlay {
-      min-width: 34px;
-      min-height: 34px;
+      transition: color 0.25s $ease-smooth;
     }
   }
 
   .vpn-pill-box {
     &:hover {
-      border-color: $border-active;
-      background-color: rgba(36, 13, 18, 0.28);
+      background-color: rgba($accent-active, 0.08);
     }
 
     &.active {
-      border-color: $border-active;
-      background-color: rgba(36, 13, 18, 0.28);
+      background-color: rgba($accent-active, 0.14);
 
       .right-pill-icon {
         color: $spotify-color;
@@ -315,16 +333,15 @@ centerbox {
   .brightness-pill-box {
     &:hover,
     &.hovered {
-      border-color: $border-active;
-      background-color: rgba(36, 13, 18, 0.28);
+      background-color: rgba($accent-active, 0.08);
     }
 
     &.hovered {
-      padding-left: 10px;
+      padding-left: 8px;
     }
 
     .brightness-slider-canvas {
-      margin-right: 2px;
+      margin-right: 4px;
     }
   }
 }
@@ -337,7 +354,7 @@ centerbox {
     padding: 0;
     min-height: 34px;
     min-width: 34px;
-    border-radius: 9999px;
+    border-radius: $radius-bar;
     background-color: $surface-bar;
     border: 2px solid $border-subtle;
     box-shadow: none;

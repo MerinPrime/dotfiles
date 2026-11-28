@@ -1,5 +1,4 @@
 import { Gdk, Gtk } from "ags/gtk4";
-import GLib from "gi://GLib";
 import { createEffect, createState } from "gnim";
 import {
 	brightness,
@@ -7,7 +6,6 @@ import {
 	setBrightness,
 } from "../../services/brightness";
 import { toggleVpn, vpnStatus } from "../../services/vpn";
-import ProgressCircle from "./ProgressCircle";
 
 function VpnPill() {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
@@ -45,44 +43,10 @@ function VpnPill() {
 function BrightnessPill({ connector }: { connector: string | null }) {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
 	const [hovered, setHovered] = createState(false);
-	const [displayRing, setDisplayRing] = createState(0);
 
 	let enterTimer: any = null;
 	let leaveTimer: any = null;
-	let animSourceId: any = null;
-	let currentVal = 0;
-	let lastTime = Date.now();
 	let dragAreaRef: Gtk.DrawingArea | null = null;
-
-	const startRingAnim = () => {
-		if (animSourceId) return;
-		lastTime = Date.now();
-		animSourceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
-			const now = Date.now();
-			const dt = Math.min(0.1, (now - lastTime) / 1000);
-			lastTime = now;
-
-			const target = hovered() ? brightness() : 0;
-			const diff = target - currentVal;
-
-			if (Math.abs(diff) < 0.002) {
-				currentVal = target;
-				setDisplayRing(currentVal);
-				animSourceId = null;
-				return GLib.SOURCE_REMOVE;
-			}
-
-			currentVal += diff * (1 - Math.exp(-dt * 9.0));
-			setDisplayRing(currentVal);
-			return GLib.SOURCE_CONTINUE;
-		});
-	};
-
-	createEffect(() => {
-		hovered();
-		brightness();
-		startRingAnim();
-	});
 
 	const motion = new Gtk.EventControllerMotion();
 	motion.connect("enter", () => {
@@ -210,17 +174,12 @@ function BrightnessPill({ connector }: { connector: string | null }) {
 					}}
 				/>
 			</revealer>
-			<ProgressCircle
-				progress={displayRing}
-				icon="display-brightness-symbolic"
-				size={34}
-				iconSize={15}
-				strokeWidth={1.75}
-				color="rgba(196, 67, 86, 0.55)"
-				bgColor="transparent"
-				minPip={0}
-				showArc={() => displayRing() > 0.005}
-				className="brightness"
+			<image
+				icon_name="display-brightness-symbolic"
+				pixel_size={15}
+				class="right-pill-icon"
+				valign={Gtk.Align.CENTER}
+				halign={Gtk.Align.CENTER}
 			/>
 		</box>
 	);
