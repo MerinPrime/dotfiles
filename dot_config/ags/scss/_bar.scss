@@ -111,7 +111,7 @@ centerbox {
 
 .hardware-standalone {
   margin-left: 8px;
-  padding: 2px 4px;
+  padding: 0 4px;
   min-height: 34px;
   border-radius: $radius-bar;
   background-color: $surface-bar;
@@ -127,7 +127,7 @@ centerbox {
   }
 
   .hw-pill-box {
-    margin: 0 2px;
+    margin: 4px 2px;
     padding: 0 6px;
     min-height: 26px;
     border-radius: 10px;
@@ -279,7 +279,7 @@ centerbox {
 
 .right-pills-standalone {
   margin-right: 8px;
-  padding: 2px 4px;
+  padding: 0 4px;
   min-height: 34px;
   border-radius: $radius-bar;
   background-color: $surface-bar;
@@ -296,7 +296,7 @@ centerbox {
 
   .right-pill-box {
     all: unset;
-    margin: 0 2px;
+    margin: 4px 2px;
     padding: 0 6px;
     min-height: 26px;
     min-width: 24px;
