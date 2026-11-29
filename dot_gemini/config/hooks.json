@@ -1,0 +1,16 @@
+{
+  "nvim-linters-on-write": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./scripts/post-write-lint.sh",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
