@@ -11,7 +11,6 @@ import NotificationPopups from "./widget/notifications/NotificationPopups";
 import ObsidianHub, { ObsidianBackdrop } from "./widget/obsidian/ObsidianHub";
 import PowerMenu from "./widget/powermenu/PowerMenu";
 import SpotifyPopup, { SpotifyBackdrop } from "./widget/spotify/SpotifyPopup";
-import Wallpaper from "./widget/wallpaper/Wallpaper";
 import WallpaperBackground, {
 	applyWallpaper,
 } from "./widget/wallpaper/WallpaperBackground";
@@ -24,7 +23,6 @@ app.start({
 		app.get_monitors().map(Bar);
 		Launcher();
 		Clipboard();
-		Wallpaper();
 		SpotifyBackdrop();
 		SpotifyPopup();
 		NotificationPopups();
@@ -55,13 +53,6 @@ app.start({
 		) {
 			try {
 				toggleModal("clipboard");
-				res("ok");
-			} catch (err: any) {
-				res(err?.message ?? "error");
-			}
-		} else if (cmd === "wallpaper" || cmd === "toggle-wallpaper") {
-			try {
-				toggleModal("wallpaper");
 				res("ok");
 			} catch (err: any) {
 				res(err?.message ?? "error");

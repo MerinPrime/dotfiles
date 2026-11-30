@@ -6,7 +6,6 @@ const hypr = AstalHyprland.get_default();
 export const MODAL_WINDOWS = [
 	"launcher",
 	"clipboard",
-	"wallpaper",
 	"spotify",
 	"powermenu",
 	"controlcenter",

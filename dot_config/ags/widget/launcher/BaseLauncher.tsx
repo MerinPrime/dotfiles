@@ -386,16 +386,6 @@ export default function BaseLauncher<T>({
 		return false;
 	});
 
-	const scrollController = new Gtk.EventControllerScroll({
-		flags:
-			Gtk.EventControllerScrollFlags.VERTICAL |
-			Gtk.EventControllerScrollFlags.SMOOTH,
-	});
-
-	scrollController.connect("scroll", (_, _dx, dy) => {
-		return scroller.handleScroll(dy);
-	});
-
 	return (
 		<window
 			name={name}
@@ -433,7 +423,6 @@ export default function BaseLauncher<T>({
 				});
 				if (self?.add_controller) {
 					self.add_controller(keyController);
-					self.add_controller(scrollController);
 					self.add_controller(windowMotion);
 				}
 				self.connect("notify::is-active", () => {

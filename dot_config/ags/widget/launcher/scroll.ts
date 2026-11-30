@@ -1,5 +1,5 @@
 import GLib from "gi://GLib?version=2.0";
-import type { Gtk } from "ags/gtk4";
+import { Gtk } from "ags/gtk4";
 
 export class SmoothScroller {
 	private tickCallbackId: number | null = null;
@@ -8,7 +8,18 @@ export class SmoothScroller {
 	public targetScrollPos: number | null = null;
 
 	setScrollWindow(sw: Gtk.ScrolledWindow | null): void {
+		if (this.scrollWindow === sw) return;
 		this.scrollWindow = sw;
+		if (sw) {
+			const ctrl = new Gtk.EventControllerScroll({
+				flags: Gtk.EventControllerScrollFlags.VERTICAL,
+				propagation_phase: Gtk.PropagationPhase.CAPTURE,
+			});
+			ctrl.connect("scroll", (_c, _dx, dy) => {
+				return this.handleScroll(dy);
+			});
+			sw.add_controller(ctrl);
+		}
 	}
 
 	setListContainer(box: Gtk.Box | null): void {

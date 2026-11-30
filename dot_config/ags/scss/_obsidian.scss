@@ -9,7 +9,7 @@ window.ObsidianHub {
   background-color: $surface-popup;
   border: 2px solid $border-subtle;
   border-radius: $radius-popup;
-  padding: 18px;
+  padding: 16px;
   box-shadow: none;
   opacity: 0;
   transform: translateY(-10px) scale(0.97);
@@ -41,232 +41,84 @@ window.ObsidianHub {
   color: rgba($text-muted, 0.45);
 }
 
-.obsidian-saved-pill {
-  font-family: $font-mono;
-  font-size: 11px;
-  font-weight: 600;
-  color: $accent-active;
-  background-color: rgba($accent-active, 0.14);
-  border: 2px solid rgba($accent-active, 0.28);
-  border-radius: 7px;
-  padding: 2px 8px;
-  opacity: 0;
-  transition: opacity 0.2s $ease-smooth;
-
-  &.visible {
-    opacity: 1;
-  }
-}
-
 .obsidian-input-box {
-  padding: 9px 14px;
+  padding: 10px 14px;
   border-radius: $radius-control;
-  background-color: $surface-control;
-  border: 2px solid $border-subtle;
+  background-color: rgba(255, 255, 255, 0.055);
+  border: 2px solid rgba($accent-active, 0.42);
+  box-shadow: 0 0 14px rgba($accent-active, 0.12);
   transition:
     border-color 0.2s $ease-smooth,
     background-color 0.2s $ease-smooth,
     box-shadow 0.2s $ease-smooth;
 
-  &:focus-within {
-    background-color: rgba(255, 255, 255, 0.055);
-    border-color: rgba($accent-active, 0.42);
-    box-shadow: 0 0 14px rgba($accent-active, 0.12);
-
-    .obsidian-input-icon {
-      color: $accent-active;
-    }
-  }
-
-  &.saved {
-    border-color: rgba($accent-active, 0.65);
-  }
-
   .obsidian-input-icon {
-    color: rgba($text-main, 0.5);
-    transform: scale(1);
-    transition:
-      color 0.18s ease,
-      transform 0.14s $ease-smooth;
-
-    &.pulse {
-      transform: scale(1.16);
-      color: $accent-active;
-    }
-
-    &.shrink {
-      transform: scale(0.84);
-      color: rgba($accent-active, 0.75);
-    }
+    color: $accent-active;
   }
 
-  .entry-overlay-wrap {
-    min-height: 24px;
-  }
-
-  .typed-chars-box {
-    margin: 0;
-    padding: 0;
-    min-height: 24px;
-    transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .typed-char {
+  textview.obsidian-input-textview {
+    background: transparent;
+    color: $text-main;
+    caret-color: $accent-active;
     font-family: $font-ui;
     font-size: 13.5px;
     font-weight: 450;
-    font-feature-settings:
-      "kern" 0,
-      "liga" 0,
-      "clig" 0;
-    color: $text-main;
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    transition:
-      opacity 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-      color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 
-    &.entering {
-      opacity: 0;
-      color: $accent-active;
-      transform: translateY(4px) scale(0.88);
-    }
+    text {
+      background: transparent;
+      color: $text-main;
 
-    &.exiting {
-      opacity: 0;
-      color: $accent-active;
-      transform: translateY(-4px) scale(0.78);
-      transition:
-        opacity 0.11s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.11s cubic-bezier(0.22, 1, 0.36, 1),
-        color 0.11s ease;
-    }
-
-    &.selected {
-      background-color: rgba($accent-active, 0.28);
-      color: #ffffff;
-    }
-  }
-
-  .smooth-caret {
-    min-width: 2px;
-    min-height: 17px;
-    border-radius: 2px;
-    background-color: $accent-active;
-    box-shadow: 0 0 8px rgba($accent-active, 0.75);
-    opacity: 0.95;
-    transition:
-      transform 0.08s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.12s ease;
-    animation: obsidianCaretBlink 1.1s steps(2, start) infinite;
-
-    &.active {
-      animation: none;
-      opacity: 1;
-    }
-  }
-
-  @keyframes obsidianCaretBlink {
-    0%,
-    49% {
-      opacity: 1;
-    }
-    50%,
-    100% {
-      opacity: 0;
-    }
-  }
-
-  entry {
-    all: unset;
-    min-height: 24px;
-    font-family: $font-ui;
-    font-size: 13.5px;
-    font-weight: 450;
-    font-feature-settings:
-      "kern" 0,
-      "liga" 0,
-      "clig" 0;
-    color: $text-main;
-    caret-color: rgba(0, 0, 0, 0);
-
-    &.overlay-active,
-    &.overlay-active:focus,
-    &.overlay-active:focus-within {
-      caret-color: rgba(0, 0, 0, 0);
-
-      > text,
-      > text:focus {
-        caret-color: rgba(0, 0, 0, 0);
-        -gtk-secondary-caret-color: rgba(0, 0, 0, 0);
-        color: rgba(0, 0, 0, 0);
-
-        selection {
-          background-color: transparent;
-          color: transparent;
-        }
+      selection {
+        background-color: rgba($accent-active, 0.28);
+        color: #ffffff;
       }
     }
-
-    placeholder {
-      color: rgba($text-main, 0.4);
-    }
-  }
-}
-
-.obsidian-mode-pill {
-  all: unset;
-  padding: 4px 11px;
-  border-radius: 9px;
-  background-color: $surface-control;
-  border: 2px solid $border-subtle;
-  color: rgba($text-muted, 0.72);
-  font-family: $font-ui;
-  font-size: 12px;
-  font-weight: 500;
-  transition:
-    background-color 0.18s $ease-smooth,
-    border-color 0.18s $ease-smooth,
-    color 0.18s $ease-smooth;
-
-  &:hover {
-    background-color: $surface-control-hover;
-    color: $text-main;
   }
 
-  &.active {
-    background-color: rgba($accent-active, 0.16);
-    border-color: rgba($accent-active, 0.36);
-    color: #ffffff;
+  .obsidian-input-placeholder {
+    font-family: $font-ui;
+    font-size: 13.5px;
+    font-weight: 450;
+    color: rgba($text-muted, 0.42);
   }
 }
 
 .obsidian-section-title {
   font-family: $font-ui;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  color: rgba($text-muted, 0.65);
+  color: rgba($text-muted, 0.55);
+  padding-left: 2px;
 }
 
 .obsidian-section-count {
   font-family: $font-mono;
   font-size: 11px;
-  color: rgba($text-muted, 0.5);
+  color: rgba($text-muted, 0.52);
 }
 
 .obsidian-empty-box {
-  min-height: 170px;
+  min-height: 190px;
 
   .obsidian-empty-label {
+    font-family: $font-ui;
     font-size: 12.5px;
     color: rgba($text-muted, 0.45);
   }
 }
 
-.obsidian-todo-row {
-  padding: 6px 10px;
-  border-radius: 11px;
+.obsidian-todo-scroll {
+  background: transparent;
+}
+
+.obsidian-done-section {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid $border-subtle;
+}
+
+.obsidian-todo-card {
+  border-radius: 12px;
   background-color: $surface-control;
   border: 2px solid transparent;
   transition:
@@ -279,20 +131,29 @@ window.ObsidianHub {
     border-color: $border-control;
 
     .obsidian-todo-del {
-      opacity: 0.75;
+      opacity: 0.78;
     }
   }
 
-  &.done {
-    opacity: 0.52;
+  &.editing {
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.09);
+  }
 
-    .obsidian-todo-text {
+  &.done {
+    opacity: 0.5;
+
+    entry.obsidian-todo-title-entry text {
       text-decoration: line-through;
     }
   }
 }
 
-.obsidian-todo-toggle {
+.obsidian-todo-row {
+  padding: 7px 10px;
+}
+
+.obsidian-checkbox-btn {
   all: unset;
 }
 
@@ -331,20 +192,69 @@ window.ObsidianHub {
   }
 }
 
-.obsidian-todo-text {
+entry.obsidian-todo-title-entry {
+  all: unset;
   font-family: $font-ui;
   font-size: 13px;
+  font-weight: 500;
   color: $text-main;
-  transition: opacity 0.18s $ease-smooth;
+  caret-color: transparent;
+  background-color: transparent;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 1px 0;
+  transition:
+    background-color 0.2s $ease-smooth,
+    border-color 0.2s $ease-smooth,
+    padding 0.2s $ease-smooth;
+
+  text {
+    background: transparent;
+    color: $text-main;
+
+    selection {
+      background-color: rgba($accent-active, 0.28);
+      color: #ffffff;
+    }
+  }
+
+  &.editing {
+    background-color: rgba(0, 0, 0, 0.22);
+    border-color: rgba(255, 255, 255, 0.1);
+    padding: 4px 8px;
+    caret-color: $accent-active;
+  }
+}
+
+.obsidian-desc-wrap {
+  padding: 0 10px 7px 10px;
+}
+
+.obsidian-desc-field {
+  background-color: transparent;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  padding: 0;
+  transition:
+    background-color 0.2s $ease-smooth,
+    border-color 0.2s $ease-smooth,
+    padding 0.2s $ease-smooth;
+
+  &.editing {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-color: $border-control;
+    padding: 6px 8px;
+    min-height: 44px;
+  }
 }
 
 .obsidian-todo-source {
   font-family: $font-mono;
   font-size: 10.5px;
-  color: rgba($text-muted, 0.48);
-  padding: 1px 6px;
+  color: rgba($text-muted, 0.52);
+  padding: 2px 6px;
   border-radius: 6px;
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: rgba(255, 255, 255, 0.045);
 }
 
 .obsidian-todo-del {
@@ -352,7 +262,7 @@ window.ObsidianHub {
   padding: 4px;
   border-radius: 6px;
   color: rgba($text-muted, 0.6);
-  opacity: 0.15;
+  opacity: 0.18;
   transition:
     opacity 0.16s ease,
     color 0.16s ease,
@@ -365,45 +275,76 @@ window.ObsidianHub {
   }
 }
 
-.obsidian-note-row {
-  all: unset;
-  padding: 7px 10px;
-  border-radius: 10px;
-  background-color: transparent;
-  border: 2px solid transparent;
-  transition:
-    background-color 0.16s $ease-smooth,
-    border-color 0.16s $ease-smooth;
+.obsidian-edit-actions {
+  padding: 2px 10px 10px 10px;
+}
 
-  &:hover {
-    background-color: rgba($accent-active, 0.12);
-    border-color: rgba($accent-active, 0.28);
+.obsidian-edit-placeholder {
+  font-family: $font-ui;
+  font-size: 12.5px;
+  color: rgba($text-muted, 0.4);
+}
 
-    .obsidian-note-icon {
-      color: $accent-active;
-    }
+textview.obsidian-edit-body {
+  background: transparent;
+  font-family: $font-ui;
+  font-size: 12.5px;
+  color: rgba($text-muted, 0.55);
+  caret-color: transparent;
+  transition: color 0.2s $ease-smooth;
 
-    .obsidian-note-title {
+  text {
+    background: transparent;
+    color: rgba($text-muted, 0.55);
+    transition: color 0.2s $ease-smooth;
+
+    selection {
+      background-color: rgba($accent-active, 0.28);
       color: #ffffff;
+    }
+  }
+
+  &.editing {
+    color: rgba($text-main, 0.92);
+    caret-color: $accent-active;
+
+    text {
+      color: rgba($text-main, 0.92);
     }
   }
 }
 
-.obsidian-note-icon {
-  color: rgba($text-muted, 0.55);
-  transition: color 0.16s ease;
-}
-
-.obsidian-note-title {
+.obsidian-edit-btn {
+  all: unset;
+  padding: 5px 12px;
+  border-radius: 9px;
   font-family: $font-ui;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
-  color: rgba($text-main, 0.88);
-  transition: color 0.16s ease;
-}
+  border: 2px solid transparent;
+  transition:
+    background-color 0.16s $ease-smooth,
+    border-color 0.16s $ease-smooth,
+    color 0.16s $ease-smooth;
 
-.obsidian-note-folder {
-  font-family: $font-mono;
-  font-size: 11px;
-  color: rgba($text-muted, 0.45);
+  &.cancel {
+    background-color: $surface-control;
+    color: rgba($text-muted, 0.78);
+
+    &:hover {
+      background-color: $surface-control-hover;
+      color: $text-main;
+    }
+  }
+
+  &.save {
+    background-color: rgba($accent-active, 0.24);
+    border-color: rgba($accent-active, 0.52);
+    color: #ffffff;
+
+    &:hover {
+      background-color: rgba($accent-active, 0.36);
+      border-color: rgba($accent-active, 0.72);
+    }
+  }
 }

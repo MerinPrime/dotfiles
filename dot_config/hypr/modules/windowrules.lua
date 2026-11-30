@@ -221,12 +221,6 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    name = "wallpaper-rule",
-    animation = "fade 50%",
-    match = { namespace = "wallpaper" }
-})
-
-hl.layer_rule({
     name = "notifications-rule",
     animation = "slide right",
     blur = true,

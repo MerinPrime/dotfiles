@@ -8,7 +8,6 @@ local home             = os.getenv("HOME")
 local terminal         = "kitty"
 local filemanager      = "env -u GTK_THEME nautilus --new-window"
 local applauncher      = home .. "/.config/hypr/scripts/ags-launch.sh"
-local wallpaperchanger = home .. "/.config/hypr/scripts/ags-wallpaper.sh"
 local clipbuffer       = home .. "/.config/hypr/scripts/ags-cliphist.sh"
 local powermenu        = home .. "/.config/hypr/scripts/ags-powermenu.sh"
 local volume           = home .. "/.config/hypr/scripts/volume.sh"
@@ -25,7 +24,6 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(filemanager))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd('loginctl terminate-user ""'))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(applauncher))
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(wallpaperchanger))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(clipbuffer))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("ags request obsidian"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
