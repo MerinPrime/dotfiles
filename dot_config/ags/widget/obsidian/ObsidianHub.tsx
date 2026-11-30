@@ -1,9 +1,9 @@
-import { Astal, Gdk, Gtk } from "ags/gtk4";
-import app from "ags/gtk4/app";
 import AstalHyprland from "gi://AstalHyprland";
 import GLib from "gi://GLib?version=2.0";
 import Gtk4LayerShell from "gi://Gtk4LayerShell?version=1.0";
 import Pango from "gi://Pango?version=1.0";
+import { Astal, Gdk, Gtk } from "ags/gtk4";
+import app from "ags/gtk4/app";
 import { createMemo, createState, For } from "gnim";
 import { closeModal } from "../../services/modal";
 import {
@@ -32,7 +32,11 @@ export function ObsidianBackdrop() {
 
 const MODES: { id: CaptureMode; label: string; placeholder: string }[] = [
 	{ id: "todo", label: "Задача", placeholder: "Новая задача..." },
-	{ id: "daily", label: "Дневник", placeholder: "Запись в сегодняшний дневник..." },
+	{
+		id: "daily",
+		label: "Дневник",
+		placeholder: "Запись в сегодняшний дневник...",
+	},
 	{ id: "idea", label: "Идея", placeholder: "Быстрая идея..." },
 ];
 
@@ -50,7 +54,7 @@ export default function ObsidianHub() {
 	let caretRef: Gtk.Box | null = null;
 	const caretCss = new Gtk.CssProvider();
 	const charsScrollCss = new Gtk.CssProvider();
-	let charNodes: Gtk.Label[] = [];
+	const charNodes: Gtk.Label[] = [];
 	let prevText = "";
 	let pulseTimer: number | null = null;
 	let caretTimer: number | null = null;
@@ -60,7 +64,9 @@ export default function ObsidianHub() {
 	let wasActive = false;
 
 	const showSmoothCaret = createMemo(() => !hasSelection());
-	const [localDoneDelta, setLocalDoneDelta] = createState<Record<string, boolean>>({});
+	const [localDoneDelta, setLocalDoneDelta] = createState<
+		Record<string, boolean>
+	>({});
 
 	const activeCount = createMemo(() => {
 		const deltas = localDoneDelta();
@@ -211,7 +217,7 @@ export default function ObsidianHub() {
 			});
 			lbl.add_css_class("typed-char");
 			lbl.add_css_class("entering");
-			const prevSibling = i > 0 ? charNodes[i - 1] ?? null : null;
+			const prevSibling = i > 0 ? (charNodes[i - 1] ?? null) : null;
 			charsBoxRef.insert_child_after(lbl, prevSibling);
 			charNodes.splice(i, 0, lbl);
 			insertedCount++;
@@ -376,8 +382,8 @@ export default function ObsidianHub() {
 						<label label="·  diary" class="obsidian-vault-sub" />
 						<label
 							label="Сохранено"
-							class={createMemo(() =>
-								`obsidian-saved-pill ${savedFlash() ? "visible" : ""}`,
+							class={createMemo(
+								() => `obsidian-saved-pill ${savedFlash() ? "visible" : ""}`,
 							)}
 						/>
 					</box>
@@ -386,8 +392,8 @@ export default function ObsidianHub() {
 				{/* Quick Capture Input + Mode Pills */}
 				<box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
 					<box
-						class={createMemo(() =>
-							`obsidian-input-box ${savedFlash() ? "saved" : ""}`,
+						class={createMemo(
+							() => `obsidian-input-box ${savedFlash() ? "saved" : ""}`,
 						)}
 						spacing={8}
 						valign={Gtk.Align.CENTER}
@@ -439,10 +445,12 @@ export default function ObsidianHub() {
 								spacing={0}
 								onRealize={(self) => {
 									charsBoxRef = self;
-									self.get_style_context().add_provider(
-										charsScrollCss,
-										Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
-									);
+									self
+										.get_style_context()
+										.add_provider(
+											charsScrollCss,
+											Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+										);
 								}}
 							/>
 							<box
@@ -454,38 +462,43 @@ export default function ObsidianHub() {
 								visible={showSmoothCaret}
 								onRealize={(self) => {
 									caretRef = self;
-									self.get_style_context().add_provider(
-										caretCss,
-										Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
-									);
+									self
+										.get_style_context()
+										.add_provider(
+											caretCss,
+											Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+										);
 									syncCaret(entryRef);
 								}}
 							/>
 						</overlay>
 					</box>
 
-					<box orientation={Gtk.Orientation.HORIZONTAL} spacing={6}>
-						{MODES.map((m) => (
-							<button
-								class={createMemo(() =>
-									`obsidian-mode-pill ${mode() === m.id ? "active" : ""}`,
-								)}
-								focusable={false}
-								cursor={pointerCursor}
-								onClicked={() => {
-									setMode(m.id);
-									entryRef?.grab_focus();
-								}}
-							>
-								<label label={m.label} />
-							</button>
-						))}
-					</box>
+					{/* <box orientation={Gtk.Orientation.HORIZONTAL} spacing={6}> */}
+					{/* 	{MODES.map((m) => ( */}
+					{/* 		<button */}
+					{/* 			class={createMemo(() => */}
+					{/* 				`obsidian-mode-pill ${mode() === m.id ? "active" : ""}`, */}
+					{/* 			)} */}
+					{/* 			focusable={false} */}
+					{/* 			cursor={pointerCursor} */}
+					{/* 			onClicked={() => { */}
+					{/* 				setMode(m.id); */}
+					{/* 				entryRef?.grab_focus(); */}
+					{/* 			}} */}
+					{/* 		> */}
+					{/* 			<label label={m.label} /> */}
+					{/* 		</button> */}
+					{/* 	))} */}
+					{/* </box> */}
 				</box>
 
 				{/* Live To-Do Checklist */}
 				<box orientation={Gtk.Orientation.VERTICAL} spacing={8}>
-					<box orientation={Gtk.Orientation.HORIZONTAL} valign={Gtk.Align.CENTER}>
+					<box
+						orientation={Gtk.Orientation.HORIZONTAL}
+						valign={Gtk.Align.CENTER}
+					>
 						<label
 							label="Задачи"
 							class="obsidian-section-title"
@@ -527,8 +540,8 @@ export default function ObsidianHub() {
 									const [isDone, setIsDone] = createState(todo.done);
 									return (
 										<box
-											class={createMemo(() =>
-												`obsidian-todo-row ${isDone() ? "done" : ""}`,
+											class={createMemo(
+												() => `obsidian-todo-row ${isDone() ? "done" : ""}`,
 											)}
 											spacing={10}
 											valign={Gtk.Align.CENTER}
@@ -549,10 +562,15 @@ export default function ObsidianHub() {
 													entryRef?.grab_focus();
 												}}
 											>
-												<box spacing={10} valign={Gtk.Align.CENTER} hexpand={true}>
+												<box
+													spacing={10}
+													valign={Gtk.Align.CENTER}
+													hexpand={true}
+												>
 													<box
-														class={createMemo(() =>
-															`obsidian-checkbox ${isDone() ? "checked" : ""}`,
+														class={createMemo(
+															() =>
+																`obsidian-checkbox ${isDone() ? "checked" : ""}`,
 														)}
 														width_request={18}
 														height_request={18}
@@ -562,8 +580,9 @@ export default function ObsidianHub() {
 														<image
 															icon_name="object-select-symbolic"
 															pixel_size={12}
-															class={createMemo(() =>
-																`obsidian-check-icon ${isDone() ? "visible" : ""}`,
+															class={createMemo(
+																() =>
+																	`obsidian-check-icon ${isDone() ? "visible" : ""}`,
 															)}
 															halign={Gtk.Align.CENTER}
 															valign={Gtk.Align.CENTER}
@@ -595,7 +614,10 @@ export default function ObsidianHub() {
 													entryRef?.grab_focus();
 												}}
 											>
-												<image icon_name="window-close-symbolic" pixel_size={12} />
+												<image
+													icon_name="window-close-symbolic"
+													pixel_size={12}
+												/>
 											</button>
 										</box>
 									);
@@ -606,7 +628,11 @@ export default function ObsidianHub() {
 				</box>
 
 				{/* Recent Notes */}
-				<box orientation={Gtk.Orientation.VERTICAL} spacing={8} visible={hasNotes}>
+				<box
+					orientation={Gtk.Orientation.VERTICAL}
+					spacing={8}
+					visible={hasNotes}
+				>
 					<label
 						label="Недавние заметки"
 						class="obsidian-section-title"
