@@ -184,6 +184,14 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
+    name = "ags-clipboard-preview-rule",
+    no_anim = true,
+    blur = true,
+    ignore_alpha = 0.2,
+    match = { namespace = "ags-clipboard-preview" }
+})
+
+hl.layer_rule({
     name = "ags-spotify-rule",
     blur = true,
     ignore_alpha = 0.2,
@@ -222,7 +230,7 @@ hl.layer_rule({
 
 hl.layer_rule({
     name = "notifications-rule",
-    animation = "slide right",
+    no_anim = true,
     blur = true,
     ignore_alpha = 0.2,
     match = { namespace = "notifications" }

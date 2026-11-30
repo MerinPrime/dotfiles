@@ -30,10 +30,10 @@ description: >-
 
 - **`.chezmoidata/`**: `colors.yml`, `data.yml` (shared palette & template variables), `.chezmoiscripts/` (install/setup/theme sync hooks).
 - **`dot_config/hypr/`** (Hyprland configured in **Lua** via `hyprland.lua`):
-  - `modules/`: `animations.lua`, `autostart.lua`, `colors.lua.tmpl`, `decorations.lua`, `environment.lua`, `input.lua`, `keybinds.lua`, `monitor.lua`, `variables.lua`, `windowrules.lua` (includes `ags-bar-rule` blur/ignore_alpha, `notifications-rule`, `wallpaper-rule`, `logout_dialog`).
-  - `scripts/`: `executable_ags-reload.sh`, `executable_ags-launch.sh`, `executable_ags-cliphist.sh`, `executable_ags-powermenu.sh`, `executable_ags-wallpaper.sh`, `executable_startup-brightness.sh`, `executable_volume.sh`.
+  - `modules/`: `animations.lua`, `autostart.lua`, `colors.lua.tmpl`, `decorations.lua`, `environment.lua`, `input.lua`, `keybinds.lua`, `monitor.lua`, `variables.lua`, `windowrules.lua` (includes `ags-bar-rule` blur/ignore_alpha, `notifications-rule`, `ags-wallpaper-bg-rule`, `logout_dialog`).
+  - `scripts/`: `executable_ags-reload.sh`, `executable_ags-launch.sh`, `executable_ags-cliphist.sh`, `executable_ags-powermenu.sh`, `executable_archive-obsidian-todos.sh`, `executable_startup-brightness.sh`, `executable_volume.sh`.
 - **`dot_config/ags/`** (AGS v2 / Astal / GTK4 + TypeScript + SCSS):
-  - Entry: `app.ts` (imports `./scss/style.scss`, mounts `WallpaperBackground`, `Bar`, `Launcher`, `Clipboard`, `Wallpaper`, `SpotifyPopup`, `NotificationPopups`, `PowerMenu`, `ControlCenter`, `ObsidianHub` + backdrops, and handles IPC `requestHandler`).
+  - Entry: `app.ts` (imports `./scss/style.scss`, mounts `WallpaperBackground`, `Bar`, `Launcher`, `Clipboard`, `SpotifyPopup`, `NotificationPopups`, `PowerMenu`, `ControlCenter`, `ObsidianHub` + backdrops, and handles IPC `requestHandler`).
   - `widget/`: `Bar.tsx`, `Launcher.tsx`, plus subdirectories `bar/` (`Bar.tsx`, `Workspaces.tsx`, `Hardware.tsx`, `Spotify.tsx`, `RightPills.tsx`, `Clock.tsx`, `PowerPill.tsx`, `ProgressCircle.tsx`), `clipboard/`, `common/`, `controlcenter/`, `launcher/`, `notifications/`, `obsidian/`, `powermenu/`, `spotify/`, `wallpaper/`.
   - `services/`: `hardware.ts`, `brightness.ts`, `vpn.ts`, `modal.ts`, etc.
   - `scss/`: `_variables.scss` (tokens `$surface-bar`, `$border-subtle`, `$border-active`, `$radius-bar: 16px`, `$font-mono`, `$ease-smooth`), `_bar.scss`, and per-widget partials.
@@ -53,3 +53,9 @@ description: >-
   Use `hyprctl monitors -j` to compute focused monitor geometry and capture with `grim -g "..." /path/to/preview.png`, then inspect with `read_file`.
 - **AGS UI conventions**:
   - Dark glass aesthetic (`$surface-bar`), `2px` subtle borders (`$border-subtle` -> `$border-active` + `rgba(36, 13, 18, 0.28)` on hover), unified `$radius-bar` (`16px`) islands, non-Material indicators (e.g. vertical Cairo telemetry bars instead of circular rings), and shared island hover state (`panelHovered`) so grouped pills don't collapse/shift under the cursor.
+- **AGS / GTK4 Layer-Shell Pitfalls**:
+  - **Smooth scroll**: Attach `Gtk.EventControllerScroll` directly on `<scrolledwindow>` with `propagation_phase: Gtk.PropagationPhase.CAPTURE` and `kinetic_scrolling={false}` (parent window bubble-phase controllers never receive wheel events over `ScrolledWindow`).
+  - **Modal focus**: Grab input focus on both `notify::visible` (plus `GLib.idle_add`) and `notify::is-active` (`self.is_active === true`); set `focusable={false}` on `<scrolledwindow>` and list `<button>` items so focus never leaves the input.
+  - **Click-blocking backdrops**: Mount `<Backdrop>` before the modal on `Astal.Layer.OVERLAY` and style its window class with `background-color: rgba(0, 0, 0, 0.005)` (fully `transparent` surfaces become click-through on Wayland/GTK4).
+  - **Fixed-height thumbnails**: Avoid `Gtk.Picture` for constrained rows (it requests natural image size); use a `<box>` with `Gtk.CssProvider` (`background-image: url("file://...")`, `background-size: cover`, `background-position: center`).
+  - **Popup alignment**: `BaseLauncher` (`Launcher`, `Clipboard`) and `ObsidianHub` share `524×430` px dimensions and `TOP` margin `Math.max(100, Math.round((monH - 428) / 2))`.

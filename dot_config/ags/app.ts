@@ -2,7 +2,8 @@ import app from "ags/gtk4/app";
 import style from "./scss/style.scss";
 import { toggleModal } from "./services/modal";
 import Bar from "./widget/bar/Bar";
-import Clipboard from "./widget/clipboard/Clipboard";
+import Clipboard, { ClipboardPreview } from "./widget/clipboard/Clipboard";
+import Backdrop from "./widget/common/Backdrop";
 import ControlCenter, {
 	ControlCenterBackdrop,
 } from "./widget/controlcenter/ControlCenter";
@@ -21,7 +22,10 @@ app.start({
 	main() {
 		app.get_monitors().map(WallpaperBackground);
 		app.get_monitors().map(Bar);
+		Backdrop({ name: "launcher-backdrop", targetModal: "launcher" });
 		Launcher();
+		Backdrop({ name: "clipboard-backdrop", targetModal: "clipboard" });
+		ClipboardPreview();
 		Clipboard();
 		SpotifyBackdrop();
 		SpotifyPopup();

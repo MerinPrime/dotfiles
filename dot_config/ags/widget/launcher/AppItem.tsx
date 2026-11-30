@@ -27,6 +27,7 @@ export default function AppItem({
 		<button
 			name="entry"
 			class={entryClass}
+			focusable={false}
 			cursor={pointerCursor}
 			height_request={60}
 			hexpand={true}
@@ -42,7 +43,7 @@ export default function AppItem({
 				valign={Gtk.Align.CENTER}
 				hexpand={true}
 			>
-				{item.icon ? <image icon_name={item.icon} pixel_size={36} /> : null}
+				{item.icon ? <image icon_name={item.icon} pixel_size={44} /> : null}
 				<box
 					orientation={Gtk.Orientation.VERTICAL}
 					spacing={2}

@@ -1,7 +1,8 @@
 @use "variables" as *;
 
 window.Launcher,
-window.Clipboard {
+window.Clipboard,
+window.ClipboardPreview {
   background-color: transparent;
   background: transparent;
   border: none;
@@ -247,6 +248,52 @@ overshoot.bottom {
   font-size: 12px;
   font-weight: 400;
   color: rgba($text-muted, 0.55);
+}
+
+.clip-thumb-wrap {
+  min-height: 44px;
+  border-radius: 8px;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.04);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.clip-preview-card {
+  background-color: $surface-popup;
+  border: 2px solid $border-subtle;
+  border-radius: $radius-popup;
+  padding: 10px;
+  box-shadow: none;
+  opacity: 0;
+  transform-origin: center bottom;
+  transform: translateY(28px) scale(0.94);
+  transition:
+    opacity 0.2s $ease-smooth,
+    transform 0.24s $ease-smooth;
+
+  &.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.clip-preview-img-wrap {
+  border-radius: 10px;
+}
+
+.clip-preview-img {
+  border-radius: 10px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.18s $ease-smooth;
+
+  &.active {
+    opacity: 1;
+  }
 }
 
 .empty-state {

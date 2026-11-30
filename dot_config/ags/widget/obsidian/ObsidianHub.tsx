@@ -474,6 +474,9 @@ export default function ObsidianHub() {
 				self.connect("notify::is-active", () => {
 					if (self.is_active) {
 						wasActive = true;
+						if (editingId() === null && mainTextViewRef && !mainTextViewRef.has_focus) {
+							mainTextViewRef.grab_focus();
+						}
 					} else if (wasActive && self.visible) {
 						wasActive = false;
 						closeModal("obsidian");
@@ -494,7 +497,7 @@ export default function ObsidianHub() {
 							Gtk4LayerShell.set_margin(
 								self,
 								Gtk4LayerShell.Edge.TOP,
-								Math.max(90, Math.round((monH - 500) / 2)),
+								Math.max(100, Math.round((monH - 428) / 2)),
 							);
 						} catch {}
 
@@ -544,7 +547,8 @@ export default function ObsidianHub() {
 				name="obsidian-card"
 				class={createMemo(() => (isOpen() ? "open" : ""))}
 				orientation={Gtk.Orientation.VERTICAL}
-				width_request={520}
+				width_request={524}
+				height_request={430}
 				spacing={12}
 				onRealize={(self) => {
 					const click = new Gtk.GestureClick();
@@ -649,7 +653,7 @@ export default function ObsidianHub() {
 				{/* Empty State */}
 				<box
 					class="obsidian-empty-box"
-					height_request={190}
+					height_request={308}
 					visible={createMemo(() => !hasAnyTodos())}
 					halign={Gtk.Align.CENTER}
 					valign={Gtk.Align.CENTER}
@@ -665,9 +669,10 @@ export default function ObsidianHub() {
 				<scrolledwindow
 					class="obsidian-todo-scroll"
 					visible={hasAnyTodos}
-					height_request={260}
-					min_content_height={200}
-					max_content_height={340}
+					focusable={false}
+					height_request={308}
+					min_content_height={308}
+					max_content_height={308}
 					hscrollbar_policy={Gtk.PolicyType.NEVER}
 					vscrollbar_policy={Gtk.PolicyType.AUTOMATIC}
 					kinetic_scrolling={false}

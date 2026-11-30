@@ -32,6 +32,7 @@ export interface BaseLauncherProps<T> {
 
 	onLaunch: (item: T) => void;
 	onOpen?: () => void;
+	onSelectionChange?: (item: T | null, visible: boolean) => void;
 
 	renderItem?: (
 		item: T,
@@ -58,12 +59,14 @@ export default function BaseLauncher<T>({
 	filterItems,
 	onLaunch,
 	onOpen,
+	onSelectionChange,
 	renderItem,
 }: BaseLauncherProps<T>) {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
 	const [query, setQuery] = createState("");
 	const [selectedIndex, setSelectedIndex] = createState(0);
 	const [hasSelection, setHasSelection] = createState(false);
+	const [isWindowOpen, setIsWindowOpen] = createState(false);
 
 	const scroller = new SmoothScroller();
 	let searchEntry: Gtk.Entry | null = null;
@@ -82,6 +85,7 @@ export default function BaseLauncher<T>({
 	let lastMouseY = -1;
 	let mouseMoved = false;
 	let mouseIdleTimer: number | null = null;
+	let focusIdleId: number | null = null;
 
 	function selectByPointer(idx: number) {
 		if (!mouseMoved) return;
@@ -345,6 +349,25 @@ export default function BaseLauncher<T>({
 		}
 	});
 
+	if (onSelectionChange) {
+		let notifyIdleId: number | null = null;
+		createEffect(() => {
+			const open = isWindowOpen();
+			const list = filteredItems();
+			const idx = selectedIndex();
+			const item = open ? (list[idx] ?? null) : null;
+			if (notifyIdleId !== null) {
+				GLib.source_remove(notifyIdleId);
+				notifyIdleId = null;
+			}
+			notifyIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+				notifyIdleId = null;
+				onSelectionChange(item, open);
+				return GLib.SOURCE_REMOVE;
+			});
+		});
+	}
+
 	function handleLaunch(item: T) {
 		onLaunch(item);
 		try {
@@ -353,7 +376,9 @@ export default function BaseLauncher<T>({
 		} catch {}
 	}
 
-	const keyController = new Gtk.EventControllerKey();
+	const keyController = new Gtk.EventControllerKey({
+		propagation_phase: Gtk.PropagationPhase.CAPTURE,
+	});
 	keyController.connect("key-pressed", (_, keyval) => {
 		if (keyval === Gdk.KEY_Escape) {
 			try {
@@ -371,6 +396,9 @@ export default function BaseLauncher<T>({
 		}
 		if (keyval === Gdk.KEY_Up) {
 			selectIndex(Math.max(selectedIndex() - 1, 0));
+			return true;
+		}
+		if (keyval === Gdk.KEY_Tab || keyval === Gdk.KEY_ISO_Left_Tab) {
 			return true;
 		}
 		if (keyval === Gdk.KEY_Return || keyval === Gdk.KEY_KP_Enter) {
@@ -391,6 +419,7 @@ export default function BaseLauncher<T>({
 			name={name}
 			namespace="ags-launcher"
 			class={className}
+			layer={Astal.Layer.OVERLAY}
 			visible={false}
 			resizable={false}
 			anchor={Astal.WindowAnchor.TOP}
@@ -428,13 +457,23 @@ export default function BaseLauncher<T>({
 				self.connect("notify::is-active", () => {
 					if (self.is_active) {
 						wasActive = true;
+						if (searchEntry) {
+							if (!searchEntry.has_focus) searchEntry.grab_focus();
+							syncCaret(searchEntry);
+						}
 					} else if (wasActive && self.visible) {
 						wasActive = false;
 						self.set_visible(false);
 					}
 				});
 				self.connect("notify::visible", () => {
+					if (focusIdleId !== null) {
+						GLib.source_remove(focusIdleId);
+						focusIdleId = null;
+					}
 					if (self.visible) {
+						setIsWindowOpen(true);
+						if (self.is_active) wasActive = true;
 						try {
 							const hypr = AstalHyprland.get_default();
 							const fm = hypr?.get_focused_monitor?.();
@@ -461,9 +500,22 @@ export default function BaseLauncher<T>({
 							searchEntry.set_text("");
 							searchEntry.grab_focus();
 							syncCaret(searchEntry);
+							focusIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+								focusIdleId = null;
+								if (self.visible && searchEntry) {
+									if (!searchEntry.has_focus) searchEntry.grab_focus();
+									syncCaret(searchEntry);
+								}
+								return GLib.SOURCE_REMOVE;
+							});
 						}
 					} else {
+						setIsWindowOpen(false);
 						wasActive = false;
+					}
+					const backdrop = app.get_window(`${name}-backdrop`);
+					if (backdrop && backdrop.visible !== self.visible) {
+						backdrop.set_visible(self.visible);
 					}
 				});
 			}}
@@ -480,7 +532,22 @@ export default function BaseLauncher<T>({
 					width_request={widthRequest}
 					valign={Gtk.Align.START}
 				>
-				<box name="input" spacing={6} valign={Gtk.Align.CENTER}>
+				<box
+					name="input"
+					spacing={6}
+					valign={Gtk.Align.CENTER}
+					onRealize={(self) => {
+						const click = new Gtk.GestureClick();
+						click.set_button(1);
+						click.connect("released", () => {
+							if (searchEntry) {
+								searchEntry.grab_focus();
+								syncCaret(searchEntry);
+							}
+						});
+						self.add_controller(click);
+					}}
+				>
 					<image
 						icon_name={searchIcon}
 						pixel_size={16}
@@ -553,6 +620,7 @@ export default function BaseLauncher<T>({
 					height_request={heightRequest}
 					width_request={widthRequest - 28}
 					hexpand={true}
+					focusable={false}
 					hscrollbar_policy={Gtk.PolicyType.NEVER}
 					vscrollbar_policy={Gtk.PolicyType.AUTOMATIC}
 					kinetic_scrolling={false}
@@ -607,6 +675,7 @@ export default function BaseLauncher<T>({
 										<button
 											name="entry"
 											class={entryClass}
+											focusable={false}
 											cursor={pointerCursor}
 											height_request={60}
 											hexpand={true}
@@ -624,6 +693,8 @@ export default function BaseLauncher<T>({
 													halign={Gtk.Align.START}
 													hexpand={true}
 													xalign={0}
+													ellipsize={Pango.EllipsizeMode.END}
+													single_line_mode={true}
 												/>
 											</box>
 										</button>

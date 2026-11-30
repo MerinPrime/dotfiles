@@ -162,6 +162,7 @@ export default function NotificationPopups() {
       class="NotificationsWindow"
       layer={Astal.Layer.OVERLAY}
       visible={hasNotifications}
+      resizable={false}
       exclusivity={Astal.Exclusivity.IGNORE}
       anchor={Astal.WindowAnchor.TOP | Astal.WindowAnchor.RIGHT}
       margin_top={60}
