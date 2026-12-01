@@ -39,6 +39,9 @@ function cubicBezier(p1x: number, p1y: number, p2x: number, p2y: number) {
 const easeLeading = cubicBezier(0.18, 0.9, 0.25, 1.0);
 // 2. Trailing edge: slight 20ms lag, then accelerates rapidly and catches up with subtle jelly settle
 const easeTrailing = cubicBezier(0.35, 0.0, 0.15, 1.04);
+// 3. Workspace slot enter/exit curves
+const easeWsEnter = cubicBezier(0.22, 1.0, 0.36, 1.0);
+const easeWsExit = cubicBezier(0.4, 0.0, 0.2, 1.0);
 
 function drawPill(
 	cr: any,
@@ -70,27 +73,129 @@ export default function Workspaces() {
 	const buttonMap = new Map<number, Gtk.Button>();
 	let daRef: Gtk.DrawingArea | null = null;
 
-	const REVEAL_DURATION = 220; // ms
+	const WS_ENTER_DURATION = 280; // ms
+	const WS_EXIT_DURATION = 280; // ms
 	const DURATION_LEAD = 240; // ms
 	const DELAY_TRAIL = 20; // ms
 	const DURATION_TRAIL = 250; // ms (total: 270ms)
 
+	type WsPhase = "entering" | "shown" | "exiting";
+
 	interface WsAnimEntry {
-		revealed: () => boolean;
-		setRevealed: (v: boolean) => void;
+		phase: () => WsPhase;
+		setPhase: (p: WsPhase) => void;
+		sw: Gtk.ScrolledWindow | null;
+		innerBox: Gtk.Box | null;
+		currentWidth: number;
+		naturalWidth: number;
+		widthTickId: number | null;
 		enterTimer: number | null;
-		removeTimer: number | null;
+		initial: boolean;
+	}
+
+	function applySlotState(entry: WsAnimEntry, w: number, natW: number) {
+		const sw = entry.sw;
+		if (!sw) return;
+		const rounded = Math.max(0, Math.round(w));
+		sw.set_size_request(rounded, -1);
+		sw.set_min_content_width(rounded);
+		sw.set_max_content_width(rounded);
+
+		// Keep the workspace button horizontally centered inside the expanding/collapsing slot
+		const hadj = sw.get_hadjustment();
+		if (hadj) {
+			hadj.set_value(Math.max(0, (natW - rounded) / 2));
+		}
+
+		// Sync opacity directly with slot progress so it stays clearly visible while shrinking/growing
+		if (entry.innerBox) {
+			const ratio = natW > 0 ? Math.min(1, Math.max(0, w / natW)) : 1;
+			entry.innerBox.set_opacity(Math.pow(ratio, 1.15));
+		}
+	}
+
+	function measureSlotWidth(entry: WsAnimEntry): number {
+		if (entry.innerBox) {
+			const [, nat] = entry.innerBox.measure(Gtk.Orientation.HORIZONTAL, -1);
+			if (nat > 0) {
+				entry.naturalWidth = nat;
+				return nat;
+			}
+		}
+		return entry.naturalWidth > 0 ? entry.naturalWidth : 28;
+	}
+
+	function stopWidthTick(entry: WsAnimEntry) {
+		if (entry.widthTickId !== null && entry.sw) {
+			entry.sw.remove_tick_callback(entry.widthTickId);
+			entry.widthTickId = null;
+		}
+	}
+
+	function animateSlotWidth(
+		id: number,
+		entry: WsAnimEntry,
+		targetWidth: number,
+		durationMs: number,
+		easing: (t: number) => number,
+		onDone?: () => void,
+	) {
+		stopWidthTick(entry);
+		const sw = entry.sw;
+		if (!sw) {
+			entry.currentWidth = targetWidth;
+			onDone?.();
+			return;
+		}
+
+		const natW = measureSlotWidth(entry);
+		const startWidth = entry.currentWidth;
+		if (Math.abs(targetWidth - startWidth) < 0.5) {
+			entry.currentWidth = targetWidth;
+			applySlotState(entry, targetWidth, natW);
+			onDone?.();
+			return;
+		}
+
+		const t0 = GLib.get_monotonic_time() / 1000;
+		requestLayoutTrack(durationMs + 80);
+
+		entry.widthTickId = sw.add_tick_callback(() => {
+			if (wsEntries.get(id) !== entry) {
+				entry.widthTickId = null;
+				return GLib.SOURCE_REMOVE;
+			}
+			const elapsed = GLib.get_monotonic_time() / 1000 - t0;
+			const t = Math.min(1, Math.max(0, elapsed / durationMs));
+			const p = easing(t);
+			entry.currentWidth = startWidth + (targetWidth - startWidth) * p;
+			applySlotState(entry, entry.currentWidth, natW);
+
+			if (t >= 1) {
+				entry.currentWidth = targetWidth;
+				applySlotState(entry, targetWidth, natW);
+				entry.widthTickId = null;
+				onDone?.();
+				return GLib.SOURCE_REMOVE;
+			}
+			return GLib.SOURCE_CONTINUE;
+		});
 	}
 
 	const initialWorkspaces = [...workspaces()];
 	const wsEntries = new Map<number, WsAnimEntry>();
 	for (const id of initialWorkspaces) {
-		const [revealed, setRevealed] = createState(true);
+		const [phase, setPhase] = createState<WsPhase>("shown");
 		wsEntries.set(id, {
-			revealed,
-			setRevealed,
+			phase,
+			setPhase,
+			sw: null,
+			innerBox: null,
+			currentWidth: 28,
+			naturalWidth: 28,
+			widthTickId: null,
 			enterTimer: null,
-			removeTimer: null,
+			initial: true,
 		});
 	}
 	let currentRenderedList = [...initialWorkspaces];
@@ -270,63 +375,51 @@ export default function Workspaces() {
 		const target = workspaces();
 		const targetSet = new Set(target);
 		let listChanged = false;
-		let animTriggered = false;
 
 		for (const id of target) {
 			const existing = wsEntries.get(id);
 			if (existing) {
-				if (existing.removeTimer !== null) {
-					GLib.source_remove(existing.removeTimer);
-					existing.removeTimer = null;
-					existing.setRevealed(true);
-					animTriggered = true;
+				if (existing.phase() === "exiting") {
+					existing.setPhase("shown");
+					const natW = measureSlotWidth(existing);
+					animateSlotWidth(id, existing, natW, WS_ENTER_DURATION, easeWsEnter);
 				}
 			} else {
-				const [revealed, setRevealed] = createState(false);
+				const [phase, setPhase] = createState<WsPhase>("entering");
 				const entry: WsAnimEntry = {
-					revealed,
-					setRevealed,
+					phase,
+					setPhase,
+					sw: null,
+					innerBox: null,
+					currentWidth: 0,
+					naturalWidth: 28,
+					widthTickId: null,
 					enterTimer: null,
-					removeTimer: null,
+					initial: false,
 				};
 				wsEntries.set(id, entry);
 				currentRenderedList.push(id);
 				listChanged = true;
-				animTriggered = true;
-
-				entry.enterTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
-					entry.enterTimer = null;
-					if (wsEntries.get(id) === entry) {
-						entry.setRevealed(true);
-					}
-					return GLib.SOURCE_REMOVE;
-				});
 			}
 		}
 
 		for (const id of [...currentRenderedList]) {
 			if (!targetSet.has(id)) {
 				const entry = wsEntries.get(id);
-				if (entry && entry.removeTimer === null) {
+				if (entry && entry.phase() !== "exiting") {
 					if (entry.enterTimer !== null) {
 						GLib.source_remove(entry.enterTimer);
 						entry.enterTimer = null;
 					}
-					entry.setRevealed(false);
-					animTriggered = true;
-					entry.removeTimer = GLib.timeout_add(
-						GLib.PRIORITY_DEFAULT,
-						REVEAL_DURATION + 30,
-						() => {
-							entry.removeTimer = null;
-							wsEntries.delete(id);
-							buttonMap.delete(id);
-							currentRenderedList = currentRenderedList.filter((x) => x !== id);
-							setRenderedWorkspaces([...currentRenderedList]);
-							requestLayoutTrack(80);
-							return GLib.SOURCE_REMOVE;
-						},
-					);
+					entry.setPhase("exiting");
+					animateSlotWidth(id, entry, 0, WS_EXIT_DURATION, easeWsExit, () => {
+						if (wsEntries.get(id) !== entry) return;
+						wsEntries.delete(id);
+						buttonMap.delete(id);
+						currentRenderedList = currentRenderedList.filter((x) => x !== id);
+						setRenderedWorkspaces([...currentRenderedList]);
+						requestLayoutTrack(80);
+					});
 				}
 			}
 		}
@@ -334,10 +427,7 @@ export default function Workspaces() {
 		if (listChanged) {
 			currentRenderedList.sort((a, b) => a - b);
 			setRenderedWorkspaces([...currentRenderedList]);
-		}
-
-		if (animTriggered) {
-			requestLayoutTrack(REVEAL_DURATION + 80);
+			requestLayoutTrack(WS_ENTER_DURATION + 100);
 		}
 	});
 
@@ -406,41 +496,101 @@ export default function Workspaces() {
 				<For each={renderedWorkspaces} id={(id: number) => id}>
 					{(wsId: number) => {
 						const entry = wsEntries.get(wsId);
-						const isRevealed = entry ? entry.revealed : () => true;
-						const revealerClass = createMemo(() =>
-							isRevealed() ? "ws-revealer revealed" : "ws-revealer",
-						);
+						const phase = entry ? entry.phase : () => "shown" as WsPhase;
+						const innerClass = createMemo(() => `ws-item-inner ${phase()}`);
 						const wsClass = createMemo(() =>
 							activeWorkspace() === wsId ? "active" : "",
 						);
 						return (
-							<revealer
-								class={revealerClass}
-								transition_type={Gtk.RevealerTransitionType.SLIDE_RIGHT}
-								transition_duration={REVEAL_DURATION}
-								reveal_child={isRevealed}
-							>
-								<button
-									class={wsClass}
-									cursor={pointerCursor}
-									onClicked={() => focusWorkspace(wsId)}
-									onRealize={(self: Gtk.Button) => {
-										buttonMap.set(wsId, self);
-										if (activeWorkspace() === wsId) {
-											GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
-												requestPositionUpdate(wsId);
-												return GLib.SOURCE_REMOVE;
-											});
+							<scrolledwindow
+								class="ws-slot"
+								hscrollbar_policy={Gtk.PolicyType.EXTERNAL}
+								vscrollbar_policy={Gtk.PolicyType.NEVER}
+								propagate_natural_width={false}
+								propagate_natural_height={true}
+								kinetic_scrolling={false}
+								focusable={false}
+								valign={Gtk.Align.CENTER}
+								$={(sw: Gtk.ScrolledWindow) => {
+									if (!entry) return;
+									entry.sw = sw;
+									const natW = measureSlotWidth(entry);
+									if (entry.initial) {
+										entry.currentWidth = natW;
+										applySlotState(entry, natW, natW);
+									} else {
+										entry.currentWidth = 0;
+										applySlotState(entry, 0, natW);
+									}
+								}}
+								onRealize={(sw: Gtk.ScrolledWindow) => {
+									if (!entry) return;
+									entry.sw = sw;
+									const natW = measureSlotWidth(entry);
+									if (entry.initial) {
+										entry.currentWidth = natW;
+										applySlotState(entry, natW, natW);
+									} else if (entry.phase() === "entering") {
+										entry.currentWidth = 0;
+										applySlotState(entry, 0, natW);
+										if (entry.enterTimer !== null) {
+											GLib.source_remove(entry.enterTimer);
 										}
+										entry.enterTimer = GLib.timeout_add(
+											GLib.PRIORITY_DEFAULT,
+											16,
+											() => {
+												entry.enterTimer = null;
+												if (
+													wsEntries.get(wsId) === entry &&
+													entry.phase() === "entering"
+												) {
+													const targetW = measureSlotWidth(entry);
+													entry.setPhase("shown");
+													animateSlotWidth(
+														wsId,
+														entry,
+														targetW,
+														WS_ENTER_DURATION,
+														easeWsEnter,
+													);
+												}
+												return GLib.SOURCE_REMOVE;
+											},
+										);
+									}
+								}}
+							>
+								<box
+									class={innerClass}
+									halign={Gtk.Align.CENTER}
+									valign={Gtk.Align.CENTER}
+									$={(box: Gtk.Box) => {
+										if (entry) entry.innerBox = box;
 									}}
 								>
-									<label
-										label={String(wsId)}
-										halign={Gtk.Align.CENTER}
-										valign={Gtk.Align.CENTER}
-									/>
-								</button>
-							</revealer>
+									<button
+										class={wsClass}
+										cursor={pointerCursor}
+										onClicked={() => focusWorkspace(wsId)}
+										onRealize={(self: Gtk.Button) => {
+											buttonMap.set(wsId, self);
+											if (activeWorkspace() === wsId) {
+												GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+													requestPositionUpdate(wsId);
+													return GLib.SOURCE_REMOVE;
+												});
+											}
+										}}
+									>
+										<label
+											label={String(wsId)}
+											halign={Gtk.Align.CENTER}
+											valign={Gtk.Align.CENTER}
+										/>
+									</button>
+								</box>
+							</scrolledwindow>
 						);
 					}}
 				</For>
