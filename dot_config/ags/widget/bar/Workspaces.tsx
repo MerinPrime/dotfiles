@@ -82,6 +82,7 @@ export default function Workspaces() {
 	interface WsAnimEntry {
 		phase: () => WsPhase;
 		setPhase: (p: WsPhase) => void;
+		slot: Gtk.Overlay | null;
 		spacer: Gtk.Box | null;
 		innerBox: Gtk.Box | null;
 		currentWidth: number;
@@ -92,9 +93,22 @@ export default function Workspaces() {
 		initial: boolean;
 	}
 
+	function setSlotNativeSizing(entry: WsAnimEntry) {
+		if (entry.slot && entry.innerBox) {
+			entry.slot.set_measure_overlay(entry.innerBox, true);
+			entry.innerBox.set_opacity(1);
+		}
+		if (entry.spacer) {
+			entry.spacer.set_size_request(-1, -1);
+		}
+	}
+
 	function applySlotState(entry: WsAnimEntry, w: number, natW: number) {
 		const spacer = entry.spacer;
 		if (!spacer) return;
+		if (entry.slot && entry.innerBox) {
+			entry.slot.set_measure_overlay(entry.innerBox, false);
+		}
 		const rounded = Math.max(0, Math.round(w));
 		spacer.set_size_request(rounded, entry.naturalHeight);
 
@@ -181,6 +195,7 @@ export default function Workspaces() {
 		wsEntries.set(id, {
 			phase,
 			setPhase,
+			slot: null,
 			spacer: null,
 			innerBox: null,
 			currentWidth: 28,
@@ -375,13 +390,18 @@ export default function Workspaces() {
 				if (existing.phase() === "exiting") {
 					existing.setPhase("shown");
 					const { w: natW } = measureSlotSize(existing);
-					animateSlotWidth(id, existing, natW, WS_ANIM_DURATION, easeWs);
+					animateSlotWidth(id, existing, natW, WS_ANIM_DURATION, easeWs, () => {
+						if (wsEntries.get(id) === existing && existing.phase() === "shown") {
+							setSlotNativeSizing(existing);
+						}
+					});
 				}
 			} else {
 				const [phase, setPhase] = createState<WsPhase>("entering");
 				const entry: WsAnimEntry = {
 					phase,
 					setPhase,
+					slot: null,
 					spacer: null,
 					innerBox: null,
 					currentWidth: 0,
@@ -404,6 +424,10 @@ export default function Workspaces() {
 					if (entry.enterTimer !== null) {
 						GLib.source_remove(entry.enterTimer);
 						entry.enterTimer = null;
+					}
+					const { w: natW } = measureSlotSize(entry);
+					if (entry.currentWidth <= 0 || entry.phase() === "shown") {
+						entry.currentWidth = natW;
 					}
 					entry.setPhase("exiting");
 					animateSlotWidth(id, entry, 0, WS_ANIM_DURATION, easeWs, () => {
@@ -475,6 +499,26 @@ export default function Workspaces() {
 
 	daRef = da;
 
+	da.connect("resize", () => {
+		const now = GLib.get_monotonic_time() / 1000;
+		if (isAnimating || now < layoutTrackUntil) return;
+		const btn = buttonMap.get(activeWorkspace());
+		if (!btn) return;
+		const [ok, bounds] = btn.compute_bounds(da);
+		if (ok && bounds && bounds.get_width() > 0 && bounds.get_height() > 0) {
+			currentLeft = bounds.get_x();
+			currentRight = bounds.get_x() + bounds.get_width();
+			currentY = bounds.get_y();
+			currentH = bounds.get_height();
+			targetLeft = currentLeft;
+			targetRight = currentRight;
+			targetY = currentY;
+			targetH = currentH;
+			initialized = true;
+			da.queue_draw();
+		}
+	});
+
 	const buttonsBox = (
 		<box
 			name="workspaces"
@@ -536,28 +580,30 @@ export default function Workspaces() {
 							overflow: Gtk.Overflow.HIDDEN,
 							valign: Gtk.Align.CENTER,
 						});
+						if (entry) entry.slot = slot;
 						slot.set_child(spacer);
 						slot.add_overlay(innerBox);
-						slot.set_measure_overlay(innerBox, false);
 
 						if (entry) {
-							const { w: natW } = measureSlotSize(entry);
 							if (entry.initial) {
-								entry.currentWidth = natW;
-								applySlotState(entry, natW, natW);
+								setSlotNativeSizing(entry);
 							} else {
+								const { w: natW } = measureSlotSize(entry);
 								entry.currentWidth = 0;
 								applySlotState(entry, 0, natW);
 							}
+						} else {
+							slot.set_measure_overlay(innerBox, true);
 						}
 
 						slot.connect("realize", () => {
 							if (!entry) return;
-							const { w: natW } = measureSlotSize(entry);
 							if (entry.initial) {
+								setSlotNativeSizing(entry);
+								const { w: natW } = measureSlotSize(entry);
 								entry.currentWidth = natW;
-								applySlotState(entry, natW, natW);
 							} else if (entry.phase() === "entering") {
+								const { w: natW } = measureSlotSize(entry);
 								entry.currentWidth = 0;
 								applySlotState(entry, 0, natW);
 								if (entry.enterTimer !== null) {
@@ -580,6 +626,14 @@ export default function Workspaces() {
 												targetW,
 												WS_ANIM_DURATION,
 												easeWs,
+												() => {
+													if (
+														wsEntries.get(wsId) === entry &&
+														entry.phase() === "shown"
+													) {
+														setSlotNativeSizing(entry);
+													}
+												},
 											);
 										}
 										return GLib.SOURCE_REMOVE;
