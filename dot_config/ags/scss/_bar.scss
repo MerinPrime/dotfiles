@@ -191,16 +191,16 @@ centerbox {
 
   .ws-item-inner {
     transform: scale(1);
-    transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
 
     &.entering {
-      transform: scale(0.5);
+      transform: scale(0.7);
       transition: none;
     }
 
     &.exiting {
-      transform: scale(0.5);
-      transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: scale(0.7);
+      transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
     }
   }
 

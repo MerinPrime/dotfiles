@@ -72,7 +72,7 @@ export default function Workspaces() {
 	const buttonMap = new Map<number, Gtk.Button>();
 	let daRef: Gtk.DrawingArea | null = null;
 
-	const WS_ANIM_DURATION = 260; // ms
+	const WS_ANIM_DURATION = 240; // ms
 	const DURATION_LEAD = 240; // ms
 	const DELAY_TRAIL = 20; // ms
 	const DURATION_TRAIL = 250; // ms (total: 270ms)
@@ -82,50 +82,44 @@ export default function Workspaces() {
 	interface WsAnimEntry {
 		phase: () => WsPhase;
 		setPhase: (p: WsPhase) => void;
-		sw: Gtk.ScrolledWindow | null;
+		spacer: Gtk.Box | null;
 		innerBox: Gtk.Box | null;
 		currentWidth: number;
 		naturalWidth: number;
+		naturalHeight: number;
 		widthTickId: number | null;
 		enterTimer: number | null;
 		initial: boolean;
 	}
 
 	function applySlotState(entry: WsAnimEntry, w: number, natW: number) {
-		const sw = entry.sw;
-		if (!sw) return;
+		const spacer = entry.spacer;
+		if (!spacer) return;
 		const rounded = Math.max(0, Math.round(w));
-		sw.set_size_request(rounded, -1);
-		sw.set_min_content_width(rounded);
-		sw.set_max_content_width(rounded);
+		spacer.set_size_request(rounded, entry.naturalHeight);
 
-		// Keep the workspace button horizontally centered inside the expanding/collapsing slot
-		const hadj = sw.get_hadjustment();
-		if (hadj) {
-			hadj.set_value(Math.max(0, (natW - rounded) / 2));
-		}
-
-		// Sync opacity directly with slot progress so it stays clearly visible while shrinking/growing
 		if (entry.innerBox) {
 			const ratio = natW > 0 ? Math.min(1, Math.max(0, w / natW)) : 1;
-			entry.innerBox.set_opacity(Math.pow(ratio, 1.15));
+			entry.innerBox.set_opacity(ratio);
 		}
 	}
 
-	function measureSlotWidth(entry: WsAnimEntry): number {
+	function measureSlotSize(entry: WsAnimEntry): { w: number; h: number } {
 		if (entry.innerBox) {
-			const [, nat] = entry.innerBox.measure(Gtk.Orientation.HORIZONTAL, -1);
-			if (nat > 0) {
-				entry.naturalWidth = nat;
-				return nat;
-			}
+			const [, natW] = entry.innerBox.measure(Gtk.Orientation.HORIZONTAL, -1);
+			const [, natH] = entry.innerBox.measure(Gtk.Orientation.VERTICAL, -1);
+			if (natW > 0) entry.naturalWidth = natW;
+			if (natH > 0) entry.naturalHeight = natH;
 		}
-		return entry.naturalWidth > 0 ? entry.naturalWidth : 28;
+		return {
+			w: entry.naturalWidth > 0 ? entry.naturalWidth : 28,
+			h: entry.naturalHeight > 0 ? entry.naturalHeight : 32,
+		};
 	}
 
 	function stopWidthTick(entry: WsAnimEntry) {
-		if (entry.widthTickId !== null && entry.sw) {
-			entry.sw.remove_tick_callback(entry.widthTickId);
+		if (entry.widthTickId !== null && entry.spacer) {
+			entry.spacer.remove_tick_callback(entry.widthTickId);
 			entry.widthTickId = null;
 		}
 	}
@@ -139,14 +133,14 @@ export default function Workspaces() {
 		onDone?: () => void,
 	) {
 		stopWidthTick(entry);
-		const sw = entry.sw;
-		if (!sw) {
+		const spacer = entry.spacer;
+		if (!spacer) {
 			entry.currentWidth = targetWidth;
 			onDone?.();
 			return;
 		}
 
-		const natW = measureSlotWidth(entry);
+		const { w: natW } = measureSlotSize(entry);
 		const startWidth = entry.currentWidth;
 		if (Math.abs(targetWidth - startWidth) < 0.5) {
 			entry.currentWidth = targetWidth;
@@ -158,7 +152,7 @@ export default function Workspaces() {
 		const t0 = GLib.get_monotonic_time() / 1000;
 		requestLayoutTrack(durationMs + 80);
 
-		entry.widthTickId = sw.add_tick_callback(() => {
+		entry.widthTickId = spacer.add_tick_callback(() => {
 			if (wsEntries.get(id) !== entry) {
 				entry.widthTickId = null;
 				return GLib.SOURCE_REMOVE;
@@ -187,10 +181,11 @@ export default function Workspaces() {
 		wsEntries.set(id, {
 			phase,
 			setPhase,
-			sw: null,
+			spacer: null,
 			innerBox: null,
 			currentWidth: 28,
 			naturalWidth: 28,
+			naturalHeight: 32,
 			widthTickId: null,
 			enterTimer: null,
 			initial: true,
@@ -379,7 +374,7 @@ export default function Workspaces() {
 			if (existing) {
 				if (existing.phase() === "exiting") {
 					existing.setPhase("shown");
-					const natW = measureSlotWidth(existing);
+					const { w: natW } = measureSlotSize(existing);
 					animateSlotWidth(id, existing, natW, WS_ANIM_DURATION, easeWs);
 				}
 			} else {
@@ -387,10 +382,11 @@ export default function Workspaces() {
 				const entry: WsAnimEntry = {
 					phase,
 					setPhase,
-					sw: null,
+					spacer: null,
 					innerBox: null,
 					currentWidth: 0,
 					naturalWidth: 28,
+					naturalHeight: 32,
 					widthTickId: null,
 					enterTimer: null,
 					initial: false,
@@ -499,97 +495,100 @@ export default function Workspaces() {
 						const wsClass = createMemo(() =>
 							activeWorkspace() === wsId ? "active" : "",
 						);
-						return (
-							<scrolledwindow
-								class="ws-slot"
-								hscrollbar_policy={Gtk.PolicyType.EXTERNAL}
-								vscrollbar_policy={Gtk.PolicyType.NEVER}
-								propagate_natural_width={false}
-								propagate_natural_height={true}
-								kinetic_scrolling={false}
-								focusable={false}
+
+						const spacer = new Gtk.Box({
+							css_classes: ["ws-spacer"],
+						});
+						if (entry) entry.spacer = spacer;
+
+						const innerBox = (
+							<box
+								class={innerClass}
+								halign={Gtk.Align.CENTER}
 								valign={Gtk.Align.CENTER}
-								$={(sw: Gtk.ScrolledWindow) => {
-									if (!entry) return;
-									entry.sw = sw;
-									const natW = measureSlotWidth(entry);
-									if (entry.initial) {
-										entry.currentWidth = natW;
-										applySlotState(entry, natW, natW);
-									} else {
-										entry.currentWidth = 0;
-										applySlotState(entry, 0, natW);
-									}
-								}}
-								onRealize={(sw: Gtk.ScrolledWindow) => {
-									if (!entry) return;
-									entry.sw = sw;
-									const natW = measureSlotWidth(entry);
-									if (entry.initial) {
-										entry.currentWidth = natW;
-										applySlotState(entry, natW, natW);
-									} else if (entry.phase() === "entering") {
-										entry.currentWidth = 0;
-										applySlotState(entry, 0, natW);
-										if (entry.enterTimer !== null) {
-											GLib.source_remove(entry.enterTimer);
-										}
-										entry.enterTimer = GLib.timeout_add(
-											GLib.PRIORITY_DEFAULT,
-											16,
-											() => {
-												entry.enterTimer = null;
-												if (
-													wsEntries.get(wsId) === entry &&
-													entry.phase() === "entering"
-												) {
-													const targetW = measureSlotWidth(entry);
-													entry.setPhase("shown");
-													animateSlotWidth(
-														wsId,
-														entry,
-														targetW,
-														WS_ANIM_DURATION,
-														easeWs,
-													);
-												}
-												return GLib.SOURCE_REMOVE;
-											},
-										);
-									}
-								}}
 							>
-								<box
-									class={innerClass}
-									halign={Gtk.Align.CENTER}
-									valign={Gtk.Align.CENTER}
-									$={(box: Gtk.Box) => {
-										if (entry) entry.innerBox = box;
+								<button
+									class={wsClass}
+									cursor={pointerCursor}
+									onClicked={() => focusWorkspace(wsId)}
+									onRealize={(self: Gtk.Button) => {
+										buttonMap.set(wsId, self);
+										if (activeWorkspace() === wsId) {
+											GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+												requestPositionUpdate(wsId);
+												return GLib.SOURCE_REMOVE;
+											});
+										}
 									}}
 								>
-									<button
-										class={wsClass}
-										cursor={pointerCursor}
-										onClicked={() => focusWorkspace(wsId)}
-										onRealize={(self: Gtk.Button) => {
-											buttonMap.set(wsId, self);
-											if (activeWorkspace() === wsId) {
-												GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
-													requestPositionUpdate(wsId);
-													return GLib.SOURCE_REMOVE;
-												});
-											}
-										}}
-									>
-										<label
-											label={String(wsId)}
-											halign={Gtk.Align.CENTER}
-											valign={Gtk.Align.CENTER}
-										/>
-									</button>
-								</box>
-							</scrolledwindow>
-						);
+									<label
+										label={String(wsId)}
+										halign={Gtk.Align.CENTER}
+										valign={Gtk.Align.CENTER}
+									/>
+								</button>
+							</box>
+						) as Gtk.Box;
+						if (entry) entry.innerBox = innerBox;
+
+						const slot = new Gtk.Overlay({
+							css_classes: ["ws-slot"],
+							overflow: Gtk.Overflow.HIDDEN,
+							valign: Gtk.Align.CENTER,
+						});
+						slot.set_child(spacer);
+						slot.add_overlay(innerBox);
+						slot.set_measure_overlay(innerBox, false);
+
+						if (entry) {
+							const { w: natW } = measureSlotSize(entry);
+							if (entry.initial) {
+								entry.currentWidth = natW;
+								applySlotState(entry, natW, natW);
+							} else {
+								entry.currentWidth = 0;
+								applySlotState(entry, 0, natW);
+							}
+						}
+
+						slot.connect("realize", () => {
+							if (!entry) return;
+							const { w: natW } = measureSlotSize(entry);
+							if (entry.initial) {
+								entry.currentWidth = natW;
+								applySlotState(entry, natW, natW);
+							} else if (entry.phase() === "entering") {
+								entry.currentWidth = 0;
+								applySlotState(entry, 0, natW);
+								if (entry.enterTimer !== null) {
+									GLib.source_remove(entry.enterTimer);
+								}
+								entry.enterTimer = GLib.timeout_add(
+									GLib.PRIORITY_DEFAULT,
+									16,
+									() => {
+										entry.enterTimer = null;
+										if (
+											wsEntries.get(wsId) === entry &&
+											entry.phase() === "entering"
+										) {
+											const { w: targetW } = measureSlotSize(entry);
+											entry.setPhase("shown");
+											animateSlotWidth(
+												wsId,
+												entry,
+												targetW,
+												WS_ANIM_DURATION,
+												easeWs,
+											);
+										}
+										return GLib.SOURCE_REMOVE;
+									},
+								);
+							}
+						});
+
+						return slot;
 					}}
 				</For>
 			</box>
