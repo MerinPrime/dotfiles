@@ -39,9 +39,8 @@ function cubicBezier(p1x: number, p1y: number, p2x: number, p2y: number) {
 const easeLeading = cubicBezier(0.18, 0.9, 0.25, 1.0);
 // 2. Trailing edge: slight 20ms lag, then accelerates rapidly and catches up with subtle jelly settle
 const easeTrailing = cubicBezier(0.35, 0.0, 0.15, 1.04);
-// 3. Workspace slot enter/exit curves
-const easeWsEnter = cubicBezier(0.22, 1.0, 0.36, 1.0);
-const easeWsExit = cubicBezier(0.4, 0.0, 0.2, 1.0);
+// 3. Symmetric workspace slot enter/exit curve
+const easeWs = cubicBezier(0.4, 0.0, 0.2, 1.0);
 
 function drawPill(
 	cr: any,
@@ -73,8 +72,7 @@ export default function Workspaces() {
 	const buttonMap = new Map<number, Gtk.Button>();
 	let daRef: Gtk.DrawingArea | null = null;
 
-	const WS_ENTER_DURATION = 280; // ms
-	const WS_EXIT_DURATION = 280; // ms
+	const WS_ANIM_DURATION = 260; // ms
 	const DURATION_LEAD = 240; // ms
 	const DELAY_TRAIL = 20; // ms
 	const DURATION_TRAIL = 250; // ms (total: 270ms)
@@ -382,7 +380,7 @@ export default function Workspaces() {
 				if (existing.phase() === "exiting") {
 					existing.setPhase("shown");
 					const natW = measureSlotWidth(existing);
-					animateSlotWidth(id, existing, natW, WS_ENTER_DURATION, easeWsEnter);
+					animateSlotWidth(id, existing, natW, WS_ANIM_DURATION, easeWs);
 				}
 			} else {
 				const [phase, setPhase] = createState<WsPhase>("entering");
@@ -412,7 +410,7 @@ export default function Workspaces() {
 						entry.enterTimer = null;
 					}
 					entry.setPhase("exiting");
-					animateSlotWidth(id, entry, 0, WS_EXIT_DURATION, easeWsExit, () => {
+					animateSlotWidth(id, entry, 0, WS_ANIM_DURATION, easeWs, () => {
 						if (wsEntries.get(id) !== entry) return;
 						wsEntries.delete(id);
 						buttonMap.delete(id);
@@ -427,7 +425,7 @@ export default function Workspaces() {
 		if (listChanged) {
 			currentRenderedList.sort((a, b) => a - b);
 			setRenderedWorkspaces([...currentRenderedList]);
-			requestLayoutTrack(WS_ENTER_DURATION + 100);
+			requestLayoutTrack(WS_ANIM_DURATION + 100);
 		}
 	});
 
@@ -551,8 +549,8 @@ export default function Workspaces() {
 														wsId,
 														entry,
 														targetW,
-														WS_ENTER_DURATION,
-														easeWsEnter,
+														WS_ANIM_DURATION,
+														easeWs,
 													);
 												}
 												return GLib.SOURCE_REMOVE;
