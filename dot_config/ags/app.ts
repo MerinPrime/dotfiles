@@ -10,7 +10,6 @@ import ControlCenter, {
 import Launcher from "./widget/launcher/Launcher";
 import NotificationPopups from "./widget/notifications/NotificationPopups";
 import ObsidianHub, { ObsidianBackdrop } from "./widget/obsidian/ObsidianHub";
-import PowerMenu from "./widget/powermenu/PowerMenu";
 import SpotifyPopup, { SpotifyBackdrop } from "./widget/spotify/SpotifyPopup";
 import WallpaperBackground, {
 	applyWallpaper,
@@ -30,7 +29,6 @@ app.start({
 		SpotifyBackdrop();
 		SpotifyPopup();
 		NotificationPopups();
-		PowerMenu();
 		ControlCenterBackdrop();
 		ControlCenter();
 		ObsidianBackdrop();
@@ -76,17 +74,6 @@ app.start({
 		} else if (cmd === "spotify" || cmd === "toggle-spotify") {
 			try {
 				toggleModal("spotify");
-				res("ok");
-			} catch (err: any) {
-				res(err?.message ?? "error");
-			}
-		} else if (
-			cmd === "powermenu" ||
-			cmd === "toggle-powermenu" ||
-			cmd === "wlogout"
-		) {
-			try {
-				toggleModal("powermenu");
 				res("ok");
 			} catch (err: any) {
 				res(err?.message ?? "error");

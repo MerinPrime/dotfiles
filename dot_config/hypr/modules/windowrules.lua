@@ -212,15 +212,6 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    name = "logout-dialog-rule",
-    dim_around = true,
-    blur = true,
-    ignore_alpha = 0.2,
-    animation = "fade",
-    match = { namespace = "logout_dialog" }
-})
-
-hl.layer_rule({
     name = "ags-bar-rule",
     no_anim = true,
     blur = true,

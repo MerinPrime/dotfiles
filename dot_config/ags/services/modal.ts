@@ -7,7 +7,6 @@ export const MODAL_WINDOWS = [
 	"launcher",
 	"clipboard",
 	"spotify",
-	"powermenu",
 	"controlcenter",
 	"obsidian",
 ] as const;

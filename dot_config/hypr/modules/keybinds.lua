@@ -9,7 +9,6 @@ local terminal         = "kitty"
 local filemanager      = "env -u GTK_THEME nautilus --new-window"
 local applauncher      = home .. "/.config/hypr/scripts/ags-launch.sh"
 local clipbuffer       = home .. "/.config/hypr/scripts/ags-cliphist.sh"
-local powermenu        = home .. "/.config/hypr/scripts/ags-powermenu.sh"
 local volume           = home .. "/.config/hypr/scripts/volume.sh"
 
 -- Screenshots
@@ -27,7 +26,6 @@ hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(applauncher))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(clipbuffer))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("ags request obsidian"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
-hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd(powermenu))
 
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(shot_region))
 hl.bind("Print", hl.dsp.exec_cmd(shot_screen))
