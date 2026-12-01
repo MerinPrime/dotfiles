@@ -1,5 +1,5 @@
 import { Gtk, Gdk } from "ags/gtk4";
-import { createMemo, For, createEffect } from "gnim";
+import { createMemo, createState, For, createEffect } from "gnim";
 import cairo from "cairo";
 import GLib from "gi://GLib?version=2.0";
 import {
@@ -70,9 +70,32 @@ export default function Workspaces() {
 	const buttonMap = new Map<number, Gtk.Button>();
 	let daRef: Gtk.DrawingArea | null = null;
 
+	const REVEAL_DURATION = 220; // ms
 	const DURATION_LEAD = 240; // ms
 	const DELAY_TRAIL = 20; // ms
 	const DURATION_TRAIL = 250; // ms (total: 270ms)
+
+	interface WsAnimEntry {
+		revealed: () => boolean;
+		setRevealed: (v: boolean) => void;
+		enterTimer: number | null;
+		removeTimer: number | null;
+	}
+
+	const initialWorkspaces = [...workspaces()];
+	const wsEntries = new Map<number, WsAnimEntry>();
+	for (const id of initialWorkspaces) {
+		const [revealed, setRevealed] = createState(true);
+		wsEntries.set(id, {
+			revealed,
+			setRevealed,
+			enterTimer: null,
+			removeTimer: null,
+		});
+	}
+	let currentRenderedList = [...initialWorkspaces];
+	const [renderedWorkspaces, setRenderedWorkspaces] =
+		createState<number[]>(initialWorkspaces);
 
 	let currentLeft = 0;
 	let currentRight = 0;
@@ -89,8 +112,84 @@ export default function Workspaces() {
 	let isMovingRight = true;
 	let isAnimating = false;
 	let startTime = 0;
+	let layoutTrackUntil = 0;
 	let initialized = false;
 	let tickId: number | null = null;
+
+	function ensureTickRunning(da: Gtk.DrawingArea) {
+		if (tickId !== null) return;
+		tickId = da.add_tick_callback(() => {
+			const now = GLib.get_monotonic_time() / 1000;
+
+			// Keep target bounds synced with the active button while layout/revealers move
+			const activeBtn = buttonMap.get(activeWorkspace());
+			if (activeBtn) {
+				const [ok, bounds] = activeBtn.compute_bounds(da);
+				if (
+					ok &&
+					bounds &&
+					bounds.get_width() > 0 &&
+					bounds.get_height() > 0
+				) {
+					targetLeft = bounds.get_x();
+					targetRight = bounds.get_x() + bounds.get_width();
+					targetY = bounds.get_y();
+					targetH = bounds.get_height();
+				}
+			}
+
+			if (isAnimating) {
+				const elapsed = now - startTime;
+				const tLead = Math.min(1, Math.max(0, elapsed / DURATION_LEAD));
+				const pLead = easeLeading(tLead);
+
+				const tTrail = Math.min(
+					1,
+					Math.max(0, (elapsed - DELAY_TRAIL) / DURATION_TRAIL),
+				);
+				const pTrail = easeTrailing(tTrail);
+
+				if (isMovingRight) {
+					currentRight = startRight + (targetRight - startRight) * pLead;
+					currentLeft = startLeft + (targetLeft - startLeft) * pTrail;
+				} else {
+					currentLeft = startLeft + (targetLeft - startLeft) * pLead;
+					currentRight = startRight + (targetRight - startRight) * pTrail;
+				}
+
+				currentY = targetY;
+				currentH = targetH;
+
+				if (elapsed >= DELAY_TRAIL + DURATION_TRAIL) {
+					currentLeft = targetLeft;
+					currentRight = targetRight;
+					isAnimating = false;
+				}
+			} else {
+				currentLeft = targetLeft;
+				currentRight = targetRight;
+				currentY = targetY;
+				currentH = targetH;
+			}
+
+			da.queue_draw();
+
+			if (!isAnimating && now >= layoutTrackUntil) {
+				tickId = null;
+				return GLib.SOURCE_REMOVE;
+			}
+
+			return GLib.SOURCE_CONTINUE;
+		});
+	}
+
+	function requestLayoutTrack(durationMs: number) {
+		const until = GLib.get_monotonic_time() / 1000 + durationMs;
+		if (until > layoutTrackUntil) layoutTrackUntil = until;
+		if (daRef && initialized) {
+			ensureTickRunning(daRef);
+		}
+	}
 
 	function startAnimation(
 		tLeft: number,
@@ -134,49 +233,7 @@ export default function Workspaces() {
 		startTime = GLib.get_monotonic_time() / 1000;
 		isAnimating = true;
 
-		if (tickId === null) {
-			tickId = da.add_tick_callback(() => {
-				const now = GLib.get_monotonic_time() / 1000;
-				const elapsed = now - startTime;
-
-				const tLead = Math.min(1, Math.max(0, elapsed / DURATION_LEAD));
-				const pLead = easeLeading(tLead);
-
-				const tTrail = Math.min(
-					1,
-					Math.max(0, (elapsed - DELAY_TRAIL) / DURATION_TRAIL),
-				);
-				const pTrail = easeTrailing(tTrail);
-
-				if (isMovingRight) {
-					currentRight = startRight + (targetRight - startRight) * pLead;
-					currentLeft = startLeft + (targetLeft - startLeft) * pTrail;
-				} else {
-					currentLeft = startLeft + (targetLeft - startLeft) * pLead;
-					currentRight = startRight + (targetRight - startRight) * pTrail;
-				}
-
-				currentY = targetY;
-				currentH = targetH;
-
-				da.queue_draw();
-
-				const totalTime = DELAY_TRAIL + DURATION_TRAIL;
-				if (elapsed >= totalTime) {
-					currentLeft = targetLeft;
-					currentRight = targetRight;
-					isAnimating = false;
-					if (tickId !== null) {
-						da.remove_tick_callback(tickId);
-						tickId = null;
-					}
-					da.queue_draw();
-					return GLib.SOURCE_REMOVE;
-				}
-
-				return GLib.SOURCE_CONTINUE;
-			});
-		}
+		ensureTickRunning(da);
 	}
 
 	function updateTargetPosition(wsId: number, da: Gtk.DrawingArea) {
@@ -197,7 +254,7 @@ export default function Workspaces() {
 			const h = bounds.get_height();
 			startAnimation(x, x + w, y, h, da);
 		} else {
-			GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
+			GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
 				if (daRef) updateTargetPosition(wsId, daRef);
 				return GLib.SOURCE_REMOVE;
 			});
@@ -208,6 +265,81 @@ export default function Workspaces() {
 		if (!daRef) return;
 		updateTargetPosition(wsId, daRef);
 	}
+
+	createEffect(() => {
+		const target = workspaces();
+		const targetSet = new Set(target);
+		let listChanged = false;
+		let animTriggered = false;
+
+		for (const id of target) {
+			const existing = wsEntries.get(id);
+			if (existing) {
+				if (existing.removeTimer !== null) {
+					GLib.source_remove(existing.removeTimer);
+					existing.removeTimer = null;
+					existing.setRevealed(true);
+					animTriggered = true;
+				}
+			} else {
+				const [revealed, setRevealed] = createState(false);
+				const entry: WsAnimEntry = {
+					revealed,
+					setRevealed,
+					enterTimer: null,
+					removeTimer: null,
+				};
+				wsEntries.set(id, entry);
+				currentRenderedList.push(id);
+				listChanged = true;
+				animTriggered = true;
+
+				entry.enterTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+					entry.enterTimer = null;
+					if (wsEntries.get(id) === entry) {
+						entry.setRevealed(true);
+					}
+					return GLib.SOURCE_REMOVE;
+				});
+			}
+		}
+
+		for (const id of [...currentRenderedList]) {
+			if (!targetSet.has(id)) {
+				const entry = wsEntries.get(id);
+				if (entry && entry.removeTimer === null) {
+					if (entry.enterTimer !== null) {
+						GLib.source_remove(entry.enterTimer);
+						entry.enterTimer = null;
+					}
+					entry.setRevealed(false);
+					animTriggered = true;
+					entry.removeTimer = GLib.timeout_add(
+						GLib.PRIORITY_DEFAULT,
+						REVEAL_DURATION + 30,
+						() => {
+							entry.removeTimer = null;
+							wsEntries.delete(id);
+							buttonMap.delete(id);
+							currentRenderedList = currentRenderedList.filter((x) => x !== id);
+							setRenderedWorkspaces([...currentRenderedList]);
+							requestLayoutTrack(80);
+							return GLib.SOURCE_REMOVE;
+						},
+					);
+				}
+			}
+		}
+
+		if (listChanged) {
+			currentRenderedList.sort((a, b) => a - b);
+			setRenderedWorkspaces([...currentRenderedList]);
+		}
+
+		if (animTriggered) {
+			requestLayoutTrack(REVEAL_DURATION + 80);
+		}
+	});
 
 	createEffect(() => {
 		const curWs = activeWorkspace();
@@ -271,32 +403,44 @@ export default function Workspaces() {
 			}}
 		>
 			<box class="regular-workspaces">
-				<For each={workspaces} id={(id: number) => id}>
+				<For each={renderedWorkspaces} id={(id: number) => id}>
 					{(wsId: number) => {
+						const entry = wsEntries.get(wsId);
+						const isRevealed = entry ? entry.revealed : () => true;
+						const revealerClass = createMemo(() =>
+							isRevealed() ? "ws-revealer revealed" : "ws-revealer",
+						);
 						const wsClass = createMemo(() =>
 							activeWorkspace() === wsId ? "active" : "",
 						);
 						return (
-							<button
-								class={wsClass}
-								cursor={pointerCursor}
-								onClicked={() => focusWorkspace(wsId)}
-								onRealize={(self: Gtk.Button) => {
-									buttonMap.set(wsId, self);
-									if (activeWorkspace() === wsId) {
-										GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
-											requestPositionUpdate(wsId);
-											return GLib.SOURCE_REMOVE;
-										});
-									}
-								}}
+							<revealer
+								class={revealerClass}
+								transition_type={Gtk.RevealerTransitionType.SLIDE_RIGHT}
+								transition_duration={REVEAL_DURATION}
+								reveal_child={isRevealed}
 							>
-								<label
-									label={String(wsId)}
-									halign={Gtk.Align.CENTER}
-									valign={Gtk.Align.CENTER}
-								/>
-							</button>
+								<button
+									class={wsClass}
+									cursor={pointerCursor}
+									onClicked={() => focusWorkspace(wsId)}
+									onRealize={(self: Gtk.Button) => {
+										buttonMap.set(wsId, self);
+										if (activeWorkspace() === wsId) {
+											GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+												requestPositionUpdate(wsId);
+												return GLib.SOURCE_REMOVE;
+											});
+										}
+									}}
+								>
+									<label
+										label={String(wsId)}
+										halign={Gtk.Align.CENTER}
+										valign={Gtk.Align.CENTER}
+									/>
+								</button>
+							</revealer>
 						);
 					}}
 				</For>

@@ -87,9 +87,11 @@ centerbox {
     margin: 0;
     padding: 0;
     border-radius: 99px;
-    background-color: #C44356;
+    background-color: #c44356;
     opacity: 0.25;
-    transition: min-height 70ms linear, opacity 180ms ease;
+    transition:
+      min-height 70ms linear,
+      opacity 180ms ease;
 
     &.playing {
       opacity: 0.65;
@@ -177,6 +179,15 @@ centerbox {
   .regular-workspaces {
     margin: 0;
     padding: 0;
+  }
+
+  .ws-revealer {
+    opacity: 0;
+    transition: opacity 0.2s $ease-smooth;
+
+    &.revealed {
+      opacity: 1;
+    }
   }
 
   button {
@@ -276,6 +287,91 @@ centerbox {
 .end-container {
   margin: 0;
   padding: 0;
+}
+
+.notif-pill-box {
+  margin-right: 8px;
+  padding: 0 12px;
+  min-height: 34px;
+  border-radius: $radius-bar;
+  background-color: $surface-bar;
+  border: 2px solid $border-subtle;
+  box-shadow: none;
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &.shown {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  &:hover,
+  &.open {
+    border-color: $border-active;
+    background-color: rgba(36, 13, 18, 0.28);
+  }
+
+  .notif-pill-inner {
+    min-height: 26px;
+    margin: 4px 0;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &.swapping {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+      transition:
+        opacity 0.13s cubic-bezier(0.4, 0, 1, 1),
+        transform 0.13s cubic-bezier(0.4, 0, 1, 1);
+    }
+  }
+
+  .notif-text-viewport {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .notif-pill-icon {
+    color: $accent-active;
+  }
+
+  .notif-pill-img {
+    border-radius: 4px;
+  }
+
+  .notif-pill-summary {
+    font-family: $font-ui;
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-main;
+  }
+
+  .notif-pill-body {
+    font-family: $font-ui;
+    font-size: 12px;
+    font-weight: 450;
+    color: rgba($text-muted, 0.72);
+  }
+
+  .notif-pill-count {
+    font-family: $font-mono;
+    font-size: 11px;
+    font-weight: 600;
+    color: $accent-active;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background-color: rgba($accent-active, 0.16);
+  }
 }
 
 .right-pills-standalone {
