@@ -43,13 +43,14 @@ function computePreviewSize(
 	resolution: string | undefined,
 	maxW: number,
 	maxH: number,
+	maxScale = 1.5,
 ): { width: number; height: number } {
 	if (!resolution) return { width: Math.min(360, maxW), height: Math.min(200, maxH) };
 	const [wStr, hStr] = resolution.split("x");
 	const w = Number(wStr);
 	const h = Number(hStr);
 	if (!w || !h) return { width: Math.min(360, maxW), height: Math.min(200, maxH) };
-	const scale = Math.min(maxW / w, maxH / h, 1.5);
+	const scale = Math.min(maxW / w, maxH / h, maxScale);
 	return {
 		width: Math.max(80, Math.round(w * scale)),
 		height: Math.max(60, Math.round(h * scale)),
@@ -91,8 +92,10 @@ async function ensureCachedImage(item: ClipItem): Promise<string | null> {
 }
 
 const [previewOpen, setPreviewOpen] = createState(false);
+const [previewZoomedState, setPreviewZoomedState] = createState(false);
 const [activeSlot, setActiveSlot] = createState<"a" | "b">("a");
 let currentPreviewOpen = false;
+let currentPreviewZoomed = false;
 let currentSlot: "a" | "b" = "a";
 let previewWinRef: Gtk.Window | null = null;
 let previewImgWrapRef: Gtk.Overlay | null = null;
@@ -103,30 +106,79 @@ let openAnimTimer: number | null = null;
 let sizeTickId: number | null = null;
 let currentPreviewW = 320;
 let currentPreviewH = 180;
+let currentMarginBottom = 500;
 let targetPreviewW = 320;
 let targetPreviewH = 180;
+let targetMarginBottom = 500;
 let activePreviewId: string | null = null;
+let activePreviewItem: ClipItem | null = null;
+let lastClipboardVisible = false;
 
-function applyPreviewSize(w: number, h: number): void {
-	if (!previewImgWrapRef) return;
-	previewImgWrapRef.set_size_request(Math.round(w), Math.round(h));
+function getPreviewTargetGeometry(item: ClipItem, zoomed: boolean) {
+	let monW = 2560;
+	let monH = 1440;
+	let focusedConnector: string | null = null;
+	try {
+		const hypr = AstalHyprland.get_default();
+		const fm = hypr?.get_focused_monitor?.();
+		const scale = fm?.scale && fm.scale > 0 ? fm.scale : 1;
+		monW = fm?.width ? Math.round(fm.width / scale) : 2560;
+		monH = fm?.height ? Math.round(fm.height / scale) : 1440;
+		focusedConnector = fm?.name ?? null;
+	} catch {}
+
+	const topMargin = Math.max(100, Math.round((monH - 428) / 2));
+
+	if (zoomed) {
+		const maxW = Math.max(400, Math.round(monW * 0.8) - 24);
+		const maxH = Math.max(300, Math.round(monH * 0.8) - 24);
+		const { width, height } = computePreviewSize(item.resolution, maxW, maxH, 2.5);
+		const marginBottom = Math.max(24, Math.round((monH - (height + 24)) / 2));
+		return { width, height, marginBottom, focusedConnector };
+	}
+
+	const maxImgH = Math.max(120, Math.min(230, topMargin - 94));
+	const { width, height } = computePreviewSize(item.resolution, 500, maxImgH, 1.5);
+	const marginBottom = monH - topMargin + 10;
+	return { width, height, marginBottom, focusedConnector };
 }
 
-function animatePreviewSize(nextW: number, nextH: number): void {
+function applyPreviewGeometry(w: number, h: number, marginBottom: number): void {
+	if (previewImgWrapRef) {
+		previewImgWrapRef.set_size_request(Math.round(w), Math.round(h));
+	}
+	if (previewWinRef) {
+		Gtk4LayerShell.set_margin(
+			previewWinRef,
+			Gtk4LayerShell.Edge.BOTTOM,
+			Math.round(marginBottom),
+		);
+	}
+}
+
+function animatePreviewGeometry(
+	nextW: number,
+	nextH: number,
+	nextMarginBottom: number,
+): void {
 	targetPreviewW = nextW;
 	targetPreviewH = nextH;
+	targetMarginBottom = nextMarginBottom;
 	if (!previewImgWrapRef) {
 		currentPreviewW = nextW;
 		currentPreviewH = nextH;
+		currentMarginBottom = nextMarginBottom;
 		return;
 	}
 	if (
 		Math.abs(targetPreviewW - currentPreviewW) < 0.75 &&
-		Math.abs(targetPreviewH - currentPreviewH) < 0.75
+		Math.abs(targetPreviewH - currentPreviewH) < 0.75 &&
+		Math.abs(targetMarginBottom - currentMarginBottom) < 0.75
 	) {
 		currentPreviewW = targetPreviewW;
 		currentPreviewH = targetPreviewH;
-		applyPreviewSize(targetPreviewW, targetPreviewH);
+		currentMarginBottom = targetMarginBottom;
+		applyPreviewGeometry(targetPreviewW, targetPreviewH, targetMarginBottom);
 		return;
 	}
 	if (sizeTickId !== null) return;
@@ -139,10 +191,12 @@ function animatePreviewSize(nextW: number, nextH: number): void {
 
 		const dw = targetPreviewW - currentPreviewW;
 		const dh = targetPreviewH - currentPreviewH;
-		if (Math.abs(dw) < 0.75 && Math.abs(dh) < 0.75) {
+		const dm = targetMarginBottom - currentMarginBottom;
+		if (Math.abs(dw) < 0.75 && Math.abs(dh) < 0.75 && Math.abs(dm) < 0.75) {
 			currentPreviewW = targetPreviewW;
 			currentPreviewH = targetPreviewH;
-			applyPreviewSize(targetPreviewW, targetPreviewH);
+			currentMarginBottom = targetMarginBottom;
+			applyPreviewGeometry(targetPreviewW, targetPreviewH, targetMarginBottom);
 			sizeTickId = null;
 			return GLib.SOURCE_REMOVE;
 		}
@@ -150,14 +204,44 @@ function animatePreviewSize(nextW: number, nextH: number): void {
 		const k = 1 - Math.exp(-dt * 18.0);
 		currentPreviewW += dw * k;
 		currentPreviewH += dh * k;
-		applyPreviewSize(currentPreviewW, currentPreviewH);
+		currentMarginBottom += dm * k;
+		applyPreviewGeometry(currentPreviewW, currentPreviewH, currentMarginBottom);
 		return GLib.SOURCE_CONTINUE;
 	});
 }
 
+function setPreviewZoom(zoomed: boolean): void {
+	if (currentPreviewZoomed === zoomed) return;
+	currentPreviewZoomed = zoomed;
+	setPreviewZoomedState(zoomed);
+	if (activePreviewItem && activePreviewItem.isImage && lastClipboardVisible) {
+		const { width, height, marginBottom } = getPreviewTargetGeometry(
+			activePreviewItem,
+			zoomed,
+		);
+		if (previewWinRef?.visible && currentPreviewOpen) {
+			animatePreviewGeometry(width, height, marginBottom);
+		} else {
+			currentPreviewW = width;
+			currentPreviewH = height;
+			currentMarginBottom = marginBottom;
+			targetPreviewW = width;
+			targetPreviewH = height;
+			targetMarginBottom = marginBottom;
+			applyPreviewGeometry(width, height, marginBottom);
+		}
+	}
+}
+
 function updatePreview(item: ClipItem | null, clipboardVisible: boolean): void {
+	lastClipboardVisible = clipboardVisible;
 	if (!clipboardVisible || !item || !item.isImage) {
 		activePreviewId = null;
+		activePreviewItem = null;
+		if (currentPreviewZoomed) {
+			currentPreviewZoomed = false;
+			setPreviewZoomedState(false);
+		}
 		if (openAnimTimer !== null) {
 			GLib.source_remove(openAnimTimer);
 			openAnimTimer = null;
@@ -176,23 +260,16 @@ function updatePreview(item: ClipItem | null, clipboardVisible: boolean): void {
 		return;
 	}
 
+	const isItemChanged = activePreviewId !== item.id;
 	activePreviewId = item.id;
+	activePreviewItem = item;
 	if (hideTimer !== null) {
 		GLib.source_remove(hideTimer);
 		hideTimer = null;
 	}
 
-	let monH = 1440;
-	let topMargin = Math.max(100, Math.round((monH - 428) / 2));
-	let focusedConnector: string | null = null;
-	try {
-		const hypr = AstalHyprland.get_default();
-		const fm = hypr?.get_focused_monitor?.();
-		const scale = fm?.scale && fm.scale > 0 ? fm.scale : 1;
-		monH = fm?.height ? Math.round(fm.height / scale) : 1440;
-		topMargin = Math.max(100, Math.round((monH - 428) / 2));
-		focusedConnector = fm?.name ?? null;
-	} catch {}
+	const { width, height, marginBottom, focusedConnector } =
+		getPreviewTargetGeometry(item, currentPreviewZoomed);
 
 	const win = previewWinRef ?? (app.get_window("clipboard-preview") as Gtk.Window | null);
 	if (win) {
@@ -203,15 +280,7 @@ function updatePreview(item: ClipItem | null, clipboardVisible: boolean): void {
 				.find((m) => m.get_connector() === focusedConnector);
 			if (gdkMon) Gtk4LayerShell.set_monitor(win, gdkMon);
 		}
-		Gtk4LayerShell.set_margin(
-			win,
-			Gtk4LayerShell.Edge.BOTTOM,
-			monH - topMargin + 10,
-		);
 	}
-
-	const maxImgH = Math.max(120, Math.min(230, topMargin - 94));
-	const { width, height } = computePreviewSize(item.resolution, 500, maxImgH);
 
 	const showWithPath = (path: string) => {
 		if (activePreviewId !== item.id) return;
@@ -225,9 +294,11 @@ function updatePreview(item: ClipItem | null, clipboardVisible: boolean): void {
 			}
 			currentPreviewW = width;
 			currentPreviewH = height;
+			currentMarginBottom = marginBottom;
 			targetPreviewW = width;
 			targetPreviewH = height;
-			applyPreviewSize(width, height);
+			targetMarginBottom = marginBottom;
+			applyPreviewGeometry(width, height, marginBottom);
 
 			const css = currentSlot === "a" ? previewCssA : previewCssB;
 			css.load_from_string(
@@ -249,14 +320,16 @@ function updatePreview(item: ClipItem | null, clipboardVisible: boolean): void {
 				});
 			}
 		} else {
-			animatePreviewSize(width, height);
-			const nextSlot = currentSlot === "a" ? "b" : "a";
-			currentSlot = nextSlot;
-			const css = nextSlot === "a" ? previewCssA : previewCssB;
-			css.load_from_string(
-				`.clip-preview-img { background-image: url("file://${escaped}"); }`,
-			);
-			setActiveSlot(nextSlot);
+			animatePreviewGeometry(width, height, marginBottom);
+			if (isItemChanged) {
+				const nextSlot = currentSlot === "a" ? "b" : "a";
+				currentSlot = nextSlot;
+				const css = nextSlot === "a" ? previewCssA : previewCssB;
+				css.load_from_string(
+					`.clip-preview-img { background-image: url("file://${escaped}"); }`,
+				);
+				setActiveSlot(nextSlot);
+			}
 		}
 	};
 
@@ -291,7 +364,7 @@ export function ClipboardPreview() {
 		>
 			<box
 				class={createMemo(() =>
-					`clip-preview-card ${previewOpen() ? "open" : ""}`,
+					`clip-preview-card ${previewOpen() ? "open" : ""} ${previewZoomedState() ? "zoomed" : ""}`,
 				)}
 				can_target={false}
 			>
@@ -410,6 +483,19 @@ export default function Clipboard() {
 			onOpen={loadClipboard}
 			onLaunch={handleCopy}
 			onSelectionChange={updatePreview}
+			onKeyPress={(keyval, selectedItem) => {
+				if (keyval === Gdk.KEY_Tab || keyval === Gdk.KEY_ISO_Left_Tab) {
+					if (selectedItem?.isImage) {
+						setPreviewZoom(!currentPreviewZoomed);
+					}
+					return true;
+				}
+				if (keyval === Gdk.KEY_Escape && currentPreviewZoomed) {
+					setPreviewZoom(false);
+					return true;
+				}
+				return false;
+			}}
 			renderItem={(item, index, selectedIndex, selectIndex, launch) => {
 				const entryClass = createMemo(() =>
 					selectedIndex() === index() ? "selected" : "",

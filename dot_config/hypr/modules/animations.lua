@@ -84,3 +84,40 @@ hl.animation({
 })
 
 hl.animation({ leaf = "windows", enabled = true, speed = 3, spring = "easy", style = "slide" })
+
+hl.animation({
+    leaf = "layersIn",
+    enabled = true,
+    speed = 2.5,
+    bezier = "macos",
+    style = "popin 96%"
+})
+
+hl.animation({
+    leaf = "layersOut",
+    enabled = true,
+    speed = 1.8,
+    bezier = "md3_decel",
+    style = "popin 96%"
+})
+
+hl.animation({
+    leaf = "fadeLayersIn",
+    enabled = true,
+    speed = 2.5,
+    bezier = "macos"
+})
+
+hl.animation({
+    leaf = "fadeLayersOut",
+    enabled = true,
+    speed = 1.8,
+    bezier = "md3_decel"
+})
+
+hl.animation({
+    leaf = "fadeDim",
+    enabled = true,
+    speed = 2.2,
+    bezier = "md3_decel"
+})

@@ -114,7 +114,7 @@ centerbox {
 
 .hardware-standalone {
   margin-left: 8px;
-  padding: 0 4px;
+  padding: 0 2px;
   min-height: 34px;
   border-radius: $radius-bar;
   background-color: $surface-bar;
@@ -131,7 +131,7 @@ centerbox {
 
   .hw-pill-box {
     margin: 4px 2px;
-    padding: 0 6px;
+    padding: 0 4px;
     min-height: 26px;
     border-radius: 10px;
     background-color: transparent;
@@ -290,7 +290,7 @@ centerbox {
 
 .notif-pill-box {
   margin-right: 8px;
-  padding: 0 12px;
+  padding: 0 8px;
   min-height: 34px;
   border-radius: $radius-bar;
   background-color: $surface-bar;
@@ -309,8 +309,7 @@ centerbox {
     transform: scale(1);
   }
 
-  &:hover,
-  &.open {
+  &:hover {
     border-color: $border-active;
     background-color: rgba(36, 13, 18, 0.28);
   }
@@ -371,11 +370,40 @@ centerbox {
     border-radius: 999px;
     background-color: rgba($accent-active, 0.16);
   }
+
+  .notif-inline-actions {
+    margin-right: 2px;
+  }
+
+  .notif-mini-btn {
+    all: unset;
+    min-height: 26px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background-color: rgba($accent-active, 0.08);
+    border: none;
+    box-shadow: none;
+    color: rgba($text-main, 0.9);
+    font-family: $font-ui;
+    font-size: 11.5px;
+    font-weight: 600;
+    transition: all 0.2s $ease-smooth;
+
+    &:hover {
+      background-color: rgba($accent-active, 0.16);
+      color: #ffffff;
+    }
+
+    &:active {
+      background-color: rgba($accent-active, 0.26);
+      transform: scale(0.95);
+    }
+  }
 }
 
 .right-pills-standalone {
   margin-right: 8px;
-  padding: 0 4px;
+  padding: 0 2px;
   min-height: 34px;
   border-radius: $radius-bar;
   background-color: $surface-bar;
@@ -393,7 +421,7 @@ centerbox {
   .right-pill-box {
     all: unset;
     margin: 4px 2px;
-    padding: 0 7px;
+    padding: 0 5px;
     min-height: 26px;
     min-width: 0;
     border-radius: 10px;

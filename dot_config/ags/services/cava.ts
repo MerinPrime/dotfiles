@@ -1,11 +1,14 @@
-import { Gdk, Gtk } from "ags/gtk4";
 import { execAsync } from "ags/process";
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
-import { createEffect } from "gnim";
+import { createEffect, createState } from "gnim";
 import { spotifyIsPlaying } from "./spotify";
 
 export const NUM_BARS = 25;
+const [cavaHeights, setCavaHeights] = createState<number[]>(
+	new Array(NUM_BARS).fill(0),
+);
+export { cavaHeights };
 
 const CAVA_CONFIG_PATH = "/tmp/ags_cava.conf";
 const CAVA_CONFIG_CONTENT = `[general]
@@ -59,35 +62,12 @@ function startSinkWatch(): void {
 	});
 }
 
-const cavaCssProvider = new Gtk.CssProvider();
-const display = Gdk.Display.get_default();
-if (display) {
-	Gtk.StyleContext.add_provider_for_display(
-		display,
-		cavaCssProvider,
-		Gtk.STYLE_PROVIDER_PRIORITY_USER + 20,
-	);
-}
-
 export function setCavaBars(heights: number[]) {
-	let css = "";
-	for (let i = 0; i < heights.length; i++) {
-		const h = heights[i];
-		if (h > 0) {
-			css += `#cava-bar-${i} { min-height: ${h}px; opacity: 0.32; }\n`;
-		} else {
-			css += `#cava-bar-${i} { min-height: 0px; opacity: 0; }\n`;
-		}
-	}
-	cavaCssProvider.load_from_string(css);
+	setCavaHeights(heights);
 }
 
 export function resetCavaBars() {
-	let css = "";
-	for (let i = 0; i < NUM_BARS; i++) {
-		css += `#cava-bar-${i} { min-height: 0px; opacity: 0; }\n`;
-	}
-	cavaCssProvider.load_from_string(css);
+	setCavaHeights(new Array(NUM_BARS).fill(0));
 }
 
 function ensureConfigFile(): void {

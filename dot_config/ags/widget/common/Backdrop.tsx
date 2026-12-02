@@ -1,4 +1,4 @@
-import { Astal, Gtk } from "ags/gtk4";
+import { Astal, Gdk, Gtk } from "ags/gtk4";
 import app from "ags/gtk4/app";
 import { closeModal, type ModalWindow } from "../../services/modal";
 
@@ -6,6 +6,8 @@ export interface BackdropProps {
 	name: string;
 	targetModal?: ModalWindow;
 	className?: string;
+	layer?: Astal.Layer;
+	gdkmonitor?: Gdk.Monitor;
 	onClick?: () => void;
 }
 
@@ -13,6 +15,8 @@ export default function Backdrop({
 	name,
 	targetModal,
 	className = "Backdrop",
+	layer = Astal.Layer.OVERLAY,
+	gdkmonitor,
 	onClick,
 }: BackdropProps) {
 	const click = new Gtk.GestureClick({ button: 0 });
@@ -29,7 +33,8 @@ export default function Backdrop({
 			name={name}
 			namespace="ags-backdrop"
 			class={className}
-			layer={Astal.Layer.OVERLAY}
+			gdkmonitor={gdkmonitor}
+			layer={layer}
 			visible={false}
 			exclusivity={Astal.Exclusivity.IGNORE}
 			keymode={Astal.Keymode.NONE}

@@ -2,8 +2,8 @@ import app from "ags/gtk4/app"
 import { Astal, Gtk, Gdk } from "ags/gtk4"
 import Workspaces from "./Workspaces"
 import Hardware from "./Hardware"
-import Spotify from "./Spotify"
 import RightPills from "./RightPills"
+import NotificationPill from "./NotificationPill"
 import Clock from "./Clock"
 import PowerPill from "./PowerPill"
 
@@ -38,7 +38,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
           <Hardware />
         </box>
 
-        <Spotify />
+        <box $type="center" />
 
         <box
           $type="end"
@@ -46,6 +46,7 @@ export default function Bar(gdkmonitor: Gdk.Monitor) {
           halign={Gtk.Align.END}
           valign={Gtk.Align.CENTER}
         >
+          <NotificationPill />
           <RightPills gdkmonitor={gdkmonitor} />
           <box
             name="right"

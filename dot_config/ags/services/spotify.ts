@@ -139,7 +139,7 @@ async function updateTrackDetails(player: any): Promise<void> {
       if (currentArtUrl) {
         currentArtUrl = ""
         setTrackCover("")
-      setTrackBgCover("")
+        setTrackBgCover("")
         setTrackColor(DEFAULT_COLOR)
         setTrackBgColor(DEFAULT_BG_COLOR)
       }
@@ -150,119 +150,57 @@ async function updateTrackDetails(player: any): Promise<void> {
     currentArtUrl = artUrl
     const reqId = ++colorReqId
 
-    const rawFile = `/tmp/ags_spotify_cover_raw.jpg`
-    await execAsync(["curl", "-sLo", rawFile, artUrl])
-    if (reqId !== colorReqId) return
+    // Clear stale cover immediately so the previous track art doesn't linger
+    setTrackCover("")
+
+    if (artUrl.startsWith("file://")) {
+      const localPath = decodeURIComponent(artUrl.slice(7))
+      if (reqId === colorReqId) {
+        setTrackCover(localPath)
+      }
+      return
+    }
+
+    const tmpFile = `/tmp/ags_spotify_cover_dl_${reqId}.img`
+    try {
+      await execAsync([
+        "curl",
+        "-fsSL",
+        "--connect-timeout",
+        "4",
+        "--max-time",
+        "8",
+        "-o",
+        tmpFile,
+        artUrl,
+      ])
+    } catch {
+      execAsync(["rm", "-f", tmpFile]).catch(() => {})
+      if (reqId === colorReqId) {
+        currentArtUrl = ""
+      }
+      return
+    }
+
+    if (reqId !== colorReqId) {
+      execAsync(["rm", "-f", tmpFile]).catch(() => {})
+      return
+    }
 
     coverToggle = !coverToggle
-    const cacheFile = `/tmp/ags_spotify_cover_${coverToggle ? "1" : "2"}.png`
-    const bgCacheFile = `/tmp/ags_spotify_bg_${coverToggle ? "1" : "2"}.png`
-
-    let color = DEFAULT_COLOR
-    let bgColor = DEFAULT_BG_COLOR
-
+    const cacheFile = `/tmp/ags_spotify_cover_${coverToggle ? "1" : "2"}.img`
     try {
-      const jsonStr = await execAsync([
-        "matugen",
-        "image",
-        rawFile,
-        "--dry-run",
-        "-j",
-        "hex",
-        "-t",
-        "scheme-vibrant",
-        "--source-color-index",
-        "0",
-      ])
-      if (reqId !== colorReqId) return
+      await execAsync(["mv", "-f", tmpFile, cacheFile])
+    } catch {
+      execAsync(["rm", "-f", tmpFile]).catch(() => {})
+      if (reqId === colorReqId) {
+        currentArtUrl = ""
+      }
+      return
+    }
 
-      const data = JSON.parse(jsonStr)
-      color =
-        data?.colors?.primary?.dark?.color ||
-        data?.colors?.primary?.default?.color ||
-        DEFAULT_COLOR
-
-      bgColor =
-        data?.colors?.surface_container?.dark?.color ||
-        data?.colors?.surface?.dark?.color ||
-        data?.colors?.background?.dark?.color ||
-        DEFAULT_BG_COLOR
-    } catch {}
-
-    setTrackColor(color)
-    setTrackBgColor(bgColor)
-
-    await Promise.all([
-      execAsync([
-        "magick",
-        rawFile,
-        "(",
-        "-size",
-        "640x640",
-        "xc:black",
-        "-fill",
-        "white",
-        "-draw",
-        "roundrectangle 0,0,639,639,60,60",
-        ")",
-        "-alpha",
-        "off",
-        "-compose",
-        "CopyOpacity",
-        "-composite",
-        cacheFile,
-      ]).catch(() => {
-        execAsync(["cp", rawFile, cacheFile]).catch(() => {})
-      }),
-      execAsync([
-        "magick",
-        rawFile,
-        "-resize",
-        "720x432^",
-        "-gravity",
-        "center",
-        "-extent",
-        "720x432",
-        "-blur",
-        "0x6",
-        "(",
-        "-size",
-        "720x432",
-        `xc:${bgColor}`,
-        ")",
-        "+swap",
-        "-compose",
-        "blend",
-        "-define",
-        "compose:args=20,80",
-        "-composite",
-        "(",
-        "-size",
-        "720x432",
-        "xc:black",
-        "-fill",
-        "white",
-        "-draw",
-        "roundrectangle 0,0,719,431,40,40",
-        ")",
-        "-alpha",
-        "off",
-        "-compose",
-        "CopyOpacity",
-        "-composite",
-        "-channel",
-        "A",
-        "-evaluate",
-        "multiply",
-        "0.55",
-        "+channel",
-        bgCacheFile,
-      ]).catch(() => {}),
-    ])
     if (reqId !== colorReqId) return
-
     setTrackCover(cacheFile)
-    setTrackBgCover(bgCacheFile)
   } catch {
     setTrackColor(DEFAULT_COLOR)
     setTrackBgColor(DEFAULT_BG_COLOR)
@@ -457,12 +395,29 @@ export function seekSpotify(fraction: number): void {
   }
 }
 
+const PLACEHOLDER_FILE = "/tmp/music_placeholder"
 const PLACEHOLDERS = [
   "sqwrtick",
   "ymeret' v odinochestve",
   ".mxxr1n priime",
 ]
-const initialPlaceholder = PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)]
+
+function loadOrCreatePlaceholder(): string {
+  try {
+    const [ok, bytes] = GLib.file_get_contents(PLACEHOLDER_FILE)
+    if (ok && bytes) {
+      const text = new TextDecoder().decode(bytes).trim()
+      if (text.length > 0) return text
+    }
+  } catch {}
+  const picked = PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)]
+  try {
+    GLib.file_set_contents(PLACEHOLDER_FILE, `${picked}\n`)
+  } catch {}
+  return picked
+}
+
+const initialPlaceholder = loadOrCreatePlaceholder()
 
 export const hasSpotifyTrack = createMemo(() => spotifyText().trim().length > 0)
 

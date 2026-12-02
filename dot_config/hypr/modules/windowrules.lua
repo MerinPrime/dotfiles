@@ -193,9 +193,9 @@ hl.layer_rule({
 
 hl.layer_rule({
     name = "ags-spotify-rule",
+    no_anim = true,
     blur = true,
     ignore_alpha = 0.2,
-    animation = "fade",
     match = { namespace = "ags-spotify" }
 })
 
@@ -209,6 +209,12 @@ hl.layer_rule({
     name = "selection-rule",
     no_anim = true,
     match = { namespace = "selection" }
+})
+
+hl.layer_rule({
+    name = "hyprsnip-rule",
+    animation = "fade",
+    match = { namespace = "^hyprsnip" }
 })
 
 hl.layer_rule({

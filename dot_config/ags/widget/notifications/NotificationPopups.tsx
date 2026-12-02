@@ -1,159 +1,116 @@
 import GLib from "gi://GLib?version=2.0"
+import Gtk4LayerShell from "gi://Gtk4LayerShell?version=1.0"
 import { Astal, Gtk, Gdk } from "ags/gtk4"
 import app from "ags/gtk4/app"
-import Pango from "gi://Pango?version=1.0"
-import { createMemo, createState, For } from "gnim"
+import { createEffect, createMemo, createState, For } from "gnim"
 import {
   notifications,
-  dismissNotification,
-  activateNotification,
+  getNotifAnchor,
+  isNotifDropdownOpen,
+  setNotifCardHovered,
   invokeAction,
-  PopupNotification,
+  runNotifTransition,
 } from "../../services/notifications"
 
-function NotificationIcon({ notif }: { notif: any }) {
-  const icon = notif.image || notif.app_icon || "dialog-information-symbolic"
-  if (typeof icon === "string" && (icon.startsWith("/") || icon.startsWith("file://"))) {
-    return (
-      <image
-        file={icon.replace("file://", "")}
-        pixel_size={36}
-        class="notification-icon-img"
-        valign={Gtk.Align.START}
-      />
-    )
-  }
-  return (
-    <image
-      icon_name={icon}
-      pixel_size={28}
-      class="notification-icon"
-      valign={Gtk.Align.START}
-    />
-  )
-}
-
-function NotificationItem({ item }: { item: PopupNotification }) {
-  const pointerCursor = Gdk.Cursor.new_from_name("pointer", null)
-  const notif = item.notif
-
-  const appName = notif.app_name || ""
-  const summary = notif.summary || ""
-  const body = notif.body || ""
-  const actions = notif.get_actions?.() || []
-  const extraActions = actions.filter((a: any) => a.id !== "default")
-  const hasValue = item.value !== null
-  const fraction = hasValue ? item.value! / 100 : 0
-
-  const [showActions, setShowActions] = createState(false)
-
-  const clickController = new Gtk.GestureClick({ button: 0 })
-  clickController.connect("pressed", () => {
-    const btn = clickController.get_current_button()
-    if (btn === Gdk.BUTTON_MIDDLE) {
-      if (extraActions.length > 0) {
-        setShowActions(!showActions())
-      }
-    } else if (btn === Gdk.BUTTON_SECONDARY) {
-      dismissNotification(item.id)
-    } else if (btn === Gdk.BUTTON_PRIMARY) {
-      activateNotification(item.id)
-    }
-  })
-
-  return (
-    <box
-      class="notification-card"
-      orientation={Gtk.Orientation.HORIZONTAL}
-      spacing={12}
-      cursor={pointerCursor}
-      can_target={true}
-      onRealize={(self: Gtk.Box) => {
-        self.add_controller(clickController)
-        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => {
-          self.add_css_class("visible")
-          return GLib.SOURCE_REMOVE
-        })
-      }}
-    >
-      <NotificationIcon notif={notif} />
-
-      <box orientation={Gtk.Orientation.VERTICAL} spacing={4} hexpand={true}>
-        <box orientation={Gtk.Orientation.HORIZONTAL} spacing={8}>
-          {summary ? (
-            <label
-              label={summary}
-              class="notification-summary"
-              halign={Gtk.Align.START}
-              xalign={0}
-              hexpand={true}
-              wrap={true}
-              lines={2}
-              ellipsize={Pango.EllipsizeMode.END}
-            />
-          ) : null}
-
-          {appName ? (
-            <label
-              label={appName}
-              class="notification-app"
-              halign={Gtk.Align.END}
-            />
-          ) : null}
-        </box>
-
-        {body ? (
-          <label
-            label={body}
-            class="notification-body"
-            halign={Gtk.Align.START}
-            xalign={0}
-            wrap={true}
-            lines={4}
-            ellipsize={Pango.EllipsizeMode.END}
-          />
-        ) : null}
-
-        {hasValue ? (
-          <box orientation={Gtk.Orientation.VERTICAL} spacing={2} margin_top={4}>
-            <Gtk.ProgressBar
-              fraction={fraction}
-              class="notification-progress"
-              hexpand={true}
-            />
-          </box>
-        ) : null}
-
-        {extraActions.length > 0 ? (
-          <Gtk.Revealer
-            reveal_child={showActions}
-            transition_type={Gtk.RevealerTransitionType.SLIDE_DOWN}
-            transition_duration={250}
-          >
-            <box
-              orientation={Gtk.Orientation.HORIZONTAL}
-              spacing={8}
-              margin_top={6}
-            >
-              {extraActions.map((act: any) => (
-                <button
-                  class="notification-action-btn"
-                  cursor={pointerCursor}
-                  onClicked={() => invokeAction(item.id, act.id)}
-                >
-                  <label label={act.label} />
-                </button>
-              ))}
-            </box>
-          </Gtk.Revealer>
-        ) : null}
-      </box>
-    </box>
-  )
+interface CachedAction {
+  id: string
+  label: string
 }
 
 export default function NotificationPopups() {
-  const hasNotifications = createMemo(() => notifications().length > 0)
+  const pointerCursor = Gdk.Cursor.new_from_name("pointer", null)
+  const shouldBeOpen = createMemo(() => isNotifDropdownOpen())
+  const [cardOpen, setCardOpen] = createState(false)
+  const [cachedActions, setCachedActions] = createState<CachedAction[]>([])
+  const [cachedNotifId, setCachedNotifId] = createState<number | null>(null)
+  const [cachedValue, setCachedValue] = createState<number | null>(null)
+
+  let winRef: Gtk.Window | null = null
+  let openTimer: number | null = null
+  let closeTimer: number | null = null
+
+  const applyPosition = () => {
+    const win = winRef ?? (app.get_window("notifications") as Gtk.Window | null)
+    if (!win) return
+    winRef = win
+    const { rightMargin, connector } = getNotifAnchor()
+    if (connector) {
+      const gdkMon = app.get_monitors().find((m) => m.get_connector() === connector)
+      if (gdkMon) {
+        Gtk4LayerShell.set_monitor(win, gdkMon)
+      }
+    }
+    // Subtract 4px right padding inside .notif-actions-shell so visual edge aligns pixel-perfectly
+    Gtk4LayerShell.set_margin(
+      win,
+      Gtk4LayerShell.Edge.RIGHT,
+      Math.max(20, rightMargin - 4),
+    )
+  }
+
+  // Keep cached actions/value alive while close animation plays
+  createEffect(() => {
+    const top = notifications()[0] ?? null
+    if (!top) return
+    const rawActions = top.notif.get_actions?.() || []
+    const extra: CachedAction[] = rawActions
+      .filter((a: any) => a.id !== "default")
+      .map((a: any) => ({ id: String(a.id), label: String(a.label) }))
+    if (extra.length > 0 || top.value !== null) {
+      setCachedNotifId(top.id)
+      setCachedActions(extra)
+      setCachedValue(top.value)
+    }
+  })
+
+  createEffect(() => {
+    const open = shouldBeOpen()
+    getNotifAnchor()
+    const win = winRef ?? (app.get_window("notifications") as Gtk.Window | null)
+    if (win) winRef = win
+
+    if (open) {
+      if (closeTimer !== null) {
+        GLib.source_remove(closeTimer)
+        closeTimer = null
+      }
+      applyPosition()
+      if (win && !win.visible) {
+        setCardOpen(false)
+        win.set_visible(true)
+        if (openTimer !== null) GLib.source_remove(openTimer)
+        // 32ms ensures Wayland maps frame 1 at opacity: 0 / translateY(-10px) before animating in
+        openTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 32, () => {
+          openTimer = null
+          if (shouldBeOpen()) setCardOpen(true)
+          return GLib.SOURCE_REMOVE
+        })
+      } else {
+        setCardOpen(true)
+      }
+    } else {
+      if (openTimer !== null) {
+        GLib.source_remove(openTimer)
+        openTimer = null
+      }
+      setCardOpen(false)
+      if (win?.visible && closeTimer === null) {
+        closeTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 260, () => {
+          closeTimer = null
+          if (!shouldBeOpen() && winRef) {
+            winRef.set_visible(false)
+          }
+          return GLib.SOURCE_REMOVE
+        })
+      }
+    }
+  })
+
+  const hasValue = createMemo(() => cachedValue() !== null)
+  const fraction = createMemo(() => {
+    const v = cachedValue()
+    return v !== null ? v / 100 : 0
+  })
 
   return (
     <window
@@ -161,22 +118,70 @@ export default function NotificationPopups() {
       namespace="notifications"
       class="NotificationsWindow"
       layer={Astal.Layer.OVERLAY}
-      visible={hasNotifications}
+      visible={false}
       resizable={false}
       exclusivity={Astal.Exclusivity.IGNORE}
       anchor={Astal.WindowAnchor.TOP | Astal.WindowAnchor.RIGHT}
-      margin_top={60}
-      margin_right={16}
+      margin_top={40}
       application={app}
+      $={(self: Gtk.Window) => {
+        winRef = self
+      }}
     >
       <box
-        orientation={Gtk.Orientation.VERTICAL}
-        spacing={10}
-        class="notifications-container"
+        class="notif-actions-shell"
+        can_target={true}
+        onRealize={(self: Gtk.Box) => {
+          const motion = new Gtk.EventControllerMotion()
+          motion.connect("enter", () => setNotifCardHovered(true))
+          motion.connect("motion", () => setNotifCardHovered(true))
+          motion.connect("leave", () => setNotifCardHovered(false))
+          self.add_controller(motion)
+        }}
       >
-        <For each={notifications} id={(n: PopupNotification) => n.id}>
-          {(item: PopupNotification) => <NotificationItem item={item} />}
-        </For>
+        <box
+          orientation={Gtk.Orientation.VERTICAL}
+          spacing={6}
+          class={createMemo(() => `notif-actions-float ${cardOpen() ? "open" : ""}`)}
+        >
+          <box
+            orientation={Gtk.Orientation.VERTICAL}
+            class="notif-progress-pill"
+            visible={hasValue}
+          >
+            <Gtk.ProgressBar
+              fraction={fraction}
+              class="notification-progress"
+              hexpand={true}
+            />
+          </box>
+
+          <box
+            orientation={Gtk.Orientation.HORIZONTAL}
+            spacing={2}
+            halign={Gtk.Align.END}
+            class="notif-actions-island"
+            visible={createMemo(() => cachedActions().length > 0)}
+          >
+            <For each={cachedActions} id={(act: CachedAction) => act.id}>
+              {(act: CachedAction) => (
+                <button
+                  class="notification-action-btn"
+                  focusable={false}
+                  cursor={pointerCursor}
+                  onClicked={() => {
+                    const id = cachedNotifId()
+                    if (id !== null) {
+                      runNotifTransition(() => invokeAction(id, act.id))
+                    }
+                  }}
+                >
+                  <label label={act.label} />
+                </button>
+              )}
+            </For>
+          </box>
+        </box>
       </box>
     </window>
   )

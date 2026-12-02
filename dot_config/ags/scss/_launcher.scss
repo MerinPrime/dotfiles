@@ -271,11 +271,16 @@ overshoot.bottom {
   transform: translateY(28px) scale(0.94);
   transition:
     opacity 0.2s $ease-smooth,
-    transform 0.24s $ease-smooth;
+    transform 0.24s $ease-smooth,
+    border-color 0.2s $ease-smooth;
 
   &.open {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+
+  &.zoomed {
+    border-color: rgba($accent-active, 0.45);
   }
 }
 

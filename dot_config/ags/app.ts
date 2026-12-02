@@ -10,7 +10,7 @@ import ControlCenter, {
 import Launcher from "./widget/launcher/Launcher";
 import NotificationPopups from "./widget/notifications/NotificationPopups";
 import ObsidianHub, { ObsidianBackdrop } from "./widget/obsidian/ObsidianHub";
-import SpotifyPopup, { SpotifyBackdrop } from "./widget/spotify/SpotifyPopup";
+import SpotifyPopup from "./widget/spotify/SpotifyPopup";
 import WallpaperBackground, {
 	applyWallpaper,
 } from "./widget/wallpaper/WallpaperBackground";
@@ -24,10 +24,9 @@ app.start({
 		Backdrop({ name: "launcher-backdrop", targetModal: "launcher" });
 		Launcher();
 		Backdrop({ name: "clipboard-backdrop", targetModal: "clipboard" });
-		ClipboardPreview();
 		Clipboard();
-		SpotifyBackdrop();
-		SpotifyPopup();
+		ClipboardPreview();
+		app.get_monitors().map(SpotifyPopup);
 		NotificationPopups();
 		ControlCenterBackdrop();
 		ControlCenter();

@@ -33,6 +33,7 @@ export interface BaseLauncherProps<T> {
 	onLaunch: (item: T) => void;
 	onOpen?: () => void;
 	onSelectionChange?: (item: T | null, visible: boolean) => void;
+	onKeyPress?: (keyval: number, selectedItem: T | null) => boolean;
 
 	renderItem?: (
 		item: T,
@@ -60,6 +61,7 @@ export default function BaseLauncher<T>({
 	onLaunch,
 	onOpen,
 	onSelectionChange,
+	onKeyPress,
 	renderItem,
 }: BaseLauncherProps<T>) {
 	const pointerCursor = Gdk.Cursor.new_from_name("pointer", null);
@@ -380,6 +382,11 @@ export default function BaseLauncher<T>({
 		propagation_phase: Gtk.PropagationPhase.CAPTURE,
 	});
 	keyController.connect("key-pressed", (_, keyval) => {
+		if (onKeyPress) {
+			const list = filteredItems();
+			const item = list[selectedIndex()] ?? null;
+			if (onKeyPress(keyval, item)) return true;
+		}
 		if (keyval === Gdk.KEY_Escape) {
 			try {
 				if (windowRef) windowRef.set_visible(false);

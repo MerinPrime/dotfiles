@@ -3,52 +3,76 @@
 window.SpotifyPopup {
   background: transparent;
   background-color: transparent;
-}
-
-popover.SpotifyPopover {
-  background: transparent;
-  background-color: transparent;
   border: none;
   box-shadow: none;
   padding: 0;
-
-  > contents {
-    background: transparent;
-    background-color: transparent;
-    border: none;
-    box-shadow: none;
-    padding: 0;
-  }
-
-  arrow {
-    background: transparent;
-    border: none;
-  }
+  margin: 0;
 }
 
-#spotify-card {
+#spotify-island {
   margin: 0;
-  background-color: $surface-popup;
+  padding: 0;
+  background-color: $surface-bar;
   border: 2px solid $border-subtle;
-  border-radius: $radius-popup;
-  padding: 16px;
+  border-radius: $radius-bar;
   box-shadow: none;
-  opacity: 0;
-  transform: translateY(-10px) scale(0.97);
   transition:
-    opacity 0.22s $ease-smooth,
-    transform 0.24s $ease-smooth,
+    border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.35s $ease-smooth,
     background-color 0.35s $ease-smooth;
 
-  &.open {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+  &:hover:not(.expanded) {
+    border-color: $border-active;
+    background-color: rgba(36, 13, 18, 0.28);
   }
 
   &.playing {
     border-color: $border-active;
-    background-color: rgba(24, 13, 17, 0.56);
+    background-color: rgba(36, 13, 18, 0.28);
+
+    &:hover:not(.expanded) {
+      background-color: rgba(36, 13, 18, 0.34);
+    }
+  }
+
+  &.expanded {
+    border-radius: 24px;
+    background-color: $surface-popup;
+    border-color: $border-subtle;
+
+    &.playing {
+      border-color: $border-active;
+      background-color: rgba(24, 13, 17, 0.62);
+    }
+  }
+}
+
+.island-sizer {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.island-compact {
+  background: transparent;
+  padding: 0;
+  margin: 0;
+}
+
+.island-expanded {
+  background: transparent;
+  padding: 14px 16px 10px 16px;
+}
+
+.spotify-compact-label,
+.spotify-info-col {
+  opacity: 1;
+  transition: opacity 0.16s ease-out;
+
+  &.fading {
+    opacity: 0;
+    transition: opacity 0.1s ease-in;
   }
 }
 
@@ -101,7 +125,7 @@ popover.SpotifyPopover {
 .spotify-btn {
   all: unset;
   font-family: $font-mono;
-  padding: 4px 8px;
+  padding: 2px 8px;
   background: transparent;
   border: none;
   box-shadow: none;
