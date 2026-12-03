@@ -4,10 +4,10 @@ import { createState } from "gnim";
 
 export type VpnStatus = "connected" | "disconnected" | "connecting" | "error";
 
-const THRONE_TUN_PATH = "/sys/class/net/throne-tun";
+const XRAY_TUN_PATH = "/sys/class/net/vpn0";
 
 function isVpnUp(): boolean {
-	return GLib.file_test(THRONE_TUN_PATH, GLib.FileTest.EXISTS);
+	return GLib.file_test(XRAY_TUN_PATH, GLib.FileTest.EXISTS);
 }
 
 const [status, setStatus] = createState<VpnStatus>(
@@ -64,16 +64,12 @@ export async function toggleVpn(): Promise<void> {
 	try {
 		setStatus("connecting");
 		if (currentlyUp) {
-			await execAsync(["sh", "-c", "pkill -TERM -x Throne || true"]);
+			await execAsync(["sudo", "-n", "/usr/bin/systemctl", "stop", "xray.service"]);
 			const down = await waitForVpnState(false, 4000);
 			setStatus(down ? "disconnected" : isVpnUp() ? "connected" : "disconnected");
 		} else {
-			await execAsync([
-				"sh",
-				"-c",
-				"if pgrep -x Throne >/dev/null 2>&1; then pkill -TERM -x Throne || true; for i in $(seq 1 20); do pgrep -x Throne >/dev/null 2>&1 || break; sleep 0.1; done; fi; setsid -f /usr/bin/throne -tray >/dev/null 2>&1 </dev/null",
-			]);
-			const up = await waitForVpnState(true, 8000);
+			await execAsync(["sudo", "-n", "/usr/bin/systemctl", "start", "xray.service"]);
+			const up = await waitForVpnState(true, 6000);
 			setStatus(up ? "connected" : "error");
 		}
 	} catch (err) {
