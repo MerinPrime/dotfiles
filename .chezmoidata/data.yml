@@ -1,3 +1,16 @@
-data:
-  wallpapers_folder: "$HOME/.local/share/wallpapers"
-  wallpaper: "~/.local/share/wallpapers/tokyo-red.png"
+obsidian_vault: "/data/diary"
+projects_dir: "/data/projects"
+vpn_iface: "vpn0"
+git_name: "MerinPrime"
+git_email: "96889060+MerinPrime@users.noreply.github.com"
+
+monitors:
+  CachyOS:
+    - output: "DP-1"
+      mode: "3440x1440@144.00hz"
+      position: "0x0"
+      workspace: "1"
+    - output: "HDMI-A-1"
+      mode: "1920x1080@60"
+      position: "-1920x0"
+      workspace: "2"

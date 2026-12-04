@@ -1,0 +1,6 @@
+function diary --description "Открыть Antigravity в {{ .obsidian_vault }}"
+    set -l prev_dir (pwd)
+    cd {{ .obsidian_vault | quote }}
+    agy $argv
+    cd $prev_dir
+end

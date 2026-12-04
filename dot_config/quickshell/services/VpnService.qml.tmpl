@@ -1,0 +1,84 @@
+pragma Singleton
+import QtQuick
+import Quickshell.Io
+
+QtObject {
+    id: root
+
+    // "connected" | "disconnected" | "connecting" | "error"
+    property string status: "disconnected"
+    property bool _toggling: false
+    property bool _expectedUp: false
+    property int _waitRemainingMs: 0
+
+    property Process _checkProc: Process {
+        command: ["test", "-e", "/sys/class/net/{{ .vpn_iface }}"]
+        onExited: (code) => {
+            const up = (code === 0);
+            if (!root._toggling) {
+                root.status = up ? "connected" : "disconnected";
+            } else {
+                if (up === root._expectedUp) {
+                    root._toggling = false;
+                    root._waitTimer.stop();
+                    root.status = up ? "connected" : "disconnected";
+                } else if (root._waitRemainingMs <= 0) {
+                    root._toggling = false;
+                    root._waitTimer.stop();
+                    root.status = up ? "connected" : (root._expectedUp ? "error" : "disconnected");
+                }
+            }
+        }
+    }
+
+    property Timer _pollTimer: Timer {
+        interval: 3000
+        repeat: true
+        running: true
+        triggeredOnStart: true
+        onTriggered: {
+            if (!root._toggling && !root._checkProc.running) {
+                root._checkProc.running = true;
+            }
+        }
+    }
+
+    property Timer _waitTimer: Timer {
+        interval: 150
+        repeat: true
+        running: false
+        onTriggered: {
+            root._waitRemainingMs -= 150;
+            if (!root._checkProc.running) {
+                root._checkProc.running = true;
+            }
+        }
+    }
+
+    property Process _toggleProc: Process {
+        onExited: (code) => {
+            if (code !== 0) {
+                console.warn("VPN systemctl failed with exit code:", code);
+                root._toggling = false;
+                root._waitTimer.stop();
+                root._checkProc.running = true;
+            } else {
+                root._waitTimer.start();
+            }
+        }
+    }
+
+    function toggleVpn() {
+        if (_toggling) return;
+        _toggling = true;
+        const currentlyUp = (status === "connected");
+        _expectedUp = !currentlyUp;
+        _waitRemainingMs = _expectedUp ? 6000 : 4000;
+        status = "connecting";
+        _toggleProc.exec([
+            "sudo", "-n", "/usr/bin/systemctl",
+            currentlyUp ? "stop" : "start",
+            "xray.service"
+        ]);
+    }
+}

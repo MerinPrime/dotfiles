@@ -19,6 +19,7 @@ hl.config({
         force_default_wallpaper = 0,
         vrr = 2,
         focus_on_activate = true,
+        middle_click_paste = false,
     },
 
     ecosystem = {

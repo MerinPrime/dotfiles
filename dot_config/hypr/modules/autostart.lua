@@ -14,9 +14,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/init-music-placeholder.sh")
     hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/startup-brightness.sh")
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
-    -- Wallpapers are rendered directly by AGS WallpaperBackground widget
+    -- Wallpapers are rendered directly by Quickshell WallpaperBackground widget
     -- hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("ags run " .. os.getenv("HOME") .. "/.config/ags/app.ts")
+    hl.exec_cmd("qs")
 
     -- Utilities & Polkit
     hl.exec_cmd("/usr/lib/mate-polkit/polkit-mate-authentication-agent-1")

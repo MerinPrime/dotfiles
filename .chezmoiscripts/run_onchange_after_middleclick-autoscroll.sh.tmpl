@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Disable GTK primary selection middle-click paste via gsettings
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface gtk-enable-primary-paste false 2>/dev/null || true
+fi
+
+# Configure Zen Browser profiles: enable autoscroll, disable middle-click paste
+if [ -d "$HOME/.config/zen" ]; then
+    python3 - "$HOME/.config/zen" <<'PY'
+import pathlib, re, sys
+
+zen_dir = pathlib.Path(sys.argv[1])
+prefs = {
+    "general.autoScroll": "true",
+    "middlemouse.paste": "false",
+}
+
+for profile in zen_dir.iterdir():
+    if not profile.is_dir() or not (profile / "prefs.js").exists():
+        continue
+    user_js = profile / "user.js"
+    lines = user_js.read_text().splitlines() if user_js.exists() else []
+    for key, val in prefs.items():
+        pattern = re.compile(rf'^user_pref\(\s*"{re.escape(key)}"\s*,')
+        lines = [l for l in lines if not pattern.match(l)]
+        lines.append(f'user_pref("{key}", {val});')
+    user_js.write_text("\n".join(lines) + "\n")
+PY
+fi

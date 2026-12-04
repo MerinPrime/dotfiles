@@ -1,16 +1,20 @@
-#!/bin/bash
+#!/usr/bin/env bash
+
+exec 9>"/tmp/qs-volume.lock"
+flock -w 1 9 || exit 0
 
 get_vol() {
-  pactl get-sink-volume @DEFAULT_SINK@ | grep -Po '\d+(?=%)' | head -1
+  pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -Po '\d+(?=%)' | head -1
 }
 
 get_mute() {
-  pactl get-sink-mute @DEFAULT_SINK@ | grep -Po 'Mute: \Kyes|no'
+  pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | grep -Po 'Mute: \K(yes|no)' | head -1
 }
 
 CUR_VOL=$(get_vol)
+[[ "$CUR_VOL" =~ ^[0-9]+$ ]] || exit 0
 
-case $1 in
+case "${1:-}" in
 raise)
   if [ "$CUR_VOL" -ge 100 ]; then
     pactl set-sink-volume @DEFAULT_SINK@ 100%
@@ -28,9 +32,13 @@ lower)
 mute)
   pactl set-sink-mute @DEFAULT_SINK@ toggle
   ;;
+*)
+  exit 1
+  ;;
 esac
 
 NEW_VOL=$(get_vol)
+[[ "$NEW_VOL" =~ ^[0-9]+$ ]] || exit 0
 IS_MUTE=$(get_mute)
 
 if [ "$IS_MUTE" = "yes" ]; then

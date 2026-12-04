@@ -1,0 +1,32 @@
+-- ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+-- ┃                     Monitor Configuration                   ┃
+-- ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+{{- $hostMonitors := index .monitors .chezmoi.hostname }}
+{{- if $hostMonitors }}
+{{- range $hostMonitors }}
+
+hl.monitor({
+    output = {{ .output | quote }},
+    mode = {{ .mode | quote }},
+    position = {{ .position | quote }},
+})
+{{- end }}
+{{- range $hostMonitors }}
+{{- if .workspace }}
+
+hl.workspace_rule({
+    workspace = {{ .workspace | quote }},
+    monitor = {{ .output | quote }},
+    persistent = true,
+})
+{{- end }}
+{{- end }}
+{{- end }}
+
+-- Fallback for any other connected monitors
+hl.monitor({
+    output = "",
+    mode = "preferred",
+    position = "auto",
+    scale = 1,
+})

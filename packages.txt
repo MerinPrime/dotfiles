@@ -44,6 +44,7 @@ paru
 brightnessctl
 gdu
 chezmoi
+age
 resolvconf
 
 # --- [ARCHIVATION] ---
@@ -75,10 +76,9 @@ noto-fonts-emoji
 
 # --- [DESKTOP] ---
 hyprland
-libastal-meta
-dart-sass
-awww
-wlogout
+quickshell-git
+hyprsnip
+cava
 hyprlock
 wl-clipboard
 cliphist

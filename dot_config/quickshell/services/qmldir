@@ -1,0 +1,19 @@
+singleton ModalService 1.0 ModalService.qml
+singleton HyprlandService 1.0 HyprlandService.qml
+singleton WallpaperService 1.0 WallpaperService.qml
+singleton HardwareService 1.0 HardwareService.qml
+singleton BrightnessService 1.0 BrightnessService.qml
+singleton VpnService 1.0 VpnService.qml
+singleton NotificationService 1.0 NotificationService.qml
+singleton SpotifyService 1.0 SpotifyService.qml
+singleton CavaService 1.0 CavaService.qml
+singleton AppsService 1.0 AppsService.qml
+singleton CalcService 1.0 CalcService.qml
+singleton ClipboardService 1.0 ClipboardService.qml
+singleton ControlCenterService 1.0 ControlCenterService.qml
+singleton ObsidianService 1.0 ObsidianService.qml
+
+
+
+
+

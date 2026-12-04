@@ -6,6 +6,15 @@ echo "--- Enabling System Services ---"
 sudo systemctl enable --now NetworkManager
 sudo systemctl enable --now bluetooth
 systemctl --user enable --now pipewire pipewire-pulse wireplumber ssh-agent.socket
+
+if [ -x /usr/local/bin/xray ] && [ -f "$HOME/.config/xray/config.json" ]; then
+  systemctl --user enable --now xray.service
+fi
+
+if command -v rclone >/dev/null 2>&1 && rclone listremotes 2>/dev/null | grep -qx 'gdrive:'; then
+  systemctl --user enable --now rclone-gdrive.service
+fi
+
 sudo systemctl enable --now ollama
 
 if [ -f /etc/systemd/zram-generator.conf ]; then

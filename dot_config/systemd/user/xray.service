@@ -1,0 +1,15 @@
+[Unit]
+Description=Xray User Client
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStartPre=-%h/.config/xray/updater.py --quiet
+ExecStart=/usr/local/bin/xray run -c %h/.config/xray/config.json
+Restart=on-failure
+RestartSec=3s
+LimitNOFILE=65536
+
+[Install]
+WantedBy=default.target

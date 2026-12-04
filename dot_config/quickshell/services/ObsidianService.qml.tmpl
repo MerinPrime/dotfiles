@@ -1,0 +1,161 @@
+pragma Singleton
+import QtQuick
+import Quickshell.Io
+
+QtObject {
+    id: root
+
+    property var todos: []
+    property bool busy: false
+
+    readonly property string pyHelper:
+        "import os, sys, json, shutil\n" +
+        "from datetime import date\n" +
+        "VAULT = '{{ .obsidian_vault }}'\n" +
+        "ROOT = VAULT + '/Задачи'\n" +
+        "TODO_DIR = ROOT + '/Не сделано'\n" +
+        "DONE_DIR = ROOT + '/Сделано'\n" +
+        "ARCH_DIR = ROOT + '/Архив'\n" +
+        "for d in (TODO_DIR, DONE_DIR, ARCH_DIR): os.makedirs(d, exist_ok=True)\n" +
+        "def fmt_short(d):\n" +
+        "    p = d.split('-')\n" +
+        "    return f'{p[2]}.{p[1]}' if len(p)==3 else d\n" +
+        "def sanitize(t):\n" +
+        "    c = t.replace('/', '-').replace('\\0', '').strip().lstrip('.').strip()\n" +
+        "    return c or 'Без названия'\n" +
+        "def unique_path(d, title, exclude=None):\n" +
+        "    os.makedirs(d, exist_ok=True)\n" +
+        "    s = sanitize(title)\n" +
+        "    cand = f'{d}/{s}.md'\n" +
+        "    if cand == exclude or not os.path.exists(cand): return cand\n" +
+        "    i = 2\n" +
+        "    while True:\n" +
+        "        cand = f'{d}/{s} ({i}).md'\n" +
+        "        if cand == exclude or not os.path.exists(cand): return cand\n" +
+        "        i += 1\n" +
+        "def rm_empty(d):\n" +
+        "    try:\n" +
+        "        if os.path.isdir(d) and not os.listdir(d): os.rmdir(d)\n" +
+        "    except Exception: pass\n" +
+        "def scan():\n" +
+        "    items = []\n" +
+        "    for bdir, done in ((TODO_DIR, False), (DONE_DIR, True)):\n" +
+        "        if not os.path.isdir(bdir): continue\n" +
+        "        for dname in os.listdir(bdir):\n" +
+        "            dp = os.path.join(bdir, dname)\n" +
+        "            if not os.path.isdir(dp): continue\n" +
+        "            for fn in os.listdir(dp):\n" +
+        "                if not fn.endswith('.md'): continue\n" +
+        "                fp = os.path.join(dp, fn)\n" +
+        "                if not os.path.isfile(fp): continue\n" +
+        "                try:\n" +
+        "                    with open(fp, 'r', encoding='utf-8') as f: body = f.read()\n" +
+        "                except Exception: body = ''\n" +
+        "                items.append({'id': fp, 'filePath': fp, 'text': fn[:-3], 'body': body, 'done': done, 'dateDir': dname, 'sourceLabel': fmt_short(dname)})\n" +
+        "    # sort: undone first, newest date first within each group\n" +
+        "    undone = sorted([x for x in items if not x['done']], key=lambda x: x['dateDir'], reverse=True)\n" +
+        "    done_l = sorted([x for x in items if x['done']], key=lambda x: x['dateDir'], reverse=True)\n" +
+        "    return undone + done_l\n" +
+        "cmd = sys.argv[1]\n" +
+        "if cmd == 'create':\n" +
+        "    raw = sys.argv[2].replace('\\r\\n', '\\n')\n" +
+        "    lines = raw.split('\\n')\n" +
+        "    first = lines[0].strip() if lines else ''\n" +
+        "    if first:\n" +
+        "        dd = date.today().isoformat()\n" +
+        "        tp = unique_path(f'{TODO_DIR}/{dd}', first)\n" +
+        "        body = '\\n'.join(lines[1:]).lstrip('\\n')\n" +
+        "        with open(tp, 'w', encoding='utf-8') as f: f.write(body)\n" +
+        "elif cmd == 'toggle':\n" +
+        "    fp = sys.argv[2]\n" +
+        "    done_now = sys.argv[3] == '1'\n" +
+        "    title = sys.argv[4]\n" +
+        "    date_dir = sys.argv[5]\n" +
+        "    if os.path.exists(fp):\n" +
+        "        next_done = not done_now\n" +
+        "        bucket = DONE_DIR if next_done else TODO_DIR\n" +
+        "        ndd = date.today().isoformat() if next_done else date_dir\n" +
+        "        tp = unique_path(f'{bucket}/{ndd}', title, fp)\n" +
+        "        shutil.move(fp, tp)\n" +
+        "        rm_empty(os.path.dirname(fp))\n" +
+        "elif cmd == 'update':\n" +
+        "    fp = sys.argv[2]\n" +
+        "    new_title = sys.argv[3]\n" +
+        "    new_body = sys.argv[4]\n" +
+        "    if os.path.exists(fp):\n" +
+        "        tp = unique_path(os.path.dirname(fp), new_title, fp)\n" +
+        "        if tp != fp:\n" +
+        "            shutil.move(fp, tp)\n" +
+        "        with open(tp, 'w', encoding='utf-8') as f: f.write(new_body)\n" +
+        "elif cmd == 'delete':\n" +
+        "    fp = sys.argv[2]\n" +
+        "    if os.path.exists(fp):\n" +
+        "        os.remove(fp)\n" +
+        "        rm_empty(os.path.dirname(fp))\n" +
+        "print(json.dumps(scan(), ensure_ascii=False))\n"
+
+    property var _queue: []
+
+    property Process _proc: Process {
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const parsed = JSON.parse(text || "[]");
+                    if (Array.isArray(parsed)) {
+                        root.todos = parsed;
+                    }
+                } catch (e) {
+                    console.warn("ObsidianService parse error:", e);
+                }
+                root._next();
+            }
+        }
+        onExited: (code) => {
+            if (code !== 0) root._next();
+        }
+    }
+
+    function _next() {
+        if (_queue.length > 0) {
+            const args = _queue.shift();
+            _proc.exec(["python3", "-c", pyHelper].concat(args));
+        } else {
+            busy = false;
+        }
+    }
+
+    function _run(args) {
+        if (busy) {
+            _queue.push(args);
+            return;
+        }
+        busy = true;
+        _proc.exec(["python3", "-c", pyHelper].concat(args));
+    }
+
+    function refresh() {
+        _run(["list"]);
+    }
+
+    function createTodo(rawText) {
+        if (!rawText || !rawText.trim()) return;
+        _run(["create", rawText]);
+    }
+
+    function toggleTodo(todo) {
+        if (!todo) return;
+        _run(["toggle", todo.filePath, todo.done ? "1" : "0", todo.text, todo.dateDir]);
+    }
+
+    function updateTodo(todo, newTitle, newBody) {
+        if (!todo) return;
+        _run(["update", todo.filePath, newTitle, newBody]);
+    }
+
+    function deleteTodo(todo) {
+        if (!todo) return;
+        _run(["delete", todo.filePath]);
+    }
+
+    Component.onCompleted: refresh()
+}

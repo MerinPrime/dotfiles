@@ -72,17 +72,20 @@ hl.window_rule({
     match = { class = "^(org.gnome.Nautilus)$" }
 })
 
--- Vesktop Opacity
+-- Vesktop (Opacity & Scratchpad)
 hl.window_rule({
-    name = "vesktop-opacity",
+    name = "vesktop-rules",
     opacity = 0.96,
+    workspace = "special:messaging silent",
+    focus_on_activate = false,
     match = { class = "^(vesktop)$" }
 })
 
--- Telegram Opacity & Focus
+-- Telegram (Opacity, Focus & Scratchpad)
 hl.window_rule({
     name = "telegram-rules",
     opacity = 0.96,
+    workspace = "special:messaging silent",
     focus_on_activate = false,
     match = { class = "^(org.telegram.desktop)$" }
 })
@@ -121,27 +124,15 @@ hl.window_rule({
     match = { class = "^(org.gnome.NautilusPreviewer)$" }
 })
 
--- Scratchpads (Messaging)
 hl.window_rule({
-    name = "vesktop-scratchpad",
-    workspace = "special:messaging silent",
-    focus_on_activate = false,
-    match = { class = "^(vesktop)$" }
-})
-
-hl.window_rule({
-    name = "telegram-scratchpad",
-    workspace = "special:messaging silent",
-    match = { class = "^(org.telegram.desktop)$" }
-})
-
-hl.window_rule({
+    name = "unity-maximize",
     match = {
         class = "^(Unity)$",
     },
     suppress_event = "maximize"
 })
 hl.window_rule({
+    name = "unityhub-maximize",
     match = {
         class = "^(unityhub)$",
     },
@@ -149,6 +140,7 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name = "unity-hold-nofocus",
     match = {
         class = "^(Unity)$",
         title = "^(Hold)$",
@@ -156,17 +148,12 @@ hl.window_rule({
     no_focus = true
 })
 hl.window_rule({
+    name = "unity-popup-rules",
     match = {
         class = "^(Unity)$",
         title = "^(.*Popup.*)$",
     },
-    float = true
-})
-hl.window_rule({
-    match = {
-        class = "^(Unity)$",
-        title = "^(.*Popup.*)$",
-    },
+    float = true,
     no_focus = true
 })
 
@@ -176,33 +163,33 @@ hl.window_rule({
 -- =========================================================================
 
 hl.layer_rule({
-    name = "ags-launcher-rule",
+    name = "qs-launcher-rule",
     dim_around = true,
     blur = true,
     ignore_alpha = 0.2,
-    match = { namespace = "ags-launcher" }
+    match = { namespace = "^qs-launcher$" }
 })
 
 hl.layer_rule({
-    name = "ags-clipboard-preview-rule",
+    name = "qs-clipboard-preview-rule",
     no_anim = true,
     blur = true,
     ignore_alpha = 0.2,
-    match = { namespace = "ags-clipboard-preview" }
+    match = { namespace = "^qs-clipboard-preview$" }
 })
 
 hl.layer_rule({
-    name = "ags-spotify-rule",
+    name = "qs-spotify-rule",
     no_anim = true,
     blur = true,
     ignore_alpha = 0.2,
-    match = { namespace = "ags-spotify" }
+    match = { namespace = "^qs-spotify$" }
 })
 
 hl.layer_rule({
-    name = "ags-backdrop-rule",
+    name = "qs-backdrop-rule",
     no_anim = true,
-    match = { namespace = "ags-backdrop" }
+    match = { namespace = "^qs-backdrop$" }
 })
 
 hl.layer_rule({
@@ -218,11 +205,11 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    name = "ags-bar-rule",
+    name = "qs-bar-rule",
     no_anim = true,
     blur = true,
     ignore_alpha = 0.2,
-    match = { namespace = "ags-bar" }
+    match = { namespace = "^qs-bar$" }
 })
 
 hl.layer_rule({
@@ -230,29 +217,29 @@ hl.layer_rule({
     no_anim = true,
     blur = true,
     ignore_alpha = 0.2,
-    match = { namespace = "notifications" }
+    match = { namespace = "^(notifications|qs-notifications)$" }
 })
 
 hl.layer_rule({
-    name = "ags-wallpaper-bg-rule",
+    name = "qs-wallpaper-bg-rule",
     no_anim = true,
-    match = { namespace = "ags-wallpaper-bg" }
+    match = { namespace = "^qs-wallpaper-bg$" }
 })
 
 hl.layer_rule({
-    name = "ags-controlcenter-rule",
+    name = "qs-controlcenter-rule",
     blur = true,
     ignore_alpha = 0.2,
     animation = "fade",
-    match = { namespace = "ags-controlcenter" }
+    match = { namespace = "^qs-controlcenter$" }
 })
 
 hl.layer_rule({
-    name = "ags-obsidian-rule",
+    name = "qs-obsidian-rule",
     dim_around = true,
     blur = true,
     ignore_alpha = 0.2,
     animation = "fade",
-    match = { namespace = "ags-obsidian" }
+    match = { namespace = "^qs-obsidian$" }
 })
 

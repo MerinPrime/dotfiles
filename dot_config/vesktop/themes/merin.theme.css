@@ -1,0 +1,163 @@
+/**
+ * @name Merin
+ * @description Crimson rice theme — чистые переменные, никаких базовых тем
+ * @author MerinPrime
+ * @version 1.1.0
+ */
+
+/*
+  Палитра из AGS (_colors.scss / _variables.scss):
+    $bg-main:            #0e0e11
+    $text-main:          #dfd1d4
+    $accent-active:      #ff5d62
+    $accent-urgent:      #ff3c5c
+    $spotify-color:      #f08589
+    $surface-bar:        rgba(14,14,17,0.24)
+    $surface-popup:      rgba(14,14,17,0.52)
+    $border-main:        rgba(255,255,255,0.05)
+    $border-active:      rgba(255,70,90,0.065)
+    $radius-bar:         16px
+    $radius-popup:       20px
+    $radius-control:     14px
+    kitty fg:            #dfd1d4
+    kitty colors:        red #ff5d62 / blue #89b4fa / purple #cba6f7
+                         green #a6e3a1 / yellow #f9e2af
+*/
+
+/* ══════════════════════════════════════════════
+   ЦВЕТА — переопределяем Discord CSS-переменные
+   ══════════════════════════════════════════════ */
+.theme-dark,
+.theme-midnight {
+  /* --- Фоны --- */
+  --background-primary: #0e0e11; /* $bg-main */
+  --background-secondary: #0b0b0d;
+  --background-secondary-alt: #0d0d10;
+  --background-tertiary: #080809;
+  --background-floating: #131215; /* $surface-popup аналог */
+  --background-accent: #3d0a11;
+  --background-mobile-primary: #0e0e11;
+  --background-mobile-secondary: #0b0b0d;
+
+  /* Discord surface tokens */
+  --background-surface-high: #0f0e12;
+  --background-surface-higher: #131118;
+  --background-surface-highest: #17141c;
+
+  /* Базовые слои (.bg_Fd0FEH / .layer_Fd0FEH — нижний фон окна) */
+  --background-base-lowest: #0e0e11;
+  --background-base-lower: #0e0e11;
+  --background-base-low: #0e0e11;
+
+  /* --- Акцент / бренд ($accent-active: #ff5d62) --- */
+  --brand-500: #ff5d62;
+  --brand-experiment: #ff5d62;
+  --brand-experiment-560: #e0404a;
+  --background-brand: #ff3c5c;
+
+  /* --- Текст ($text-main: #dfd1d4) --- */
+  --text-normal: #dfd1d4;
+  --text-default: #dfd1d4;
+  --text-strong: #f2ecee;
+  --text-muted: #6a5f62;
+  --text-subtle: #8c8087;
+  --text-link: #89b4fa; /* kitty blue */
+  --text-brand: #ff5d62; /* $accent-active */
+  --text-invert: #0e0e11;
+
+  /* --- Заголовки --- */
+  --header-primary: #f2ecee;
+  --header-secondary: #c8bbbd;
+
+  /* --- Интерактив --- */
+  --interactive-normal: #bfb0b4;
+  --interactive-hover: #dfd1d4;
+  --interactive-active: #f2ecee;
+  --interactive-muted: #3d3639;
+
+  /* --- Поле ввода --- */
+  --channeltextarea-background: #0b0b0d;
+
+  /* --- Упоминания --- */
+  --mention-background: rgba(255, 93, 98, 0.1);
+  --mention-foreground: #ff5d62;
+
+  /* --- Фокус --- */
+  --focus-primary: #ff5d62;
+
+  /* --- Статус DND (красный) под акцент --- */
+  --status-dnd: #ff3c5c; /* $accent-urgent */
+
+  /* --- Скроллбар --- */
+  --scrollbar-auto-track: transparent;
+  --scrollbar-auto-thumb: #2a1a1d;
+  --scrollbar-auto-scrollbar-color-thumb: #2a1a1d;
+  --scrollbar-auto-scrollbar-color-track: transparent;
+  --scrollbar-thin-track: transparent;
+  --scrollbar-thin-thumb: #2a1a1d;
+}
+
+/* ══════════════════════════════════════════════
+   БЕЙДЖИКИ (Friends / Message Requests и др.)
+   Дефолтный Discord-красный (210,45,57) → $accent-active
+   ══════════════════════════════════════════════ */
+.numberBadge_lMvXrQ {
+  background-color: #c44356 !important;
+}
+
+/* ══════════════════════════════════════════════
+   СКРЫТЬ Nitro / Shop / Quests из сайдбара
+   Классы взяты из живого DOM через CDP
+   ══════════════════════════════════════════════ */
+.channel_zln_tS.container_NKPmfZ:has(a[href="/store"]),
+.channel_zln_tS.container_NKPmfZ:has(a[href="/shop"]),
+.channel_zln_tS.container_NKPmfZ:has(a[href="/quest-home"]) {
+  display: none !important;
+}
+
+a[href="/store"],
+a[href="/shop"],
+a[href="/quest-home"] {
+  display: none !important;
+}
+
+/* ══════════════════════════════════════════════
+   ПРОЧИЙ МУСОР
+   ══════════════════════════════════════════════ */
+button[aria-label="Send a gift"],
+button[aria-label="Отправить подарок"] {
+  display: none !important;
+}
+
+/* ══════════════════════════════════════════════
+   Кнопка Add Friend (таббар страницы Friends)
+   blurple #5865f2 → $accent-urgent #ff3c5c
+   ══════════════════════════════════════════════ */
+[role="tab"][aria-label="Add Friend"],
+[role="tab"][class*="addFriend"] {
+  background-color: var(--background-brand) !important;
+}
+
+[role="tab"][aria-label="Add Friend"]:hover,
+[role="tab"][aria-label="Add Friend"]:active,
+[role="tab"][class*="addFriend"]:hover,
+[role="tab"][class*="addFriend"]:active {
+  background-color: var(--brand-experiment-560) !important;
+}
+
+/* ══════════════════════════════════════════════
+   Иконка @me (Discord) в сайдбаре, когда раздел активен
+   Красим ТОЛЬКО фон под иконкой — красный как бейджик #c44356,
+   сама иконка (гиф/логотип) остаётся как есть
+   ══════════════════════════════════════════════ */
+[class*="squircleIcon"]:has([class*="iconActiveSmol"]),
+[class*="squircleIcon"]:has([class*="iconActiveSmol"]):hover,
+[class*="squircleIcon"]:has([class*="iconActiveSmol"]):active {
+  background-color: #c44356 !important; /* тот же красный, что у numberBadge */
+}
+
+[class*="iconActiveSmol"],
+[class*="iconActiveSmol"]:hover,
+[class*="iconActiveSmol"]:active {
+  background-color: #c44356 !important;
+}

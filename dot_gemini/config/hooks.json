@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "./scripts/post-write-lint.sh",
+            "command": "$HOME/.gemini/config/scripts/post-write-lint.sh",
             "timeout": 15
           }
         ]
