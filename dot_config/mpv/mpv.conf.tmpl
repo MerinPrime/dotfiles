@@ -2,11 +2,14 @@
 # mpv configuration — RTX 4070 SUPER (Vulkan + libplacebo) + AGS Dark/Coral UI
 # ==============================================================================
 
+{{- $bgHex := trimPrefix "#" .colors.ags.bg_main -}}
+{{- $fgHex := trimPrefix "#" .colors.ags.text_main }}
+
 # --- UI & Window (matched to ~/.config/ags) ---
 osc=no
 osd-bar=no
 border=no
-background-color='#0e0e11'
+background-color='{{ .colors.ags.bg_main }}'
 idle=yes
 force-window=immediate
 keep-open=yes
@@ -15,8 +18,8 @@ log-file=/tmp/mpv.log
 osd-font='Geist'
 osd-font-size=18
 osd-bold=no
-osd-color='#DFD1D4'
-osd-back-color='#B80E0E11'
+osd-color='#{{ $fgHex }}'
+osd-back-color='#B8{{ $bgHex }}'
 osd-border-color='#1AFFFFFF'
 osd-border-size=1.5
 osd-margin-x=20
@@ -26,8 +29,8 @@ osd-margin-y=20
 sub-auto=fuzzy
 sub-font='Geist'
 sub-font-size=44
-sub-color='#DFD1D4'
-sub-border-color='#CC0E0E11'
+sub-color='#{{ $fgHex }}'
+sub-border-color='#CC{{ $bgHex }}'
 sub-border-size=2.2
 sub-shadow-offset=1.5
 sub-shadow-color='#80000000'

@@ -30,13 +30,13 @@
 .theme-dark,
 .theme-midnight {
   /* --- Фоны --- */
-  --background-primary: #0e0e11; /* $bg-main */
+  --background-primary: {{ .colors.ags.bg_main }}; /* $bg-main */
   --background-secondary: #0b0b0d;
   --background-secondary-alt: #0d0d10;
   --background-tertiary: #080809;
   --background-floating: #131215; /* $surface-popup аналог */
   --background-accent: #3d0a11;
-  --background-mobile-primary: #0e0e11;
+  --background-mobile-primary: {{ .colors.ags.bg_main }};
   --background-mobile-secondary: #0b0b0d;
 
   /* Discord surface tokens */
@@ -45,25 +45,25 @@
   --background-surface-highest: #17141c;
 
   /* Базовые слои (.bg_Fd0FEH / .layer_Fd0FEH — нижний фон окна) */
-  --background-base-lowest: #0e0e11;
-  --background-base-lower: #0e0e11;
-  --background-base-low: #0e0e11;
+  --background-base-lowest: {{ .colors.ags.bg_main }};
+  --background-base-lower: {{ .colors.ags.bg_main }};
+  --background-base-low: {{ .colors.ags.bg_main }};
 
   /* --- Акцент / бренд ($accent-active: #ff5d62) --- */
-  --brand-500: #ff5d62;
-  --brand-experiment: #ff5d62;
+  --brand-500: {{ .colors.ags.accent_active }};
+  --brand-experiment: {{ .colors.ags.accent_active }};
   --brand-experiment-560: #e0404a;
-  --background-brand: #ff3c5c;
+  --background-brand: {{ .colors.ags.accent_urgent }};
 
   /* --- Текст ($text-main: #dfd1d4) --- */
-  --text-normal: #dfd1d4;
-  --text-default: #dfd1d4;
+  --text-normal: {{ .colors.ags.text_main }};
+  --text-default: {{ .colors.ags.text_main }};
   --text-strong: #f2ecee;
   --text-muted: #6a5f62;
   --text-subtle: #8c8087;
-  --text-link: #89b4fa; /* kitty blue */
-  --text-brand: #ff5d62; /* $accent-active */
-  --text-invert: #0e0e11;
+  --text-link: {{ .colors.kitty.color4 }}; /* kitty blue */
+  --text-brand: {{ .colors.ags.accent_active }}; /* $accent-active */
+  --text-invert: {{ .colors.ags.bg_main }};
 
   /* --- Заголовки --- */
   --header-primary: #f2ecee;
@@ -71,7 +71,7 @@
 
   /* --- Интерактив --- */
   --interactive-normal: #bfb0b4;
-  --interactive-hover: #dfd1d4;
+  --interactive-hover: {{ .colors.ags.text_main }};
   --interactive-active: #f2ecee;
   --interactive-muted: #3d3639;
 
@@ -80,13 +80,13 @@
 
   /* --- Упоминания --- */
   --mention-background: rgba(255, 93, 98, 0.1);
-  --mention-foreground: #ff5d62;
+  --mention-foreground: {{ .colors.ags.accent_active }};
 
   /* --- Фокус --- */
-  --focus-primary: #ff5d62;
+  --focus-primary: {{ .colors.ags.accent_active }};
 
   /* --- Статус DND (красный) под акцент --- */
-  --status-dnd: #ff3c5c; /* $accent-urgent */
+  --status-dnd: {{ .colors.ags.accent_urgent }}; /* $accent-urgent */
 
   /* --- Скроллбар --- */
   --scrollbar-auto-track: transparent;

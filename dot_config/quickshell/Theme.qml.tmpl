@@ -21,10 +21,10 @@ QtObject {
     readonly property color borderControl: Qt.rgba(1, 1, 1, 0.045)
     readonly property color borderActive: Qt.rgba(1, 70 / 255, 90 / 255, 0.065)
 
-    readonly property color textMain: "#dfd1d4"
-    readonly property color textMuted: "#cccccc"
-    readonly property color accentActive: "#ff5d62"
-    readonly property color spotifyColor: "#f08589"
+    readonly property color textMain: {{ .colors.ags.text_main | quote }}
+    readonly property color textMuted: {{ .colors.ags.text_muted | quote }}
+    readonly property color accentActive: {{ .colors.ags.accent_active | quote }}
+    readonly property color spotifyColor: {{ .colors.ags.spotify | quote }}
     readonly property color cavaColor: Qt.rgba(196 / 255, 67 / 255, 86 / 255, 0.36)
     readonly property color cavaAmbientColor: Qt.rgba(196 / 255, 67 / 255, 86 / 255, 0.22)
     readonly property color meterFill: Qt.rgba(180 / 255, 62 / 255, 78 / 255, 0.45)
