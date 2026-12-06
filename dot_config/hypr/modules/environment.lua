@@ -16,7 +16,7 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 -- Theme and style overrides
 -- GTK / Qt theming (let libadwaita + gtk-4.0/gtk.css handle GTK4)
 hl.env("QT_STYLE_OVERRIDE", "kvantum")
-hl.env("QT_QPA_PLATFORMTHEME", "xdgdesktopportal")
+hl.env("QT_QPA_PLATFORMTHEME", "kde")
 
 -- Utility arguments
 hl.env("GDK_WAYLAND_DISABLE", "ext_background_effect_manager_v1")
