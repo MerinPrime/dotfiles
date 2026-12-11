@@ -1,0 +1,78 @@
+# Crimson Obsidian GRUB Theme
+
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#0E0E11"
+terminal-font: "Geist Mono Regular 16"
+terminal-box: "menu_*.png"
+terminal-left: "6%"
+terminal-top: "12%"
+terminal-width: "88%"
+terminal-height: "76%"
+terminal-border: "0"
+
+# Header
++ label {
+  left = 6%
+  top = 23%
+  width = 38%
+  align = "left"
+  text = "BOOTLOADER"
+  color = "#FF5D62"
+  font = "Geist Bold 24"
+}
+
+# Boot menu
++ boot_menu {
+  left = 6%
+  top = 29%
+  width = 38%
+  height = 44%
+  item_font = "Geist Regular 22"
+  item_color = "#A6ADC8"
+  selected_item_color = "#DFD1D4"
+  icon_width = 28
+  icon_height = 28
+  item_icon_space = 14
+  item_height = 44
+  item_padding = 14
+  item_spacing = 8
+  menu_pixmap_style = "menu_*.png"
+  selected_item_pixmap_style = "select_*.png"
+}
+
+# Countdown label
++ label {
+  id = "__timeout__"
+  left = 6%
+  top = 76%
+  width = 38%
+  align = "left"
+  text = "Booting selected entry in %d s"
+  color = "#DFD1D4"
+  font = "Geist Mono Regular 16"
+}
+
+# Timeout progress bar
++ progress_bar {
+  id = "__timeout__"
+  left = 6%
+  top = 80%
+  width = 38%
+  height = 8
+  fg_color = "#FF5D62"
+  bg_color = "#1A181E"
+  border_color = "#5C0F1C"
+  text = ""
+}
+
+# Controls hint
++ label {
+  left = 6%
+  top = 85%
+  width = 38%
+  align = "left"
+  text = "↑↓ select   enter boot   e edit   c console"
+  color = "#5C545A"
+  font = "Geist Mono Regular 14"
+}

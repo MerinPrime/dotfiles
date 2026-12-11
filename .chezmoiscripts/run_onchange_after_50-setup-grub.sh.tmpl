@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# {{ include "dot_local/share/grub-theme/crimson/theme.txt" | sha256sum }}
+# {{ include "dot_local/share/grub-theme/crimson/background.png" | sha256sum }}
+
+THEME_SRC={{ joinPath .chezmoi.sourceDir "dot_local/share/grub-theme/crimson" | quote }}
+THEME_DEST="/usr/share/grub/themes/crimson"
+GRUB_DEFAULT_FILE="/etc/default/grub"
+
+if [ ! -f "$GRUB_DEFAULT_FILE" ]; then
+    echo "GRUB config $GRUB_DEFAULT_FILE not found, skipping."
+    exit 0
+fi
+
+echo "--- Installing Crimson GRUB theme to $THEME_DEST ---"
+sudo mkdir -p "$THEME_DEST"
+sudo cp -r "$THEME_SRC"/. "$THEME_DEST"/
+
+echo "--- Updating $GRUB_DEFAULT_FILE (3s menu + crimson theme) ---"
+sudo python3 - "$GRUB_DEFAULT_FILE" "$THEME_DEST/theme.txt" <<'PY'
+import pathlib, re, sys
+
+grub_file = pathlib.Path(sys.argv[1])
+theme_txt = sys.argv[2]
+content = grub_file.read_text()
+
+updates = {
+    "GRUB_TIMEOUT": "GRUB_TIMEOUT='3'",
+    "GRUB_TIMEOUT_STYLE": "GRUB_TIMEOUT_STYLE=menu",
+    "GRUB_THEME": f"GRUB_THEME='{theme_txt}'",
+}
+
+lines = content.splitlines()
+seen = set()
+out = []
+for line in lines:
+    matched = False
+    for key, replacement in updates.items():
+        if re.match(rf"^#?\s*{key}=", line):
+            out.append(replacement)
+            seen.add(key)
+            matched = True
+            break
+    if not matched:
+        out.append(line)
+
+for key, replacement in updates.items():
+    if key not in seen:
+        out.append(replacement)
+
+grub_file.write_text("\n".join(out) + "\n")
+PY
+
+echo "--- Regenerating /boot/grub/grub.cfg ---"
+sudo grub-mkconfig -o /boot/grub/grub.cfg
