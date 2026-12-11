@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Disable 4s Plymouth end animation on boot-up (v1)
+
+PLYMOUTH_THEME="/usr/share/plymouth/themes/cachyos-bootanimation/cachyos-bootanimation.plymouth"
+
+if [ ! -f "$PLYMOUTH_THEME" ]; then
+    echo "Plymouth theme $PLYMOUTH_THEME not found, skipping."
+    exit 0
+fi
+
+if grep -q '^UseEndAnimation=true' "$PLYMOUTH_THEME"; then
+    echo "--- Disabling Plymouth end animation ---"
+    sudo sed -i 's/^UseEndAnimation=true/UseEndAnimation=false/' "$PLYMOUTH_THEME"
+
+    if ls /etc/mkinitcpio.d/*.preset >/dev/null 2>&1; then
+        sudo mkinitcpio -P
+    elif [ -d "/usr/lib/modules/$(uname -r)" ] && [ -f /boot/initramfs-linux-cachyos.img ]; then
+        sudo mkinitcpio -k "$(uname -r)" -g /boot/initramfs-linux-cachyos.img
+    fi
+fi
