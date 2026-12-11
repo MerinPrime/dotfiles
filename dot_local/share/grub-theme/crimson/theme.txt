@@ -1,42 +1,31 @@
-# Crimson Obsidian GRUB Theme
+# Crimson Obsidian GRUB Theme (Shell-aligned)
 
 title-text: ""
 desktop-image: "background.png"
 desktop-color: "#0E0E11"
 terminal-font: "Geist Mono Regular 16"
 terminal-box: "menu_*.png"
-terminal-left: "6%"
+terminal-left: "12%"
 terminal-top: "12%"
-terminal-width: "88%"
+terminal-width: "76%"
 terminal-height: "76%"
 terminal-border: "0"
 
-# Header
-+ label {
-  left = 6%
-  top = 23%
-  width = 38%
-  align = "left"
-  text = "BOOTLOADER"
-  color = "#FF5D62"
-  font = "Geist Bold 24"
-}
-
-# Boot menu
+# Centered boot menu card
 + boot_menu {
-  left = 6%
-  top = 29%
-  width = 38%
-  height = 44%
+  left = 32%
+  top = 30%
+  width = 36%
+  height = 38%
   item_font = "Geist Regular 22"
-  item_color = "#A6ADC8"
+  item_color = "#9E9599"
   selected_item_color = "#DFD1D4"
-  icon_width = 28
-  icon_height = 28
+  icon_width = 24
+  icon_height = 24
   item_icon_space = 14
   item_height = 44
-  item_padding = 14
-  item_spacing = 8
+  item_padding = 16
+  item_spacing = 6
   menu_pixmap_style = "menu_*.png"
   selected_item_pixmap_style = "select_*.png"
 }
@@ -44,34 +33,34 @@ terminal-border: "0"
 # Countdown label
 + label {
   id = "__timeout__"
-  left = 6%
-  top = 76%
-  width = 38%
-  align = "left"
-  text = "Booting selected entry in %d s"
-  color = "#DFD1D4"
-  font = "Geist Mono Regular 16"
+  left = 32%
+  top = 70%
+  width = 36%
+  align = "center"
+  text = "Booting in %d s"
+  color = "#9E9599"
+  font = "Geist Mono Regular 14"
 }
 
-# Timeout progress bar
+# Subtle timeout progress bar
 + progress_bar {
   id = "__timeout__"
-  left = 6%
-  top = 80%
-  width = 38%
-  height = 8
+  left = 38%
+  top = 73%
+  width = 24%
+  height = 4
   fg_color = "#FF5D62"
   bg_color = "#1A181E"
-  border_color = "#5C0F1C"
+  border_color = "#242024"
   text = ""
 }
 
 # Controls hint
 + label {
-  left = 6%
-  top = 85%
-  width = 38%
-  align = "left"
+  left = 32%
+  top = 76%
+  width = 36%
+  align = "center"
   text = "↑↓ select   enter boot   e edit   c console"
   color = "#5C545A"
   font = "Geist Mono Regular 14"
