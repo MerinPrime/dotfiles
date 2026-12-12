@@ -2,14 +2,14 @@
 # mpv configuration — RTX 4070 SUPER (Vulkan + libplacebo) + AGS Dark/Coral UI
 # ==============================================================================
 
-{{- $bgHex := trimPrefix "#" .colors.ags.bg_main -}}
-{{- $fgHex := trimPrefix "#" .colors.ags.text_main }}
+{{- $bgHex := trimPrefix "#" .colors.shell.bg_main -}}
+{{- $fgHex := trimPrefix "#" .colors.shell.text_main }}
 
 # --- UI & Window (matched to ~/.config/ags) ---
 osc=no
 osd-bar=no
 border=no
-background-color='{{ .colors.ags.bg_main }}'
+background-color='{{ .colors.shell.bg_main }}'
 idle=yes
 force-window=immediate
 keep-open=yes

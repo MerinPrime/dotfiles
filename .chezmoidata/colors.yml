@@ -42,7 +42,7 @@ colors:
     inactive_border: "#242024aa"
     hyprsnip_border: "#db284aaa"
 
-  ags:
+  shell:
     bg_main: "#0e0e11"
     border_main: "#ffffff0d"
     text_main: "#dfd1d4"
