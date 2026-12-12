@@ -317,7 +317,7 @@ Item {
                         anchors.centerIn: parent
                         iconName: "network-vpn-symbolic"
                         size: 15
-                        tintColor: vpnPill.vpnActive ? Theme.spotifyColor : Theme.textMain
+                        tintColor: vpnPill.vpnActive ? Theme.accentActive : Theme.textMain
                     }
 
                     MouseArea {

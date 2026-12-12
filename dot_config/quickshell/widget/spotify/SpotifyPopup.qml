@@ -329,7 +329,7 @@ PanelWindow {
                     text: SpotifyService.isPlaying ? SpotifyService.prefixPlaying : SpotifyService.prefixPaused
                     font.family: Theme.fontFallback
                     font.pixelSize: 13
-                    color: Theme.spotifyColor
+                    color: Theme.accentActive
                 }
 
                 Text {
@@ -344,7 +344,7 @@ PanelWindow {
                     font.family: Theme.fontMono
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
-                    color: SpotifyService.hasTrack ? Theme.spotifyColor : Theme.rgba(Theme.spotifyColor, 0.65)
+                    color: SpotifyService.hasTrack ? Theme.accentActive : Theme.rgba(Theme.accentActive, 0.9)
                 }
             }
 
