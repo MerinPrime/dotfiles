@@ -147,6 +147,21 @@ PanelWindow {
         captureEdit.text = "";
     }
 
+    // Down arrow in a text input: Qt's default handler does nothing when the
+    // caret is already on the last line. Jump to the end of the text instead,
+    // like a normal editor.
+    function textEditDownKey(te, ev) {
+        if (ev.key !== Qt.Key_Down) return false;
+        // positionToRectangle(cursorPosition).y equals cursorRectangle.y, so
+        // comparing the caret's line against the last line's y is exact.
+        if (te.cursorRectangle.y >= te.positionToRectangle(te.length).y) {
+            te.cursorPosition = te.length;
+            ev.accepted = true;
+            return true;
+        }
+        return false;
+    }
+
     component TodoCard: Rectangle {
         id: todoCard
         property var todoItem: null
@@ -308,6 +323,7 @@ PanelWindow {
                                 if (todoCard.isEditing) todoCard.saveEdit();
                             }
                             Keys.onEscapePressed: todoCard.cancelEdit()
+                            Keys.onPressed: (ev) => root.textEditDownKey(titleInput, ev)
                         }
                     }
 
@@ -423,6 +439,8 @@ PanelWindow {
                             } else if ((ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) && (ev.modifiers & Qt.ControlModifier)) {
                                 todoCard.saveEdit();
                                 ev.accepted = true;
+                            } else if (ev.key === Qt.Key_Down) {
+                                root.textEditDownKey(bodyEdit, ev);
                             }
                         }
                     }
@@ -668,6 +686,8 @@ PanelWindow {
                                 } else if ((ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) && !(ev.modifiers & Qt.ShiftModifier)) {
                                     root.submitCapture();
                                     ev.accepted = true;
+                                } else if (ev.key === Qt.Key_Down) {
+                                    root.textEditDownKey(captureEdit, ev);
                                 }
                             }
                         }
