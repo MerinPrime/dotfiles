@@ -13,7 +13,7 @@ PanelWindow {
     readonly property bool isOpen: ModalService.activeModal === "obsidian"
     property string editingId: ""
     property bool cardOpenAnim: false
-    property int topMarginVal: Math.max(100, Math.round((HyprlandService.focusedMonitorHeight - 758) / 2))
+    property int topMarginVal: Math.max(100, Math.round((HyprlandService.focusedMonitorHeight - 698) / 2))
 
     readonly property var activeTodos: {
         const list = ObsidianService.todos || [];
@@ -51,7 +51,7 @@ PanelWindow {
 
     onIsOpenChanged: {
         if (isOpen) {
-            topMarginVal = Math.max(100, Math.round((HyprlandService.focusedMonitorHeight - 758) / 2));
+            topMarginVal = Math.max(100, Math.round((HyprlandService.focusedMonitorHeight - 698) / 2));
             editingId = "";
             captureEdit.text = "";
             ObsidianService.refresh();
@@ -79,8 +79,8 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     margins.top: topMarginVal
-    implicitWidth: 660
-    implicitHeight: 760
+    implicitWidth: 580
+    implicitHeight: 700
 
     anchors {
         top: true
