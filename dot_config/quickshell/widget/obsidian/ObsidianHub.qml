@@ -208,19 +208,18 @@ PanelWindow {
 
         onIsEditingChanged: {
             if (!isEditing) return;
-            Qt.callLater(() => {
-                const pos = todoCard.mapToItem(todoCol, 0, 0);
-                const targetH = topRow.height + (descWrap.height + 7) + (editBtnsRow.height + 12);
-                const cardTop = pos.y;
-                const cardBottom = cardTop + targetH;
-                if (cardBottom > todoScroll.contentY + todoScroll.height) {
-                    todoScrollAnim.to = Math.max(0, cardBottom - todoScroll.height + 6);
-                    todoScrollAnim.restart();
-                } else if (cardTop < todoScroll.contentY) {
-                    todoScrollAnim.to = Math.max(0, cardTop - 6);
-                    todoScrollAnim.restart();
-                }
-            });
+            // Scroll the list down by the exact amount the card grows when it
+            // expands, so the edited card stays visually in place while it
+            // gets taller. The height targets use the same expressions as the
+            // animated descReveal/btnsReveal, since reading .height here
+            // would still return pre-expansion values.
+            const descTarget = todoCard.hasBody
+                ? Math.max(44, bodyEdit.contentHeight + 12) - Math.max(20, bodyEdit.contentHeight)
+                : Math.max(44, bodyEdit.contentHeight + 12) + 7;
+            const grewBy = descTarget + (editBtnsRow.height + 12);
+            const maxY = Math.max(0, todoScroll.contentHeight - todoScroll.height) + grewBy;
+            todoScrollAnim.to = Math.max(0, Math.min(maxY, todoScroll.contentY + grewBy));
+            todoScrollAnim.restart();
         }
 
         Column {
@@ -365,7 +364,10 @@ PanelWindow {
                 width: parent.width
                 clip: true
                 readonly property bool showDesc: todoCard.isEditing || todoCard.hasBody
-                height: showDesc ? (descWrap.height + 7) : 0
+                // Target the final height directly (same expression as descWrap, +7),
+                // instead of descWrap.height + 7: chasing an animated target leaves
+                // the clip lagging behind and shows empty space after collapse.
+                height: showDesc ? ((todoCard.isEditing ? Math.max(44, bodyEdit.contentHeight + 12) : Math.max(20, bodyEdit.contentHeight)) + 7) : 0
                 visible: height > 0.5
                 Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
@@ -429,6 +431,7 @@ PanelWindow {
 
             // Edit actions reveal (Cancel / Save)
             Item {
+                id: btnsReveal
                 width: parent.width
                 clip: true
                 height: todoCard.isEditing ? (editBtnsRow.height + 12) : 0
