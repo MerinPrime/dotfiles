@@ -76,7 +76,7 @@ noto-fonts-emoji
 
 # --- [DESKTOP] ---
 hyprland
-quickshell-git
+quickshell
 hyprsnip
 cava
 hyprlock

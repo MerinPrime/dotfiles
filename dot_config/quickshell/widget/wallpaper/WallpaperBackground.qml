@@ -14,9 +14,10 @@ PanelWindow {
 
     readonly property bool hasVisibleWindows: Boolean(HyprlandService.monitorVisibility[connector])
     readonly property string activeSlot: WallpaperService.currentSlot
+    property bool _blurAnimEnabled: false
 
     screen: modelData
-    visible: true
+    visible: HyprlandService.visibilityReady
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
 
@@ -95,7 +96,21 @@ PanelWindow {
         }
     }
 
-    Component.onCompleted: loadInitial()
+    Component.onCompleted: {
+        loadInitial();
+        if (HyprlandService.visibilityReady) {
+            Qt.callLater(() => { root._blurAnimEnabled = true; });
+        }
+    }
+
+    Connections {
+        target: HyprlandService
+        function onVisibilityReadyChanged() {
+            if (HyprlandService.visibilityReady && !root._blurAnimEnabled) {
+                Qt.callLater(() => { root._blurAnimEnabled = true; });
+            }
+        }
+    }
 
     // Slot A
     Item {
@@ -130,6 +145,7 @@ PanelWindow {
             color: root.videoA ? Qt.rgba(8 / 255, 8 / 255, 12 / 255, 0.28) : "transparent"
             opacity: root.hasVisibleWindows ? 1 : 0
             Behavior on opacity {
+                enabled: root._blurAnimEnabled
                 NumberAnimation { duration: 250; easing.type: Easing.InOutQuad }
             }
 
@@ -177,6 +193,7 @@ PanelWindow {
             color: root.videoB ? Qt.rgba(8 / 255, 8 / 255, 12 / 255, 0.28) : "transparent"
             opacity: root.hasVisibleWindows ? 1 : 0
             Behavior on opacity {
+                enabled: root._blurAnimEnabled
                 NumberAnimation { duration: 250; easing.type: Easing.InOutQuad }
             }
 

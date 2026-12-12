@@ -49,7 +49,9 @@ profile=high-quality
 # FSRCNNX: CNN-based neural luma upscaler (runs on Vulkan shaders)
 # KrigBilateral: high-precision chroma upscaler
 # CAS-scaled: AMD FidelityFX Contrast Adaptive Sharpening (crisp detail without ringing)
-glsl-shaders="~~/shaders/FSRCNNX_x2_16-0-4-1.glsl:~~/shaders/KrigBilateral.glsl:~~/shaders/CAS-scaled.glsl"
+# ambient-border: YouTube-like ambient light in letterbox/pillarbox bars (needs keepaspect=no)
+keepaspect=no
+glsl-shaders="~~/shaders/FSRCNNX_x2_16-0-4-1.glsl:~~/shaders/KrigBilateral.glsl:~~/shaders/CAS-scaled.glsl:~~/shaders/ambient-border.glsl"
 
 scale=ewa_lanczossharp
 cscale=ewa_lanczossharp
@@ -98,10 +100,11 @@ screenshot-directory=~/Pictures/Screenshots
 # --- Conditional / Manual Profiles ---
 [4k-native]
 profile-cond=width >= 3840
-# 4K content doesn't need neural 2x upscaling; keep CAS sharpening + deband
-glsl-shaders="~~/shaders/KrigBilateral.glsl:~~/shaders/CAS-scaled.glsl"
+# 4K content doesn't need neural 2x upscaling; keep CAS sharpening + deband + ambient border
+glsl-shaders="~~/shaders/KrigBilateral.glsl:~~/shaders/CAS-scaled.glsl:~~/shaders/ambient-border.glsl"
 
 [no-shaders]
+keepaspect=yes
 glsl-shaders=""
 vf=""
 deband=no

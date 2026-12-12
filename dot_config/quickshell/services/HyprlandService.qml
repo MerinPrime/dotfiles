@@ -16,8 +16,11 @@ QtObject {
 
     // Map monitor name -> { hasVisibleWindows: bool, specialOpen: bool }
     property var monitorVisibility: ({})
+    property bool visibilityReady: false
     // Map monitor name -> active workspace id
     property var monitorActiveWorkspaces: ({})
+
+    signal externalLayerClosed(string namespace)
 
     function isWorkspaceVisibleOnMonitor(monName, wsId) {
         if (!monName || wsId <= 0) return true;
@@ -161,6 +164,7 @@ QtObject {
             isMessagingSpecialOpen = specialMessaging;
             monitorVisibility = visMap;
             monitorActiveWorkspaces = wsMap;
+            visibilityReady = true;
         } catch (e) {
             console.warn("HyprlandService IPC parse error:", e);
         }
@@ -210,6 +214,11 @@ QtObject {
                 root.scheduleQuery();
             } else if (n === "openwindow" || n === "closewindow" || n === "movewindow" || n === "changefloatingmode" || n === "fullscreen" || n === "activespecial" || n === "pin" || n === "monitoradded" || n === "monitorremoved") {
                 root.scheduleQuery();
+            } else if (n === "closelayer") {
+                const ns = String(ev.data || "").trim();
+                if (ns && !ns.startsWith("qs-") && !ns.startsWith("quickshell")) {
+                    root.externalLayerClosed(ns);
+                }
             }
         }
     }
@@ -234,5 +243,6 @@ QtObject {
 
     Component.onCompleted: {
         syncFromHyprland();
+        queryState();
     }
 }

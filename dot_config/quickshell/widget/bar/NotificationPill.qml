@@ -15,6 +15,7 @@ Item {
     readonly property var topItem: NotificationService.popupList.length > 0 ? NotificationService.popupList[0] : null
     readonly property bool hasNotifications: topItem !== null
     readonly property bool isExpanded: NotificationService.isPillExpanded
+        && (NotificationService.anchorConnector === "" || NotificationService.anchorConnector === connector)
     readonly property int extraCount: Math.max(0, NotificationService.popupList.length - 1)
 
     property var cachedTop: null

@@ -47,8 +47,9 @@ QtObject {
 
     function startMpvpaper(videoPath, forceRestart) {
         const script =
-            'if [ "$2" != "1" ] && pgrep -x mpvpaper >/dev/null && [ "$(cat /tmp/qs_mpvpaper_path 2>/dev/null)" = "$1" ]; then exit 0; fi; ' +
-            'printf \'%s\' "$1" > /tmp/qs_mpvpaper_path; ' +
+            'mkdir -p /tmp/merinshell; ' +
+            'if [ "$2" != "1" ] && pgrep -x mpvpaper >/dev/null && [ "$(cat /tmp/merinshell/mpvpaper_path 2>/dev/null)" = "$1" ]; then exit 0; fi; ' +
+            'printf \'%s\' "$1" > /tmp/merinshell/mpvpaper_path; ' +
             'pkill -x mpvpaper 2>/dev/null || true; ' +
             'sleep 0.05; ' +
             'mpvpaper -f -o "config=no profile=fast vf= glsl-shaders= deband=no interpolation=no no-audio loop-file=inf hwdec=nvdec panscan=1.0" "*" "$1"';

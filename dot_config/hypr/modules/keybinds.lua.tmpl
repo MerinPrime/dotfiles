@@ -12,7 +12,7 @@ local clipbuffer       = "qs ipc call shell clipboard"
 local volume           = home .. "/.config/hypr/scripts/volume.sh"
 
 -- Screenshots
-local shot_region      = "hyprsnip -c -o " .. home .. "/Pictures/Screenshots -n --animated --stroke-color ff5d62"
+local shot_region = "hyprsnip -c -o " .. home .. "/Pictures/Screenshots -n --animated --stroke-color {{ .colors.hypr.hyprsnip_border | trimPrefix "#" }}"
 local shot_screen      = "hyprsnip -c -o " .. home .. "/Pictures/Screenshots -f -n"
 
 local mainMod          = "SUPER"

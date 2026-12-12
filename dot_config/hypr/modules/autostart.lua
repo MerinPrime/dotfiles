@@ -16,6 +16,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
     -- Wallpapers are rendered directly by Quickshell WallpaperBackground widget
     -- hl.exec_cmd("awww-daemon")
+    hl.exec_cmd("hyprsunset -i")
     hl.exec_cmd("qs")
 
     -- Utilities & Polkit

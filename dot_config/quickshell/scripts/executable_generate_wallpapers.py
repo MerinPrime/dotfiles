@@ -173,7 +173,8 @@ if __name__ == "__main__":
     tmp_frame = None
 
     if is_video:
-        tmp_frame = "/tmp/qs_wallpaper_frame0.png"
+        os.makedirs("/tmp/merinshell", exist_ok=True)
+        tmp_frame = "/tmp/merinshell/wallpaper_frame0.png"
         subprocess.run(
             ["ffmpeg", "-y", "-i", src, "-vframes", "1", tmp_frame],
             check=True,

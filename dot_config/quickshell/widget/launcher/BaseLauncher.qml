@@ -217,10 +217,44 @@ PanelWindow {
     }
 
     WlrLayershell.namespace: "qs-launcher"
+    property bool _rearmingFocus: false
+
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: isOpen
+    WlrLayershell.keyboardFocus: (isOpen && !_rearmingFocus)
         ? (ModalService.modalFocusedContext ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
         : WlrKeyboardFocus.None
+
+    Timer {
+        id: rearmFocusTimer
+        interval: 50
+        repeat: false
+        onTriggered: {
+            root._rearmingFocus = false;
+            postRearmFocusTimer.restart();
+        }
+    }
+
+    Timer {
+        id: postRearmFocusTimer
+        interval: 30
+        repeat: false
+        onTriggered: {
+            if (root.isOpen && ModalService.modalFocusedContext && !root.inputLocked) {
+                searchInput.forceActiveFocus();
+                pauseCaretBlink();
+            }
+        }
+    }
+
+    Connections {
+        target: HyprlandService
+        function onExternalLayerClosed() {
+            if (root.isOpen && ModalService.modalFocusedContext) {
+                root._rearmingFocus = true;
+                rearmFocusTimer.restart();
+            }
+        }
+    }
 
     Connections {
         target: ModalService

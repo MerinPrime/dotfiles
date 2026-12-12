@@ -40,6 +40,7 @@ colors:
   hypr:
     active_border: "#5c0f1caa"
     inactive_border: "#242024aa"
+    hyprsnip_border: "#db284aaa"
 
   ags:
     bg_main: "#0e0e11"

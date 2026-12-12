@@ -65,30 +65,17 @@ BaseLauncher {
             readonly property bool isSelected: launcherRef && launcherRef.selectedIndex === itemIndex
             readonly property bool isImg: Boolean(itemData && itemData.isImage)
             readonly property int thumbW: isImg ? ClipboardService.computeThumbWidth(itemData.resolution, 44) : 44
-            property string thumbPath: ""
+            readonly property string thumbPath: (isImg && itemData) ? ClipboardService.cachedPathFor(itemData) : ""
 
             function syncThumb() {
-                if (!isImg || !itemData) { thumbPath = ""; return; }
-                const cached = ClipboardService.cachedPathFor(itemData);
-                if (cached) {
-                    thumbPath = cached;
-                } else {
-                    thumbPath = "";
+                if (!isImg || !itemData) return;
+                if (!ClipboardService.cachedPathFor(itemData)) {
                     ClipboardService.ensureCachedImage(itemData);
                 }
             }
 
             onItemDataChanged: syncThumb()
             Component.onCompleted: syncThumb()
-
-            Connections {
-                target: ClipboardService
-                function onImageDecoded(decodedId, filePath) {
-                    if (clipRow.itemData && String(clipRow.itemData.id) === String(decodedId)) {
-                        clipRow.thumbPath = filePath;
-                    }
-                }
-            }
 
             width: parent ? parent.width : 492
             height: 64

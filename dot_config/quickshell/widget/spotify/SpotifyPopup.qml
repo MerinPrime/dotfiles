@@ -239,19 +239,13 @@ PanelWindow {
         radius: Math.round(Theme.radiusBar + (24 - Theme.radiusBar) * Math.min(1, Math.max(0, root.clampedM)))
         border.width: 2
         color: {
-            if (root.isExpanded) {
-                return SpotifyService.isPlaying ? Theme.surfaceSpotifyExpandedPlaying : Theme.surfacePopup;
-            }
             if (SpotifyService.isPlaying) {
-                return root.isIslandHovered ? Theme.surfaceBarPlayingHover : Theme.surfaceBarHover;
+                return (root.isIslandHovered || root.isExpanded) ? Theme.surfaceBarPlayingHover : Theme.surfaceBarHover;
             }
-            return root.isIslandHovered ? Theme.surfaceBarHover : Theme.surfaceBar;
+            return (root.isIslandHovered || root.isExpanded) ? Theme.surfaceBarHover : Theme.surfaceBar;
         }
         border.color: {
-            if (root.isExpanded) {
-                return SpotifyService.isPlaying ? Theme.borderActive : Theme.borderSubtle;
-            }
-            if (SpotifyService.isPlaying || root.isIslandHovered) return Theme.borderActive;
+            if (SpotifyService.isPlaying || root.isIslandHovered || root.isExpanded) return Theme.borderActive;
             return Theme.borderSubtle;
         }
 

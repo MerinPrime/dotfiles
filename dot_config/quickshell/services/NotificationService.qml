@@ -107,11 +107,11 @@ QtObject {
 
         if (existingIdx >= 0) {
             const oldNotif = cur[existingIdx]._notif;
+            cur[existingIdx] = entry;
+            popupList = cur;
             if (oldNotif && oldNotif !== notif) {
                 try { oldNotif.tracked = false; } catch (e) {}
             }
-            cur[existingIdx] = entry;
-            popupList = cur;
         } else {
             const combined = [entry].concat(cur);
             for (let i = 5; i < combined.length; i++) {
@@ -212,10 +212,13 @@ QtObject {
     }
 
     function _dismissPopup(id) {
+        let found = false;
         const next = [];
         for (let i = 0; i < popupList.length; i++) {
             if (popupList[i].id !== id) next.push(popupList[i]);
+            else found = true;
         }
+        if (!found) return;
         popupList = next;
         if (next.length === 0) {
             expireProgress = 0;

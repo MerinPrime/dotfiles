@@ -13,14 +13,13 @@ PanelWindow {
     readonly property bool isOpen: ModalService.activeModal === "obsidian"
     property string editingId: ""
     property bool cardOpenAnim: false
-    property var initialDoneMap: ({})
     property int topMarginVal: Math.max(100, Math.round((HyprlandService.focusedMonitorHeight - 428) / 2))
 
     readonly property var activeTodos: {
         const list = ObsidianService.todos || [];
         const res = [];
         for (let i = 0; i < list.length; i++) {
-            if (!initialDoneMap[list[i].id]) res.push(list[i]);
+            if (!list[i].done) res.push(list[i]);
         }
         return res;
     }
@@ -29,28 +28,12 @@ PanelWindow {
         const list = ObsidianService.todos || [];
         const res = [];
         for (let i = 0; i < list.length; i++) {
-            if (initialDoneMap[list[i].id]) res.push(list[i]);
+            if (list[i].done) res.push(list[i]);
         }
         return res;
     }
 
-    readonly property int activeCount: {
-        const list = ObsidianService.todos || [];
-        let c = 0;
-        for (let i = 0; i < list.length; i++) {
-            if (!list[i].done) c++;
-        }
-        return c;
-    }
-
-    function syncInitialDoneSnapshot() {
-        const list = ObsidianService.todos || [];
-        const snap = {};
-        for (let i = 0; i < list.length; i++) {
-            if (list[i].done) snap[list[i].id] = true;
-        }
-        initialDoneMap = snap;
-    }
+    readonly property int activeCount: activeTodos.length
 
     property bool _caretSolid: false
 
@@ -72,7 +55,6 @@ PanelWindow {
             editingId = "";
             captureEdit.text = "";
             ObsidianService.refresh();
-            syncInitialDoneSnapshot();
             cardOpenAnim = true;
             Qt.callLater(() => {
                 captureEdit.forceActiveFocus();
@@ -81,22 +63,6 @@ PanelWindow {
         } else {
             cardOpenAnim = false;
             editingId = "";
-        }
-    }
-
-    Connections {
-        target: ObsidianService
-        function onTodosChanged() {
-            if (!root.isOpen) return;
-            // Include any newly loaded done items if snapshot was empty
-            const snap = Object.assign({}, root.initialDoneMap);
-            const list = ObsidianService.todos || [];
-            if (Object.keys(snap).length === 0) {
-                for (let i = 0; i < list.length; i++) {
-                    if (list[i].done) snap[list[i].id] = true;
-                }
-                root.initialDoneMap = snap;
-            }
         }
     }
 
@@ -121,10 +87,44 @@ PanelWindow {
     }
 
     WlrLayershell.namespace: "qs-obsidian"
+    property bool _rearmingFocus: false
+
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: isOpen
+    WlrLayershell.keyboardFocus: (isOpen && !_rearmingFocus)
         ? (ModalService.modalFocusedContext ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
         : WlrKeyboardFocus.None
+
+    Timer {
+        id: rearmFocusTimer
+        interval: 50
+        repeat: false
+        onTriggered: {
+            root._rearmingFocus = false;
+            postRearmFocusTimer.restart();
+        }
+    }
+
+    Timer {
+        id: postRearmFocusTimer
+        interval: 30
+        repeat: false
+        onTriggered: {
+            if (root.isOpen && ModalService.modalFocusedContext && root.editingId === "") {
+                captureEdit.forceActiveFocus();
+                pauseCaretBlink();
+            }
+        }
+    }
+
+    Connections {
+        target: HyprlandService
+        function onExternalLayerClosed() {
+            if (root.isOpen && ModalService.modalFocusedContext) {
+                root._rearmingFocus = true;
+                rearmFocusTimer.restart();
+            }
+        }
+    }
 
     Connections {
         target: ModalService
@@ -170,7 +170,10 @@ PanelWindow {
         Behavior on border.color { ColorAnimation { duration: 160 } }
         Behavior on opacity { NumberAnimation { duration: 220 } }
 
-        HoverHandler { id: cardHover }
+        HoverHandler {
+            id: cardHover
+            cursorShape: todoCard.isEditing ? Qt.ArrowCursor : Qt.PointingHandCursor
+        }
 
         function beginEdit() {
             if (!todoItem) return;
@@ -199,7 +202,25 @@ PanelWindow {
         MouseArea {
             anchors.fill: parent
             enabled: !todoCard.isEditing
+            cursorShape: todoCard.isEditing ? Qt.ArrowCursor : Qt.PointingHandCursor
             onClicked: todoCard.beginEdit()
+        }
+
+        onIsEditingChanged: {
+            if (!isEditing) return;
+            Qt.callLater(() => {
+                const pos = todoCard.mapToItem(todoCol, 0, 0);
+                const targetH = topRow.height + (descWrap.height + 7) + (editBtnsRow.height + 12);
+                const cardTop = pos.y;
+                const cardBottom = cardTop + targetH;
+                if (cardBottom > todoScroll.contentY + todoScroll.height) {
+                    todoScrollAnim.to = Math.max(0, cardBottom - todoScroll.height + 6);
+                    todoScrollAnim.restart();
+                } else if (cardTop < todoScroll.contentY) {
+                    todoScrollAnim.to = Math.max(0, cardTop - 6);
+                    todoScrollAnim.restart();
+                }
+            });
         }
 
         Column {
@@ -209,6 +230,7 @@ PanelWindow {
 
             // Top row: checkbox + title + date + delete
             Item {
+                id: topRow
                 width: parent.width
                 height: Math.max(32, titleInput.implicitHeight + 14)
 
@@ -254,18 +276,25 @@ PanelWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 18 - dateBadge.width - delBtn.width - 24
                         height: todoCard.isEditing ? Math.max(26, titleInput.implicitHeight + 8) : Math.max(20, titleInput.implicitHeight + 2)
+                        clip: true
                         radius: 8
                         color: todoCard.isEditing ? Qt.rgba(0, 0, 0, 0.22) : "transparent"
                         border.width: 2
                         border.color: todoCard.isEditing ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
+                        Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                        Behavior on color { ColorAnimation { duration: 160 } }
+                        Behavior on border.color { ColorAnimation { duration: 160 } }
 
                         TextInput {
                             id: titleInput
+                            enabled: todoCard.isEditing
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.leftMargin: todoCard.isEditing ? 8 : 0
                             anchors.rightMargin: todoCard.isEditing ? 8 : 0
+                            Behavior on anchors.leftMargin { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                            Behavior on anchors.rightMargin { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                             text: todoCard.todoItem ? (todoCard.todoItem.text || "") : ""
                             readOnly: !todoCard.isEditing
                             font.family: Theme.fontUi
@@ -275,7 +304,7 @@ PanelWindow {
                             color: Theme.textMain
                             selectionColor: Theme.rgba(Theme.accentActive, 0.28)
                             selectedTextColor: "#ffffff"
-                            cursorVisible: todoCard.isEditing
+                            cursorVisible: todoCard.isEditing && activeFocus
                             onAccepted: {
                                 if (todoCard.isEditing) todoCard.saveEdit();
                             }
@@ -349,6 +378,9 @@ PanelWindow {
                     color: todoCard.isEditing ? Qt.rgba(0, 0, 0, 0.2) : "transparent"
                     border.width: 2
                     border.color: todoCard.isEditing ? Theme.borderControl : "transparent"
+                    Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    Behavior on color { ColorAnimation { duration: 160 } }
+                    Behavior on border.color { ColorAnimation { duration: 160 } }
 
                     Text {
                         visible: todoCard.isEditing && bodyEdit.text.length === 0
@@ -362,11 +394,16 @@ PanelWindow {
 
                     TextEdit {
                         id: bodyEdit
+                        enabled: todoCard.isEditing
                         anchors.fill: parent
                         anchors.leftMargin: todoCard.isEditing ? 8 : 0
                         anchors.rightMargin: todoCard.isEditing ? 8 : 0
                         anchors.topMargin: todoCard.isEditing ? 6 : 0
                         anchors.bottomMargin: todoCard.isEditing ? 6 : 0
+                        Behavior on anchors.leftMargin { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                        Behavior on anchors.rightMargin { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                        Behavior on anchors.topMargin { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                        Behavior on anchors.bottomMargin { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                         text: todoCard.todoItem ? (todoCard.todoItem.body || "") : ""
                         readOnly: !todoCard.isEditing
                         wrapMode: TextEdit.Wrap
@@ -375,7 +412,7 @@ PanelWindow {
                         color: todoCard.isEditing ? Theme.rgba(Theme.textMain, 0.92) : Theme.rgba(Theme.textMuted, 0.55)
                         selectionColor: Theme.rgba(Theme.accentActive, 0.28)
                         selectedTextColor: "#ffffff"
-                        cursorVisible: todoCard.isEditing
+                        cursorVisible: todoCard.isEditing && activeFocus
 
                         Keys.onPressed: (ev) => {
                             if (ev.key === Qt.Key_Escape) {
@@ -690,11 +727,27 @@ PanelWindow {
                         width: todoScroll.width
                         spacing: 6
 
-                        Repeater {
-                            model: root.activeTodos
-                            delegate: TodoCard {
-                                required property var modelData
-                                todoItem: modelData
+                        // Active Section
+                        Column {
+                            visible: root.activeTodos.length > 0
+                            width: parent.width
+                            spacing: 6
+
+                            Text {
+                                leftPadding: 2
+                                text: "Active"
+                                font.family: Theme.fontUi
+                                font.pixelSize: 12 // 11.5px CSS
+                                font.weight: Font.DemiBold
+                                color: Theme.rgba(Theme.textMuted, 0.55)
+                            }
+
+                            Repeater {
+                                model: root.activeTodos
+                                delegate: TodoCard {
+                                    required property var modelData
+                                    todoItem: modelData
+                                }
                             }
                         }
 
@@ -702,10 +755,11 @@ PanelWindow {
                         Column {
                             visible: root.doneTodos.length > 0
                             width: parent.width
-                            topPadding: 10
+                            topPadding: root.activeTodos.length > 0 ? 10 : 0
                             spacing: 6
 
                             Rectangle {
+                                visible: root.activeTodos.length > 0
                                 width: parent.width
                                 height: 1
                                 color: Theme.borderSubtle
@@ -713,7 +767,7 @@ PanelWindow {
 
                             Text {
                                 leftPadding: 2
-                                topPadding: 4
+                                topPadding: root.activeTodos.length > 0 ? 4 : 0
                                 text: "Done"
                                 font.family: Theme.fontUi
                                 font.pixelSize: 12 // 11.5px CSS

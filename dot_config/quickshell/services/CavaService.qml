@@ -6,7 +6,7 @@ QtObject {
     id: root
 
     readonly property int numBars: 25
-    readonly property string configPath: "/tmp/qs_cava.conf"
+    readonly property string configPath: "/tmp/merinshell/cava.conf"
     property var heights: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
 
     property var _decayBuf: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
@@ -33,7 +33,7 @@ QtObject {
 
     property Process _cavaProc: Process {
         command: ["bash", "-c",
-            "printf '%s' \"$1\" > \"$2\" && pkill -9 -f '[c]ava -p /tmp/qs_cava.conf' 2>/dev/null || true; exec cava -p \"$2\"",
+            "mkdir -p /tmp/merinshell && printf '%s' \"$1\" > \"$2\" && pkill -9 -f '[c]ava -p /tmp/merinshell/cava.conf' 2>/dev/null || true; exec cava -p \"$2\"",
             "--", root._cavaConfig, root.configPath
         ]
         onRunningChanged: {

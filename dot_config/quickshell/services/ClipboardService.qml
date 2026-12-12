@@ -6,7 +6,7 @@ QtObject {
     id: root
 
     property var items: []
-    readonly property string cacheDir: "/tmp/qs-cliphist-cache"
+    readonly property string cacheDir: "/tmp/merinshell/cliphist"
     readonly property var imageMetaRe: /^\[\[\s*binary data\s+(.+?)\s+([a-zA-Z0-9]+)\s+(\d+x\d+)\s*\]\]$/i
 
     signal imageDecoded(string itemId, string filePath)
@@ -73,7 +73,34 @@ QtObject {
         }
     }
 
+    property Process _scanCacheProc: Process {
+        command: ["bash", "-c", "ls -1 " + root.cacheDir + " 2>/dev/null || true"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const files = (text || "").split("\n");
+                const nextMap = Object.assign({}, root._cachedMap);
+                let changed = false;
+                for (let i = 0; i < files.length; i++) {
+                    const f = files[i].trim();
+                    if (!f || f.indexOf(".tmp.") !== -1) continue;
+                    const dot = f.lastIndexOf(".");
+                    if (dot <= 0) continue;
+                    const id = f.slice(0, dot);
+                    const fullPath = root.cacheDir + "/" + f;
+                    if (nextMap[id] !== fullPath) {
+                        nextMap[id] = fullPath;
+                        changed = true;
+                    }
+                }
+                if (changed) root._cachedMap = nextMap;
+            }
+        }
+    }
+
     function refresh() {
+        if (!_scanCacheProc.running) {
+            _scanCacheProc.running = true;
+        }
         if (!_listProc.running) {
             _listProc.running = true;
         }
@@ -113,7 +140,7 @@ QtObject {
         _currentDecode = job;
         _decodeProc.exec([
             "bash", "-c",
-            'if [ -f "$2" ]; then exit 0; fi; mkdir -p "$1" && tmp="$2.tmp.$$" && { cliphist decode "$3" > "$tmp" && mv -f "$tmp" "$2" || { rm -f "$tmp"; exit 1; }; }',
+            'if [ -f "$2" ]; then exit 0; fi; mkdir -p "$1" && tmp="$2.tmp.$$" && { timeout 5s cliphist decode "$3" > "$tmp" && mv -f "$tmp" "$2" || { rm -f "$tmp"; exit 1; }; }',
             "--", cacheDir, job.cachePath, String(job.itemId)
         ]);
     }

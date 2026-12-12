@@ -138,8 +138,8 @@ QtObject {
         }
 
         _coverToggle = !_coverToggle;
-        const tmpFile = "/tmp/qs_spotify_cover_dl_" + reqId + ".img";
-        const cacheFile = "/tmp/qs_spotify_cover_" + (_coverToggle ? "1" : "2") + ".img";
+        const tmpFile = "/tmp/merinshell/spotify_cover_dl_" + reqId + ".img";
+        const cacheFile = "/tmp/merinshell/spotify_cover_" + (_coverToggle ? "1" : "2") + ".img";
         _downloadCover(reqId, artUrl, tmpFile, cacheFile);
     }
 
@@ -158,7 +158,7 @@ QtObject {
         _pendingReqId = reqId;
         _pendingCacheFile = cacheFile;
         const cmd =
-            'rm -f /tmp/qs_spotify_cover_dl_*.img; curl -fsSL --connect-timeout 4 --max-time 8 -o "$1" "$3" && mv -f "$1" "$2" || { rm -f "$1"; exit 1; }';
+            'mkdir -p /tmp/merinshell; rm -f /tmp/merinshell/spotify_cover_dl_*.img; curl -fsSL --connect-timeout 4 --max-time 8 -o "$1" "$3" && mv -f "$1" "$2" || { rm -f "$1"; exit 1; }';
         _coverProc.exec(["bash", "-c", cmd, "--", tmpFile, cacheFile, url]);
     }
 
@@ -229,7 +229,7 @@ QtObject {
     }
 
     property Process _placeholderProc: Process {
-        command: ["bash", "-c", "cat /tmp/music_placeholder 2>/dev/null || true"]
+        command: ["bash", "-c", "cat /tmp/merinshell/music_placeholder 2>/dev/null || true"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const t = (text || "").trim();
@@ -238,7 +238,7 @@ QtObject {
                 } else {
                     const picked = root.placeholders[Math.floor(Math.random() * root.placeholders.length)];
                     root.placeholderText = picked;
-                    root._placeholderWriteProc.exec(["bash", "-c", "printf '%s\\n' \"$1\" > /tmp/music_placeholder", "--", picked]);
+                    root._placeholderWriteProc.exec(["bash", "-c", "mkdir -p /tmp/merinshell && printf '%s\\n' \"$1\" > /tmp/merinshell/music_placeholder", "--", picked]);
                 }
             }
         }

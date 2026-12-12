@@ -187,6 +187,14 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
+    name = "qs-brightness-rule",
+    no_anim = true,
+    blur = true,
+    ignore_alpha = 0.2,
+    match = { namespace = "^qs-brightness$" }
+})
+
+hl.layer_rule({
     name = "qs-backdrop-rule",
     no_anim = true,
     match = { namespace = "^qs-backdrop$" }

@@ -12,9 +12,16 @@ PanelWindow {
     screen: modelData
     visible: true
     color: "transparent"
-    implicitHeight: 48
+    implicitHeight: 116
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: 48
+
+    mask: Region {
+        item: barContent
+        Region {
+            item: rightPills.capsuleItem
+        }
+    }
 
     anchors {
         top: true
@@ -28,7 +35,10 @@ PanelWindow {
 
     Item {
         id: barContent
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 38
         anchors.topMargin: 10
         anchors.leftMargin: 24
         anchors.rightMargin: 24
@@ -52,6 +62,7 @@ PanelWindow {
                 monitorWidth: root.monWidth
             }
             RightPills {
+                id: rightPills
                 connector: root.connector
             }
             Clock {}

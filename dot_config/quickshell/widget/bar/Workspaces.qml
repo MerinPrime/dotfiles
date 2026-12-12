@@ -472,7 +472,7 @@ Rectangle {
 
                     Text {
                         anchors.centerIn: parent
-                        text: "話"
+                        text: "呪"
                         font.family: Theme.fontMono
                         font.pixelSize: 12
                         font.weight: Font.Medium

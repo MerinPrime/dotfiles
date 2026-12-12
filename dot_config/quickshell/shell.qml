@@ -65,6 +65,7 @@ ShellRoot {
         function launcher(): void { ModalService.toggleModal("launcher"); }
         function clipboard(): void { ModalService.toggleModal("clipboard"); }
         function spotify(): void { ModalService.toggleModal("spotify"); }
+        function brightness(): void { ModalService.toggleModal("brightness"); }
         function controlcenter(): void { ModalService.toggleModal("controlcenter"); }
         function obsidian(): void { ModalService.toggleModal("obsidian"); }
         function setWallpaper(path: string): void { WallpaperService.applyWallpaper(path); }

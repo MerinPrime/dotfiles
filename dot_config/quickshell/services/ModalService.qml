@@ -8,6 +8,9 @@ QtObject {
     property string activeModal: ""
     property bool backdropActive: false
     property string spotifyExpandedMonitor: ""
+    property string brightnessExpandedMonitor: ""
+    property var brightnessRightMargins: ({})
+    property var brightnessBarWidths: ({})
     property string modalMonitor: ""
     property int modalWorkspace: -1
 
@@ -40,6 +43,7 @@ QtObject {
     }
 
     function expandSpotify(connector) {
+        collapseBrightness();
         activeModal = "";
         backdropActive = false;
         modalMonitor = "";
@@ -59,9 +63,64 @@ QtObject {
         }
     }
 
+    function setBrightnessAnchor(connector, rightMargin) {
+        if (!connector || rightMargin <= 0) return;
+        if (brightnessRightMargins[connector] === rightMargin) return;
+        const copy = Object.assign({}, brightnessRightMargins);
+        copy[connector] = rightMargin;
+        brightnessRightMargins = copy;
+    }
+
+    function setBrightnessBarWidth(connector, w) {
+        if (!connector || w <= 0) return;
+        if (brightnessBarWidths[connector] === w) return;
+        const copy = Object.assign({}, brightnessBarWidths);
+        copy[connector] = w;
+        brightnessBarWidths = copy;
+    }
+
+    function getBrightnessRightMargin(connector) {
+        return (connector && brightnessRightMargins[connector]) ? brightnessRightMargins[connector] : 173;
+    }
+
+    function getBrightnessBarWidth(connector) {
+        return (connector && brightnessBarWidths[connector]) ? brightnessBarWidths[connector] : 66;
+    }
+
+    function collapseBrightness() {
+        if (brightnessExpandedMonitor !== "") {
+            brightnessExpandedMonitor = "";
+        }
+    }
+
+    function expandBrightness(connector) {
+        collapseSpotify();
+        activeModal = "";
+        backdropActive = false;
+        modalMonitor = "";
+        modalWorkspace = -1;
+        const target = (connector && connector.length > 0)
+            ? connector
+            : HyprlandService.focusedMonitorName;
+        if (!target) return;
+        brightnessExpandedMonitor = target;
+    }
+
+    function toggleBrightness(connector) {
+        if (brightnessExpandedMonitor !== "" && (!connector || brightnessExpandedMonitor === connector)) {
+            collapseBrightness();
+        } else {
+            expandBrightness(connector);
+        }
+    }
+
     function closeModal(target) {
         if (target === "spotify") {
             collapseSpotify();
+            return;
+        }
+        if (target === "brightness") {
+            collapseBrightness();
             return;
         }
         if (activeModal === target) {
@@ -74,6 +133,7 @@ QtObject {
 
     function closeAllModals() {
         collapseSpotify();
+        collapseBrightness();
         activeModal = "";
         backdropActive = false;
         modalMonitor = "";
@@ -85,7 +145,12 @@ QtObject {
             toggleSpotify("");
             return;
         }
+        if (target === "brightness") {
+            toggleBrightness("");
+            return;
+        }
         collapseSpotify();
+        collapseBrightness();
         if (activeModal === target) {
             activeModal = "";
             backdropActive = false;

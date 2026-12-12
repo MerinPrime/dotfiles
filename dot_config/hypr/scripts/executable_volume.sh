@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-exec 9>"/tmp/qs-volume.lock"
+mkdir -p /tmp/merinshell
+exec 9>"/tmp/merinshell/volume.lock"
 flock -w 1 9 || exit 0
 
 get_vol() {

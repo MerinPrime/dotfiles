@@ -45,11 +45,20 @@ mp.register_script_message("toggle-vf", function(vf_spec, label, name_hint)
     mp.osd_message(string.format("%s: %s", label or "Video Filter", state))
 end)
 
+mp.register_script_message("toggle-ambient", function(shader_path)
+    local path = (shader_path and shader_path ~= "") and shader_path or "~~/shaders/ambient-border.glsl"
+    mp.commandv("change-list", "glsl-shaders", "toggle", path)
+    local active = has_shader(path)
+    mp.set_property_bool("keepaspect", not active)
+    mp.osd_message(string.format("Ambient Border: %s", active and "ON" or "OFF"))
+end)
+
 mp.register_script_message("toggle-enhancements", function()
     local shaders = mp.get_property_native("glsl-shaders") or {}
     local filters = mp.get_property_native("vf") or {}
     local deband = mp.get_property_bool("deband", false)
     local interp = mp.get_property_bool("interpolation", false)
+    local keepaspect = mp.get_property_bool("keepaspect", true)
 
     local any_active = (#shaders > 0) or (#filters > 0) or deband or interp
 
@@ -59,6 +68,7 @@ mp.register_script_message("toggle-enhancements", function()
             filters = filters,
             deband = deband,
             interpolation = interp,
+            keepaspect = keepaspect,
         }
         mp.commandv("apply-profile", "no-shaders")
         mp.osd_message("All enhancements: OFF")
@@ -67,6 +77,9 @@ mp.register_script_message("toggle-enhancements", function()
         mp.set_property_native("vf", saved_state.filters)
         mp.set_property_bool("deband", saved_state.deband)
         mp.set_property_bool("interpolation", saved_state.interpolation)
+        if saved_state.keepaspect ~= nil then
+            mp.set_property_bool("keepaspect", saved_state.keepaspect)
+        end
         saved_state = nil
         mp.osd_message("All enhancements: ON")
     else
